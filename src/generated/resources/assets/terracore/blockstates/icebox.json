@@ -1,10 +1,16 @@
 {
   "variants": {
-    "cold=false": {
+    "cold=false,cryogenic=false": {
       "model": "terracore:block/icebox"
     },
-    "cold=true": {
+    "cold=false,cryogenic=true": {
+      "model": "terracore:block/icebox_cryogenic"
+    },
+    "cold=true,cryogenic=false": {
       "model": "terracore:block/icebox_cold"
+    },
+    "cold=true,cryogenic=true": {
+      "model": "terracore:block/icebox_cryogenic"
     }
   }
 }

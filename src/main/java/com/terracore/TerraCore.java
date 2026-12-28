@@ -6,6 +6,7 @@ import com.terracore.climate.PrecipitationCycle;
 import com.terracore.command.TerraCoreCommand;
 import com.terracore.config.ClientConfig;
 import com.terracore.config.ServerConfig;
+import com.terracore.core.CryogenicCore;
 import com.terracore.core.ModEffects;
 import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterTicker;
@@ -39,6 +40,7 @@ public final class TerraCore {
 
         ModEffects.register(modBus);
         ModSounds.register(modBus);
+        CryogenicCore.register(modBus);
         SeasonTicker.register(modBus);
         PrecipitationCycle.register();
         Shelters.register(modBus);

@@ -4,6 +4,7 @@ import com.terracore.agriculture.AgricultureModule;
 import com.terracore.agriculture.CropCalendar;
 import com.terracore.almanac.AlmanacModule;
 import com.terracore.config.ServerConfig;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
@@ -71,7 +72,7 @@ final class ItemTooltips {
     private static final List<DeferredItem<? extends Item>> REMEDIES = List.of(HealthContent.SPLINT, HealthContent.BANDAGE,
             HealthContent.HERBAL_TEA, HealthContent.BERRY_TEA);
 
-    private static final List<DeferredItem<?>> KITCHENWARE = List.of(FoodContent.THERMAL_BARREL_ITEM, KitchenContent.IRON_POT_ITEM,
+    private static final List<DeferredItem<?>> KITCHENWARE = List.of(FoodContent.ICEBOX_ITEM, FoodContent.THERMAL_BARREL_ITEM, KitchenContent.IRON_POT_ITEM,
             KitchenContent.FERMENTATION_BARREL_ITEM, KitchenContent.PRESERVE_JAR);
 
     private static final List<DeferredItem<?>> EXPEDITION_GEAR = List.of(ExpeditionContent.SLEEPING_BAG_ITEM, ExpeditionContent.CARGO_SLED_ITEM);
@@ -119,6 +120,9 @@ final class ItemTooltips {
         if (ServerConfig.INSTANCE.expedition.isEnabled()) {
             EXPEDITION_GEAR.stream().filter(stack::is).forEach(item -> addUsage(lines, item.getId()));
         }
+        if (stack.is(CryogenicCore.ITEM)) {
+            addUsage(lines, CryogenicCore.ITEM.getId());
+        }
         if (stack.is(AlmanacModule.ALMANAC)) {
             addUsage(lines, AlmanacModule.ALMANAC.getId());
         }
@@ -138,6 +142,9 @@ final class ItemTooltips {
         if (ClimateSuit.isRechargeable(stack)) {
             int percent = ClimateSuit.percent(stack);
             lines.add(Component.translatable("terracore.suit.charge", percent).withStyle(percent > 10 ? ChatFormatting.GREEN : ChatFormatting.RED));
+            if (ClimateSuit.isCryogenic(stack)) {
+                lines.add(Component.translatable("terracore.suit.cryogenic").withStyle(ChatFormatting.AQUA));
+            }
             addUsage(lines, ClothingContent.CLIMATE_CHESTPLATE.getId());
         } else {
             lines.add(Component.translatable("terracore.tooltip.climate_suit").withStyle(ChatFormatting.GRAY));
@@ -173,7 +180,10 @@ final class ItemTooltips {
             lines.add(Component.translatable("terracore.tooltip.nutrition",
                     ComponentUtils.formatList(groups, Component.literal(", "), NutritionGroup::getTranslatedName)).withStyle(ChatFormatting.DARK_GREEN));
         }
-        @Nullable MobEffectInstance effect = MealEffect.of(stack);
+        addEffect(lines, MealEffect.of(stack));
+    }
+
+    private static void addEffect(List<Component> lines, @Nullable MobEffectInstance effect) {
         if (effect != null) {
             lines.add(describe(effect).withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
         }
@@ -213,6 +223,10 @@ final class ItemTooltips {
             lines.add(water.purified()
                     ? Component.translatable("terracore.tooltip.water.purified").withStyle(ChatFormatting.AQUA)
                     : Component.translatable("terracore.tooltip.water.raw").withStyle(ChatFormatting.YELLOW));
+        }
+        if (water.chilled()) {
+            lines.add(Component.translatable("terracore.tooltip.water.chilled").withStyle(ChatFormatting.AQUA));
+            addEffect(lines, CanteenItem.CHILLED_SIP.instance());
         }
         @Nullable Float hydration = stack.typeHolder().getData(HealthContent.HYDRATION);
         if (hydration != null) {

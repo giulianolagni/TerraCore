@@ -3,6 +3,7 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
@@ -20,6 +21,7 @@ import com.terracore.health.WaterContent;
 import com.terracore.instrument.InstrumentContent;
 import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
+import com.terracore.thermal.ClimateSuit;
 import com.terracore.thermal.ClothingContent;
 import com.terracore.thermal.Insulation;
 import com.terracore.thermal.LineClothingRecipe;
@@ -32,10 +34,12 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
+import net.minecraft.data.recipes.TransmuteRecipeBuilder;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -184,6 +188,7 @@ final class ModRecipes extends RecipeProvider {
                 .define('P', EngineeringContent.HEAT_PIPE).define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_heat_pipe", this.has(EngineeringContent.HEAT_PIPE.get())).save(this.output, id("radiator"));
 
+        this.cryogenics();
         this.kitchen();
         this.expedition();
 
@@ -227,6 +232,26 @@ final class ModRecipes extends RecipeProvider {
         this.boil("water_bottle", Items.POTION, bottle, boiledBottle());
     }
 
+    /** A bola de gelo só vem do Frostbite, e o pingente e o gelo formam as cavernas de gelo. */
+    private void cryogenics() {
+        this.shaped(RecipeCategory.MISC, CryogenicCore.ITEM)
+                .pattern("BIB").pattern("GDG").pattern("BIB")
+                .define('B', Items.ICE_BALL).define('I', Items.ICICLE).define('G', Items.BLUE_ICE).define('D', Items.DIAMOND)
+                .unlockedBy("has_ice_ball", this.has(Items.ICE_BALL)).save(this.output, id("cryogenic_core"));
+        Item chestplate = ClothingContent.CLIMATE_CHESTPLATE.get();
+        TransmuteRecipeBuilder.transmute(RecipeCategory.COMBAT, Ingredient.of(chestplate), Ingredient.of(CryogenicCore.ITEM.get()),
+                        new ItemStackTemplate(chestplate.builtInRegistryHolder(), 1,
+                                DataComponentPatch.builder().set(ClimateSuit.CRYOGENIC.get(), Unit.INSTANCE).build()))
+                .unlockedBy("has_cryogenic_core", this.has(CryogenicCore.ITEM.get())).save(this.output, id("cryogenic_chestplate"));
+        Item canteen = HealthContent.LEATHER_CANTEEN.get();
+        for (int sips = 1; sips <= CanteenItem.CAPACITY; sips++) {
+            DataComponentPatch chilled = DataComponentPatch.builder().set(HealthContent.WATER_CONTENT.get(), new WaterContent(sips, true, true)).build();
+            TransmuteRecipeBuilder.transmute(RecipeCategory.FOOD, DataComponentIngredient.of(water(sips, true), canteen), this.tag(FoodTags.DRINK_ICE),
+                            new ItemStackTemplate(canteen.builtInRegistryHolder(), 1, chilled))
+                    .group("chill_water").unlockedBy("has_canteen", this.has(canteen)).save(this.output, id("chill_canteen_" + sips));
+        }
+    }
+
     private void kitchen() {
         this.shaped(RecipeCategory.DECORATIONS, KitchenContent.IRON_POT)
                 .pattern("N N").pattern("I I").pattern("III")
@@ -251,7 +276,7 @@ final class ModRecipes extends RecipeProvider {
         Ingredient berry = this.tag(Tags.Items.FOODS_BERRY);
         Ingredient apple = Ingredient.of(Items.APPLE);
         Ingredient sugar = Ingredient.of(Items.SUGAR);
-        Ingredient cold = Ingredient.of(Items.ICE, Items.SNOWBALL);
+        Ingredient cold = this.tag(FoodTags.DRINK_ICE);
         Ingredient honey = Ingredient.of(Items.HONEY_BOTTLE);
 
         this.prepare(PreparationMethod.HOT, 400, KitchenContent.HEARTY_STEW, 2, bowl, meat, vegetable, grain);

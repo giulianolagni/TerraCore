@@ -46,7 +46,7 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | Module | What it does |
 |---|---|
 | `season` | Four seasons with three phases each, variable day length, snow, ice, mud, puddles, and foliage and grass colors |
-| `climate` | Air temperature in °C from biome, altitude, season, time and rain; humidity, precipitation and wind |
+| `climate` | Air temperature in °C from biome, altitude, season, time and rain; constant extreme heat in the Nether and cold in the End; humidity, precipitation and wind |
 | `shelter` | Enclosed rooms, insulation, heat sources and smoke; portable tent |
 | `thermal` | Body temperature, wet clothes, fur and linen clothing, climate suit |
 | `food` | Spoilage, cellars, salting, smoking, icebox, thermal barrel and varied-diet bonuses; iron pot cooking, iced drinks, and preserves that keep for a year |
@@ -68,6 +68,7 @@ Every player receives the **Survivor's Almanac** on first join. It explains each
 2. **Summer:** wear linen, avoid strong sun, pick raspberries and preserve food in a cellar or salting barrel.
 3. **Autumn:** stock food and fuel, line clothes with wool and insulate your house. Indoor fires need a chimney.
 4. **Winter:** wear furs and grow food in a greenhouse. With iron and copper, heat your base with a boiler, pipes and radiators.
+5. **Beyond the Overworld:** take linen and iced drinks to the Nether, and furs lined with wool to the End. Climatized armor works in both. A cryogenic core, made from ice cave materials and the ice balls Frostbites drop, reinforces its cooling or keeps an icebox cold without ice.
 
 ## Commands
 
@@ -104,6 +105,8 @@ Common options:
 | `season.giveAlmanacOnFirstJoin` | `true` | Gives the almanac on first join |
 | `climate.humidityMultiplier` | `1.0` | Air humidity: humid heat feels hotter, food spoils sooner and mud and puddles dry slowly; dry air increases thirst |
 | `climate.precipitationFrequencyMultiplier` | `1.0` | How often it rains or snows and for how long, including monsoons and blizzards |
+| `climate.netherClimateEnabled`, `climate.netherTemperature` | `true`, `50.0` | Constant extreme heat in the Nether, in °C |
+| `climate.endClimateEnabled`, `climate.endTemperature` | `true`, `-25.0` | Constant extreme cold in the End, in °C |
 | `food.spoilageRateMultiplier` | `1.0` | Spoilage speed; 0 disables it |
 | `health.thirstRateMultiplier` | `1.0` | Thirst speed; 0 disables it |
 | `agriculture.outOfSeasonGrowthMultiplier` | `0.25` | Out-of-season growth; 0 prevents it |

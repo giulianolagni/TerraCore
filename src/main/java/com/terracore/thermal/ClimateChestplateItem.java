@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 /** Peitoral climatizado. No inventário, um clique com combustível na mão do cursor o recarrega. */
 public final class ClimateChestplateItem extends Item {
     private static final int BAR_COLOR = 0xFF8C2E;
+    private static final int CRYOGENIC_BAR_COLOR = 0x6FD8FF;
     private static final int BAR_WIDTH = 13;
 
     ClimateChestplateItem(Properties properties) {
@@ -39,6 +40,6 @@ public final class ClimateChestplateItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return stack.isDamaged() ? super.getBarColor(stack) : BAR_COLOR;
+        return stack.isDamaged() ? super.getBarColor(stack) : ClimateSuit.isCryogenic(stack) ? CRYOGENIC_BAR_COLOR : BAR_COLOR;
     }
 }

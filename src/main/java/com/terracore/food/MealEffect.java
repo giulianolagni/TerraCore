@@ -36,16 +36,17 @@ public record MealEffect(Holder<MobEffect> effect, int level, int seconds) {
     /** O efeito com a duração da config, ou nulo se a comida não deixa nenhum. */
     public static @Nullable MobEffectInstance of(ItemStack stack) {
         @Nullable MealEffect meal = stack.isEmpty() ? null : stack.typeHolder().getData(DATA_MAP);
-        if (meal == null) {
-            return null;
-        }
-        int ticks = (int) Math.round(meal.seconds * 20 * ServerConfig.INSTANCE.food.mealEffectDurationMultiplier.getAsDouble());
-        return ticks == 0 ? null : new MobEffectInstance(meal.effect, ticks, meal.level - 1);
+        return meal == null ? null : meal.instance();
+    }
+
+    /** Este efeito com a duração da config, ou nulo se ela a zera. */
+    public @Nullable MobEffectInstance instance() {
+        int ticks = (int) Math.round(this.seconds * 20 * ServerConfig.INSTANCE.food.mealEffectDurationMultiplier.getAsDouble());
+        return ticks == 0 ? null : new MobEffectInstance(this.effect, ticks, this.level - 1);
     }
 
     /** Aplica o efeito. O calor de uma sopa e o frescor de um suco se anulam: vale o último. */
-    static void apply(ServerPlayer player, ItemStack eaten) {
-        @Nullable MobEffectInstance effect = of(eaten);
+    public static void apply(ServerPlayer player, @Nullable MobEffectInstance effect) {
         if (effect == null) {
             return;
         }

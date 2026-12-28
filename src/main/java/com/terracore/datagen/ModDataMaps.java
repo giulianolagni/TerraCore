@@ -102,7 +102,9 @@ final class ModDataMaps extends DataMapProvider {
         this.items(IceboxBlockEntity.COOLANT, 1, Items.ICE);
         this.items(IceboxBlockEntity.COOLANT, 9, Items.PACKED_ICE);
         this.items(IceboxBlockEntity.COOLANT, 81, Items.BLUE_ICE);
-        this.items(IceboxBlockEntity.COOLANT, 0.25F, Items.SNOW_BLOCK);
+        this.items(IceboxBlockEntity.COOLANT, 1, Items.BRITTLE_ICE);
+        this.items(IceboxBlockEntity.COOLANT, 0.5F, Items.ICICLE);
+        this.items(IceboxBlockEntity.COOLANT, 0.25F, Items.SNOW_BLOCK, Items.ICE_BALL);
     }
 
     private void gatherThermalBlocks() {

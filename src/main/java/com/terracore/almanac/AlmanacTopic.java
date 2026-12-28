@@ -3,6 +3,7 @@ package com.terracore.almanac;
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
 import com.terracore.config.section.ConfigSection;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
@@ -50,6 +51,8 @@ public enum AlmanacTopic {
             section("smoke", sprite("shelter_sealed")),
             section("clothing", item(ClothingContent.FUR_SET.get(1))),
             section("wet", sprite("wet")),
+            section("nether", item(() -> Items.NETHERRACK)),
+            section("end", item(() -> Items.END_STONE)),
             section("tent", item(ShelterContent.PORTABLE_TENT_ITEM)),
             section("sleeping_bag", item(ExpeditionContent.SLEEPING_BAG_ITEM)),
             section("sled", item(ExpeditionContent.CARGO_SLED_ITEM)),
@@ -67,7 +70,8 @@ public enum AlmanacTopic {
             section("pipes", item(EngineeringContent.HEAT_PIPE)),
             section("radiator", item(EngineeringContent.RADIATOR)),
             section("water_wheel", item(EngineeringContent.WATER_WHEEL)),
-            section("suit", item(ClothingContent.CLIMATE_CHESTPLATE))),
+            section("suit", item(ClothingContent.CLIMATE_CHESTPLATE)),
+            section("cryogenic_core", item(CryogenicCore.ITEM))),
     DISASTERS(item(DisasterContent.WEATHER_STATION), config -> config.disaster,
             section("forecast", item(DisasterContent.BAROMETER)),
             section("station", item(DisasterContent.WEATHER_STATION)),

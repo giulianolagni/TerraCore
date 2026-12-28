@@ -1,6 +1,7 @@
 package com.terracore.datagen;
 
 import com.terracore.TerraCore;
+import com.terracore.core.CryogenicCore;
 import com.terracore.core.Hardship;
 import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterContent;
@@ -10,6 +11,7 @@ import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.engineering.EngineeringContent;
 import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
+import com.terracore.food.IceboxBlock;
 import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.instrument.InstrumentContent;
@@ -159,7 +161,8 @@ public final class TerraCoreDatagen {
 
         @Override
         protected void generate() {
-            nameable().forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
+            nameable().stream().filter(block -> block != FoodContent.ICEBOX.get()).forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
+            this.add(FoodContent.ICEBOX.get(), this::createIceboxTable);
             this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
             this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
@@ -172,6 +175,14 @@ public final class TerraCoreDatagen {
             this.add(ShelterContent.PORTABLE_TENT.get(), noDrop());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
             FloraContent.plants().forEach(plant -> this.add(plant.get(), this::createPlantTable));
+        }
+
+        /** O núcleo criogênico instalado cai junto com a caixa. */
+        private LootTable.Builder createIceboxTable(Block icebox) {
+            var upgraded = MatchBlock.blockMatches(this.blocks, icebox,
+                    StatePropertiesPredicate.Builder.properties().hasProperty(IceboxBlock.CRYOGENIC, true));
+            return this.createNameableBlockEntityTable(icebox).withPool(this.applyExplosionCondition(CryogenicCore.ITEM,
+                    LootPool.lootPool().when(upgraded).add(LootItem.lootTableItem(CryogenicCore.ITEM))));
         }
 
         /** Uma muda sempre volta; a planta madura rende mais, e a Fortuna aumenta. */

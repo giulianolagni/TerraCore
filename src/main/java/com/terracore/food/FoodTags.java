@@ -24,6 +24,9 @@ public final class FoodTags {
     public static final TagKey<Item> COOKING_VEGETABLES = tag("cooking/vegetables");
     public static final TagKey<Item> COOKING_GRAINS = tag("cooking/grains");
 
+    /** Gelo e neve que cabem em um copo ou no cantil. */
+    public static final TagKey<Item> DRINK_ICE = tag("drink_ice");
+
     private FoodTags() {
     }
 

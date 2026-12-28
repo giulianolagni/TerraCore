@@ -12,6 +12,10 @@ record ClimateControl(float cold, float heat, int spent) {
     /** Graus que cada peça consegue corrigir. O conjunto completo chega a 50. */
     static final double DEGREES_PER_PIECE = 12.5;
 
+    /** Com o núcleo criogênico, cada peça resfria o dobro e cada grau resfriado gasta a metade. O aquecimento não muda. */
+    static final double CRYOGENIC_REACH = 2;
+    static final double CRYOGENIC_COST = 0.5;
+
     static final ClimateControl IDLE = new ClimateControl(0, 0, 0);
 
     /**
@@ -20,8 +24,10 @@ record ClimateControl(float cold, float heat, int spent) {
      * @param passive   isolamento de tudo o que o jogador veste, sem energia
      * @param tolerance graus que ampliam a faixa de conforto
      * @param pieces    peças do traje em uso
+     * @param cryogenic se o peitoral tem o núcleo criogênico
      */
-    static ClimateControl regulate(double surroundings, Insulation passive, double tolerance, int pieces, int charge, double seconds, double consumption) {
+    static ClimateControl regulate(double surroundings, Insulation passive, double tolerance, int pieces, boolean cryogenic, int charge, double seconds,
+                                   double consumption) {
         double tooCold = BodyMath.COMFORT_LOW - tolerance - (surroundings + passive.cold());
         double tooHot = surroundings - passive.heat() - (BodyMath.COMFORT_HIGH + tolerance);
         boolean cold = surroundings < BodyMath.COMFORT_LOW - tolerance && tooCold > 0;
@@ -29,8 +35,9 @@ record ClimateControl(float cold, float heat, int spent) {
         if (charge <= 0 || pieces <= 0 || !cold && !hot) {
             return IDLE;
         }
-        double degrees = Math.min(cold ? tooCold : tooHot, pieces * DEGREES_PER_PIECE);
-        int spent = Math.min(charge, (int) Math.ceil(degrees * seconds * consumption));
+        boolean reinforced = hot && cryogenic;
+        double degrees = Math.min(cold ? tooCold : tooHot, pieces * DEGREES_PER_PIECE * (reinforced ? CRYOGENIC_REACH : 1));
+        int spent = Math.min(charge, (int) Math.ceil(degrees * seconds * consumption * (reinforced ? CRYOGENIC_COST : 1)));
         return new ClimateControl(cold ? (float) degrees : 0, hot ? (float) degrees : 0, spent);
     }
 }

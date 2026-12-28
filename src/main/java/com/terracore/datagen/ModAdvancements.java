@@ -2,6 +2,7 @@ package com.terracore.datagen;
 
 import com.terracore.TerraCore;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.core.CryogenicCore;
 import com.terracore.core.ModEffects;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
@@ -74,6 +75,8 @@ final class ModAdvancements extends AdvancementSubProvider {
         AdvancementHolder boiler = this.obtain(forge, "steam_boiler", EngineeringContent.STEAM_BOILER.asItem());
         this.collect(boiler, "climate_suit", ClothingContent.CLIMATE_CHESTPLATE.get(), AdvancementType.CHALLENGE,
                 AdvancementRequirements.Strategy.AND, ClothingContent.CLIMATE_SET);
+
+        this.obtain(boiler, "cryogenic_core", CryogenicCore.ITEM.get());
 
         AdvancementHolder barometer = this.obtain(root, "barometer", DisasterContent.BAROMETER.get());
         AdvancementHolder station = this.obtain(barometer, "weather_station", DisasterContent.WEATHER_STATION.asItem());

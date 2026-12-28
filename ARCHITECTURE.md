@@ -2,13 +2,13 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 12):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 13):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar, sons e contratos compartilhados | `config` |
+| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar, sons, núcleo criogênico e contratos compartilhados | `config` |
 | `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, vento, ciclo da precipitação | `core`, `season` |
@@ -57,7 +57,8 @@ São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados 
 | `terracore:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
 | `terracore:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
 | `terracore:thermal_charge` | Carga do peitoral climatizado | `thermal` | implementado |
-| `terracore:water_content` | Goles e pureza da água | `health` | implementado |
+| `terracore:cryogenic` | Marca o peitoral que recebeu o núcleo criogênico | `thermal` | implementado |
+| `terracore:water_content` | Goles e pureza da água, e se está gelada | `health` | implementado |
 | `terracore:sharpness` | Usos restantes do fio dado no rebolo | `forge` | implementado |
 | `terracore:metal_heat` | Temperatura e instante da última medição | `forge` | implementado |
 | `terracore:tempering` | Têmpera permanente: água ou óleo | `forge` | implementado |
@@ -153,7 +154,20 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 ### Temperatura do ar
 
-`Climate.airTemperature` devolve graus Celsius: bioma, altitude, estação, horário, precipitação e sol. Embaixo da terra ela tende a 12 °C. Cavernas com bioma próprio (`c:is_cave`), o Nether e o End não têm estação nem horário. `Climate.typicalTemperature` é a versão sem estação, horário e clima, para o que é calculado raramente.
+`Climate.airTemperature` devolve graus Celsius: bioma, altitude, estação, horário, precipitação e sol. Embaixo da terra ela tende a 12 °C. Cavernas com bioma próprio (`c:is_cave`) não têm estação nem horário. `Climate.typicalTemperature` é a versão sem estação, horário e clima, para o que é calculado raramente.
+
+### Nether e End
+
+O ar do Nether fica sempre a `netherTemperature` (50 °C) e o do End, a `endTemperature` (-25 °C), em qualquer bioma, altura e hora. `netherClimateEnabled` e `endClimateEnabled` devolvem cada dimensão à temperatura dos seus biomas. O valor vale também para a água e para o ritmo dos alimentos: um baú no End conserva mais. Abrigos, fogo e zonas aquecidas funcionam lá como no Overworld.
+
+| Proteção | Nether | End |
+|---|---|---|
+| Nenhuma | Hipertermia | Hipotermia |
+| Linho | Fadiga; conforto com suco gelado ou forro de cana | — |
+| Suco, chá ou cantil gelados, sozinhos | Evitam só a hipertermia | — |
+| Couro | — | Hipotermia |
+| Peles | Pioram | Dormência; conforto com forro de lã |
+| Traje climatizado com carga | Conforto | Conforto |
 
 ### Umidade do ar
 
@@ -176,6 +190,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terracore:clothing/*` mais o componente do forro. Estar molhado esfria.
 - **Peles** dão 6 °C por peça contra o frio, o dobro do couro, e atrapalham no calor. **Linho** dá 3,5 °C por peça contra o calor.
 - **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terracore:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
+- **Núcleo criogênico no traje:** entra no peitoral pela bancada (`minecraft:crafting_transmute`), que mantém carga, dano e encantamentos, e não sai mais. No calor, cada peça corrige o dobro e gasta a metade; assim, só o peitoral já basta no Nether. No frio nada muda.
 - **Comida quente e bebida gelada:** os efeitos `terracore:internal_warmth` e `terracore:internal_cooling`, de `core`, contam como 5 °C de roupa por nível, contra o frio ou contra o calor. `food` os aplica e `thermal` os lê, sem que um dependa do outro.
 - São três estágios de frio e três de calor. Só o último fere, e o tipo de dano é próprio.
 
@@ -195,7 +210,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - **Porão:** um recipiente da tag `terracore:food_storage` a pelo menos `cellarMinDepth` blocos da superfície e sem luz do céu.
 - **Barril de salga** e **defumador** aplicam `preservation` aos itens de `terracore:saltable` e `terracore:smokable`. Os dois métodos se somam.
 - **Barril térmico:** o calor de fora não entra (acima de 12 °C, vale 12 °C) e o ritmo ainda cai para 60%, sem gelo nem combustível.
-- **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos.
+- **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos. Com o núcleo criogênico (`cryogenic` no estado do bloco), fica fria sem gelo e não gasta o que houver nela. O núcleo sai agachando com a mão vazia e cai junto com a caixa.
 - O que vence vira `spoiled_food`. Pilhas de idade parecida são igualadas pela média, para continuarem empilháveis.
 
 ### Panela e fermentação
@@ -210,7 +225,12 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 - Em repouso e clima ameno, a hidratação dura cerca de um dia; correr, o calor e o mal-estar a gastam mais depressa. Só a desidratação total fere.
 - Água crua tem 30% de chance de mal-estar. Ferver o cantil ou a garrafa (fornalha, defumador, fogueira) ou usar o filtro de carvão a torna segura.
+- Na bancada, um item de `terracore:drink_ice` gela o cantil de água tratada. Cada gole dá o frescor mais fraco por 3 minutos, escalados por `mealEffectDurationMultiplier`. Encher de novo desfaz o gelo.
 - Quatro grupos (`terracore:nutrition/*`) têm uma reserva de 0 a 100. Com dois grupos a partir de 30 há mais velocidade; com três, também resistência térmica; com quatro, também regeneração leve. Dieta pobre não tem punição.
+
+### Deep Freeze
+
+O que o mod usa da versão 26.4 do jogo: a bola de gelo (`minecraft:ice_ball`), que só o Frostbite solta, e o pingente (`minecraft:icicle`), que se acha nas cavernas de gelo. Com gelo azul e um diamante, eles formam o núcleo criogênico. Os dois e o gelo quebradiço (`minecraft:brittle_ice`) também servem à caixa de gelo e às bebidas geladas.
 
 ## Agricultura (implementado)
 
@@ -466,6 +486,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Módulo | Implementado | Planejado |
 |---|---|---|
+| `core` | Núcleo criogênico | — |
 | `season` | — | Calendário de mão |
 | `food` | Barril de salga, defumador aprimorado, caixa de gelo, barril térmico, sal, comida estragada; panela de ferro, barril de fermentação, pote de conserva, pratos quentes, bebidas geladas e conservas | Varal de secagem |
 | `shelter` | Tenda portátil | — |

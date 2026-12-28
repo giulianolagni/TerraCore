@@ -166,6 +166,7 @@ final class ModTags {
                     .addTag(Tags.Items.FOODS_RAW_FISH).addTag(Tags.Items.FOODS_COOKED_FISH);
             this.tag(FoodTags.COOKING_VEGETABLES).addTag(Tags.Items.FOODS_VEGETABLE).addAll(keys(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM,
                     Items.DRIED_KELP, FloraContent.GOLDEN_CHANTERELLE_ITEM.get()));
+            this.tag(FoodTags.DRINK_ICE).addAll(keys(Items.ICE, Items.SNOWBALL, Items.BRITTLE_ICE, Items.ICICLE, Items.ICE_BALL));
             this.tag(FoodTags.COOKING_GRAINS).addTag(Tags.Items.FOODS_BREAD).addAll(keys(Items.WHEAT));
 
             // As tags comuns de frutinhas e sopas já trazem validade, hidratação e grupo da dieta.

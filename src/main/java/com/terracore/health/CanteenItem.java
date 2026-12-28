@@ -1,5 +1,7 @@
 package com.terracore.health;
 
+import com.terracore.core.ModEffects;
+import com.terracore.food.MealEffect;
 import com.terracore.shelter.ThermalBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,9 +29,13 @@ public final class CanteenItem extends Item {
     public static final int CAPACITY = 4;
     public static final float HYDRATION_PER_SIP = 5;
 
+    /** O frescor de cada gole de água gelada: o mais fraco, para o suco e o chá gelados ainda valerem a pena. */
+    public static final MealEffect CHILLED_SIP = new MealEffect(ModEffects.INTERNAL_COOLING, 1, 180);
+
     private static final int BAR_WIDTH = 13;
     private static final int RAW_COLOR = 0x6F9A6A;
     private static final int PURIFIED_COLOR = 0x4FA8F0;
+    private static final int CHILLED_COLOR = 0xBDEBFF;
 
     public CanteenItem(Properties properties) {
         super(properties);
@@ -59,6 +65,9 @@ public final class CanteenItem extends Item {
         if (content.sips() > 0) {
             if (entity instanceof ServerPlayer player) {
                 Thirst.drink(player, HYDRATION_PER_SIP, content.purified());
+                if (content.chilled()) {
+                    MealEffect.apply(player, CHILLED_SIP.instance());
+                }
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
             if (!(entity instanceof Player player && player.hasInfiniteMaterials())) {
@@ -85,7 +94,7 @@ public final class CanteenItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Completa o cantil. Misturada com água crua, a água tratada deixa de ser segura. */
+    /** Completa o cantil, e a água gelada deixa de sê-lo. Misturada com água crua, a água tratada deixa de ser segura. */
     private static void fill(ItemStack stack, boolean purified) {
         WaterContent current = WaterContent.of(stack);
         stack.set(HealthContent.WATER_CONTENT.get(), new WaterContent(CAPACITY, purified && !current.isRaw()));
@@ -103,6 +112,7 @@ public final class CanteenItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return WaterContent.of(stack).purified() ? PURIFIED_COLOR : RAW_COLOR;
+        WaterContent content = WaterContent.of(stack);
+        return content.chilled() ? CHILLED_COLOR : content.purified() ? PURIFIED_COLOR : RAW_COLOR;
     }
 }

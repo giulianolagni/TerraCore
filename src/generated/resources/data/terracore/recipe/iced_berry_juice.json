@@ -4,10 +4,7 @@
   "ingredients": [
     "#c:foods/berry",
     "#c:foods/berry",
-    [
-      "minecraft:ice",
-      "minecraft:snowball"
-    ]
+    "#terracore:drink_ice"
   ],
   "method": "cold",
   "result": {

@@ -368,7 +368,7 @@ class AssetIntegrityTest {
                 "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
                 "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs",
                 "weathervane", "wall_calendar", "wall_thermometer", "hay_trough", "iron_pot", "fermentation_barrel", "preserve_jar",
-                "sleeping_bag", "cargo_sled"),
+                "sleeping_bag", "cargo_sled", "icebox", "cryogenic_core"),
                 item -> assertTranslated("terracore.tooltip." + item));
     }
 

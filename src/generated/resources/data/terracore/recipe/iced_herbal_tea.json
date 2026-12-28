@@ -4,10 +4,7 @@
   "ingredients": [
     "#terracore:medicinal_herbs",
     "minecraft:sugar",
-    [
-      "minecraft:ice",
-      "minecraft:snowball"
-    ]
+    "#terracore:drink_ice"
   ],
   "method": "cold",
   "result": {

@@ -3,6 +3,7 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.disaster.LightningCondenserBlock;
 import com.terracore.disaster.WeatherStationBlock;
@@ -70,6 +71,7 @@ final class ModModels extends ModelProvider {
         blocks.createFurnace(FoodContent.IMPROVED_SMOKER.get(), TexturedModel.ORIENTABLE);
         createIcebox(blocks, FoodContent.ICEBOX.get());
         flat(items, AlmanacModule.ALMANAC);
+        flat(items, CryogenicCore.ITEM);
         flat(items, FoodContent.SALT);
         flat(items, FoodContent.SPOILED_FOOD);
         flat(items, HealthContent.LEATHER_CANTEEN);
@@ -360,8 +362,12 @@ final class ModModels extends ModelProvider {
         var cold = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.get(icebox)
                 .updateTextures(textures -> textures.put(TextureSlot.TOP, TextureMapping.getBlockTexture(icebox, "_top_cold")))
                 .createWithSuffix(icebox, "_cold", blocks.modelOutput));
+        var cryogenic = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.get(icebox)
+                .updateTextures(textures -> textures.put(TextureSlot.TOP, TextureMapping.getBlockTexture(icebox, "_top_cold"))
+                        .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(icebox, "_side_cryogenic")))
+                .createWithSuffix(icebox, "_cryogenic", blocks.modelOutput));
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(icebox)
-                .with(BlockModelGenerators.createBooleanModelDispatch(IceboxBlock.COLD, cold, warm)));
+                .with(PropertyDispatch.initial(IceboxBlock.CRYOGENIC, IceboxBlock.COLD).generate((core, ice) -> core ? cryogenic : ice ? cold : warm)));
     }
 
     private static void flat(ItemModelGenerators items, DeferredItem<? extends Item> item) {

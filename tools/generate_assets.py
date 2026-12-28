@@ -470,6 +470,19 @@ def icebox_side(t: Texture) -> None:
         t.fill(x, y, x + 2, y + 2, "iron", lambda px, py: 2.8 - (px - x + py - y) * 0.6)
 
 
+@block("icebox_side_cryogenic")
+def icebox_side_cryogenic(t: Texture) -> None:
+    """A mesma caixa, com o núcleo em um visor de ferro e geada nas tábuas."""
+    icebox_side(t)
+    t.fill(4, 7, 12, 14, "iron", lambda x, y: 2.8 - (x - 4 + y - 7) * 0.12 + t.noise(0.2))
+    t.fill(5, 8, 11, 13, "frost", lambda x, y: 0.6 + t.noise(0.3))
+    for x, y, tone in ((7, 8, 1), (8, 8, 1), (6, 9, 1), (7, 9, 3), (8, 9, 2), (9, 9, 1), (6, 10, 2), (7, 10, 4), (8, 10, 3), (9, 10, 1),
+                       (6, 11, 1), (7, 11, 2), (8, 11, 2), (9, 11, 0), (7, 12, 1), (8, 12, 0)):
+        t.put(x, y, "ice", tone)
+    for x, y in ((3, 2), (4, 2), (11, 3), (12, 3), (2, 8), (2, 9), (13, 10), (3, 12), (12, 7)):
+        t.put(x, y, "ice", 3)
+
+
 def icebox_top(cold: bool) -> Painter:
     def paint(t: Texture) -> None:
         t.planks(0, 0, 16, 16, "wood", vertical=False, tone=2.8)
@@ -1289,6 +1302,26 @@ sprite("item/salt", "a=salt0 b=salt1 c=salt2 d=salt3 e=salt4", """
     ..acdbccbdccbca.
     ...aaaaaaaaaaa..
     ................
+    ................
+    """)
+
+# Um cristal de gelo preso em quatro garras de ferro.
+sprite("item/cryogenic_core", "a=iron0 b=iron1 c=iron2 d=iron3 e=frost0 f=frost2 g=ice0 h=ice1 i=ice2 j=ice3 k=ice4", """
+    ................
+    ...aa......aa...
+    ..acda.ee.adca..
+    ..adcbeggebcba..
+    ...abeghigeba...
+    ....egijhhge....
+    ...egijkihhge...
+    ..egijkkihggfe..
+    ..eghikjihggfe..
+    ...eghiihggfe...
+    ....eghhggfe....
+    ...abeggffeba...
+    ..adcbefgebcba..
+    ..acba.ee.abca..
+    ...aa......aa...
     ................
     """)
 

@@ -172,7 +172,7 @@ public final class ThermalGameTests {
         });
     }
 
-    private static ItemStack craft(ExtendedGameTestHelper helper, ItemStack stack, Item extra) {
+    static ItemStack craft(ExtendedGameTestHelper helper, ItemStack stack, Item extra) {
         CraftingInput input = CraftingInput.of(2, 1, List.of(stack.copy(), new ItemStack(extra)));
         return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
@@ -199,7 +199,7 @@ public final class ThermalGameTests {
         });
     }
 
-    private static void dress(GameTestPlayer player, List<? extends DeferredItem<? extends Item>> set) {
+    static void dress(GameTestPlayer player, List<? extends DeferredItem<? extends Item>> set) {
         var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         for (int i = 0; i < slots.size(); i++) {
             player.setItemSlot(slots.get(i), set.isEmpty() ? ItemStack.EMPTY : new ItemStack(set.get(i).get()));
@@ -207,7 +207,7 @@ public final class ThermalGameTests {
     }
 
     /** Temperatura do corpo depois de uma hora no ambiente. */
-    private static double bodyAfterAnHour(GameTestPlayer player, double celsius) {
+    static double bodyAfterAnHour(GameTestPlayer player, double celsius) {
         BodyTemperature.set(player, BodyState.NORMAL);
         return BodyTemperature.update(player, celsius, ShelterState.NONE, 0, 3600).temperature();
     }

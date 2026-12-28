@@ -89,6 +89,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `new ItemStack(deferredItem)` is ambiguous: pass `deferredItem.get()`.
 - Blocks have no `codec()` or `MapCodec` anymore: a subclass needs only its constructor.
 - `BlockBehaviour.Properties.ofFullCopy` also copies the original's loot table and name, if it set them.
+- Deep Freeze IDs: the Frostbite (`minecraft:frostbite`) drops `minecraft:ice_ball`; the `minecraft:ice_caves` biome has `minecraft:icicle`, `minecraft:packed_ice` and `minecraft:calcite`. `minecraft:brittle_ice` needs Silk Touch.
 - Fluids: a single `Fluid` instance represents both source and flow.
 - Renderers, menu screens and particles have their own client registries (`BuiltInClientRegistries`).
 
@@ -111,6 +112,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 ## Recipes
 
 - `SpecialRecipeBuilder.special(() -> recipe).save(output, id)` writes any `Recipe`, including custom types. A custom type returns `isSpecial() = true` and `PlacementInfo.NOT_PLACEABLE` to stay out of the recipe book.
+- `TransmuteRecipeBuilder` upgrades an item and keeps its components: the `ItemStackTemplate` result is applied over them. It does not match when the result would equal the input, so an upgrade cannot be applied twice.
 - `RecipeManager.createCheck(type)` caches the last match for a block entity.
 
 ## Networking
@@ -198,6 +200,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `--tests` takes a single selector, with `*` as the only wildcard.
 - The GameTest world starts with the `advance_weather` game rule off: turn it on to test the rain cycle.
 - **The test world is a desert** (temperature 2.0, no rain). Climate tests must change the biome with `TestBiomes.set`, or they pass without proving anything.
+- The GameTest server has the Nether and the End (`FLAT_ALL_DIMENSIONS`): `server.getLevel(Level.END)`. Reading a biome there does not load the chunk.
 - The test sky is closed by default: use `@GameTest(skyAccess = true)` for anything that depends on it.
 - The test area has barrier walls, which count as windbreaks, and water placed in it flows. Fire only spreads with a player nearby.
 - Radiators and reinforced campfires heat beyond the test area: use a separate `batch` and remove them at the end, as in `EngineeringGameTests.clearAtEnd`.

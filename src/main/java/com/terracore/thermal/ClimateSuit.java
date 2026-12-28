@@ -10,6 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -42,6 +43,10 @@ public final class ClimateSuit {
     static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("thermal_charge",
             builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation());
 
+    /** Presente no peitoral que recebeu o núcleo criogênico, na bancada. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> CRYOGENIC = COMPONENTS.registerComponentType("cryogenic",
+            builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
     private ClimateSuit() {
     }
 
@@ -53,6 +58,11 @@ public final class ClimateSuit {
     /** Se a pilha é o peitoral, que guarda a carga. */
     public static boolean isRechargeable(ItemStack stack) {
         return stack.is(ClothingContent.CLIMATE_CHESTPLATE);
+    }
+
+    /** Se o peitoral resfria com o reforço do núcleo criogênico. */
+    public static boolean isCryogenic(ItemStack stack) {
+        return isRechargeable(stack) && stack.has(CRYOGENIC.get());
     }
 
     public static int charge(ItemStack stack) {
@@ -92,7 +102,7 @@ public final class ClimateSuit {
             return clothing;
         }
         int charge = charge(core);
-        ClimateControl control = ClimateControl.regulate(surroundings, clothing, tolerance, countPieces(player), charge, seconds,
+        ClimateControl control = ClimateControl.regulate(surroundings, clothing, tolerance, countPieces(player), isCryogenic(core), charge, seconds,
                 ServerConfig.INSTANCE.thermal.climateSuitConsumptionMultiplier.getAsDouble());
         if (control.spent() > 0) {
             int left = charge - control.spent();
