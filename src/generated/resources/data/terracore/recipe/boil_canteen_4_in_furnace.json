@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "group": "boil_water",
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "components": {
+      "terracore:water_content": {
+        "sips": 4
+      }
+    },
+    "items": "terracore:leather_canteen"
+  },
+  "result": {
+    "components": {
+      "terracore:water_content": {
+        "purified": true,
+        "sips": 4
+      }
+    },
+    "id": "terracore:leather_canteen"
+  }
+}

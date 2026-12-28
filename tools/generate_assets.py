@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desenha todas as texturas do TerraViva.
+"""Desenha todas as texturas do TerraCore.
 
 Uso, a partir da raiz do projeto (veja tools/requirements.txt):
 
@@ -33,7 +33,7 @@ except ModuleNotFoundError:
     sys.exit("O Pillow não está instalado. Rode: python -m pip install -r tools/requirements.txt")
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXTURES = ROOT / "src/main/resources/assets/terraviva/textures"
+TEXTURES = ROOT / "src/main/resources/assets/terracore/textures"
 
 Color = tuple[int, int, int, int]
 CLEAR: Color = (0, 0, 0, 0)
@@ -2510,7 +2510,7 @@ def contact_sheet(images: dict[str, Image.Image], path: Path, prefix: str, cell:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Desenha todas as texturas do TerraViva.")
+    parser = argparse.ArgumentParser(description="Desenha todas as texturas do TerraCore.")
     parser.add_argument("--check", action="store_true", help="só confere se os arquivos do projeto estão atualizados")
     parser.add_argument("--sheet", type=Path, help="grava também uma folha de contato ampliada")
     parser.add_argument("--only", default="", help="prefixo das texturas que entram na folha, como item/")

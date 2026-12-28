@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terracore:quenching_oil"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_forge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terracore:quenching_oil"
+    ]
+  }
+}

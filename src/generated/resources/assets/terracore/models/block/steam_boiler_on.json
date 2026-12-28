@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "terracore:block/steam_boiler_bottom",
+    "front": "terracore:block/steam_boiler_front_on",
+    "side": "terracore:block/steam_boiler_side",
+    "top": "terracore:block/steam_boiler_top"
+  }
+}

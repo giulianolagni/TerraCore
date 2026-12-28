@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#c:foods/fruit",
+    "#c:foods/berry",
+    "#c:foods/candy",
+    "#c:foods/pie",
+    "minecraft:honey_bottle",
+    "terracore:berry_tea"
+  ]
+}

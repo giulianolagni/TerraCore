@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/orientable_with_bottom",
-  "textures": {
-    "bottom": "terraviva:block/brick_oven_bottom",
-    "front": "terraviva:block/brick_oven_front_on",
-    "side": "terraviva:block/brick_oven_side",
-    "top": "terraviva:block/brick_oven_top"
-  }
-}

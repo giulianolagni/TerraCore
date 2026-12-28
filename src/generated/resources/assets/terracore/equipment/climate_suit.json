@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "terracore:climate_suit"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "terracore:climate_suit"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "terracore:climate_suit"
+      }
+    ]
+  }
+}

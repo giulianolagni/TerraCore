@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "terracore:linen_cloth",
+    "#terracore:medicinal_herbs"
+  ],
+  "result": {
+    "count": 2,
+    "id": "terracore:bandage"
+  }
+}

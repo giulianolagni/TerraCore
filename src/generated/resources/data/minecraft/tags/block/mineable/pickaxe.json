@@ -1,15 +1,15 @@
 {
   "values": [
-    "terraviva:improved_smoker",
-    "terraviva:forge",
-    "terraviva:sharpening_wheel",
-    "terraviva:oil_cauldron",
-    "terraviva:weather_station",
-    "terraviva:lightning_condenser",
-    "terraviva:reinforced_campfire",
-    "terraviva:brick_oven",
-    "terraviva:steam_boiler",
-    "terraviva:heat_pipe",
-    "terraviva:radiator"
+    "terracore:improved_smoker",
+    "terracore:forge",
+    "terracore:sharpening_wheel",
+    "terracore:oil_cauldron",
+    "terracore:weather_station",
+    "terracore:lightning_condenser",
+    "terracore:reinforced_campfire",
+    "terracore:brick_oven",
+    "terracore:steam_boiler",
+    "terracore:heat_pipe",
+    "terracore:radiator"
   ]
 }

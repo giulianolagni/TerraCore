@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/grindstone",
+  "textures": {
+    "leg": "terracore:block/sharpening_wheel_leg",
+    "particle": "terracore:block/sharpening_wheel_side",
+    "pivot": "terracore:block/sharpening_wheel_pivot",
+    "round": "terracore:block/sharpening_wheel_round",
+    "side": "terracore:block/sharpening_wheel_side"
+  }
+}

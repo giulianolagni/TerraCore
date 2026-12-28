@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:crops",
+    "minecraft:attached_melon_stem",
+    "minecraft:attached_pumpkin_stem",
+    "minecraft:sweet_berry_bush",
+    "minecraft:sugar_cane",
+    "minecraft:cocoa",
+    "minecraft:nether_wart",
+    "terracore:medicinal_herb",
+    "terracore:wild_raspberry",
+    "terracore:golden_chanterelle"
+  ]
+}

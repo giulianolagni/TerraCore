@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.terracore.mixin",
+  "mixins": [
+    "BiomeInvoker",
+    "CompoundContainerAccessor",
+    "FarmlandBlockMixin",
+    "ItemStackMixin",
+    "LevelMixin",
+    "PitcherCropBlockMixin",
+    "ServerLevelInvoker",
+    "ServerLevelMixin"
+  ],
+  "client": [
+    "client.ClientLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

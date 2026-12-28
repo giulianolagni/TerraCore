@@ -1,0 +1,13 @@
+{
+  "values": {
+    "#c:foods/berry": 1.0,
+    "#c:foods/soup": 3.0,
+    "minecraft:apple": 1.0,
+    "minecraft:honey_bottle": 1.0,
+    "minecraft:melon_slice": 2.0,
+    "minecraft:milk_bucket": 6.0,
+    "minecraft:potion": 6.0,
+    "terracore:berry_tea": 6.0,
+    "terracore:herbal_tea": 6.0
+  }
+}

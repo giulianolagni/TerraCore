@@ -1,0 +1,54 @@
+{
+  "parent": "terracore:survival/clean_water",
+  "criteria": {
+    "bandage": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:bandage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "herbal_tea": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:herbal_tea"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "splint": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:splint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.first_aid.description"
+    },
+    "icon": {
+      "id": "terracore:bandage"
+    },
+    "title": {
+      "translate": "advancements.terracore.first_aid.title"
+    }
+  },
+  "requirements": [
+    [
+      "bandage",
+      "splint",
+      "herbal_tea"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

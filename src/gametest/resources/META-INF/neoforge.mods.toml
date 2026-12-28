@@ -1,15 +1,15 @@
 license="All Rights Reserved"
 
 [[mods]]
-modId="terraviva_gametest"
+modId="terracore_gametest"
 version="0.0.0"
-displayName="TerraViva GameTests"
+displayName="TerraCore GameTests"
 description='''
-Testes in-game do TerraViva. Existe apenas em desenvolvimento.
+Testes in-game do TerraCore. Existe apenas em desenvolvimento.
 '''
 
-[[dependencies.terraviva_gametest]]
-modId="terraviva"
+[[dependencies.terracore_gametest]]
+modId="terracore"
 type="required"
 versionRange="[0,)"
 ordering="AFTER"

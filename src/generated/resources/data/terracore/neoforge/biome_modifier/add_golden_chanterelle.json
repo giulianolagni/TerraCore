@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#terracore:grows/golden_chanterelle",
+  "features": "terracore:golden_chanterelle_patch",
+  "step": "vegetal_decoration"
+}

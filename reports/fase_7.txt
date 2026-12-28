@@ -1,9 +1,0 @@
-STATUS: PASS
-COMMIT: 097559c
-BUILD_TESTS: build, test e runGameTestServer verdes; JUnit 325/325, GameTests 111/111; HUD, almanaque, blocos e roupas conferidos no cliente
-ITENS_ENTREGUES: tools/generate_assets.py desenha as 165 texturas (blocos, itens, HUD, efeitos, armaduras, partículas), com --check
-HUD em painel nos 4 cantos: estação e dia, termômetro, gota, abrigo/estufa, umidade, fumaça, ferimentos e desastres
-Almanaque do Sobrevivente (6 abas, en_us e pt_br), com receita e entrega na primeira entrada via config; 15 avanços
-AssetIntegrityTest: modelos, texturas, equipment, receitas, loot, avanços e traduções a partir dos registros
-Roupas com camada para filhotes; indicador de estufa no pacote de rede (protocolo 4)
-ERROS_OU_PENDENCIAS: nenhum erro. Nos cantos de baixo, o chat aberto fica por cima do painel; configs já salvas mantêm showNutrition ligado

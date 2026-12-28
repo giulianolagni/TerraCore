@@ -1,4 +1,4 @@
-# Arquitetura do TerraViva
+# Arquitetura do TerraCore
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
@@ -23,14 +23,14 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
-| `command` | Comandos `/terraviva` | todos |
+| `command` | Comandos `/terracore` | todos |
 | `datagen` | Receitas, loot, tags, data maps e modelos (só em `runData`) | todos |
 
 Regras:
 
 - As dependências seguem só o sentido da tabela. Um módulo consulta o outro por uma API estática pequena, como "temperatura ambiente nesta posição", e nunca lê o attachment alheio diretamente.
 - Um módulo desativado responde com um valor neutro. Assim `thermal` funciona com `climate` desligado, usando a temperatura base do bioma.
-- Nenhum pacote comum importa `net.minecraft.client`. O ponto de entrada do cliente é `TerraVivaClient`, com `dist = Dist.CLIENT`.
+- Nenhum pacote comum importa `net.minecraft.client`. O ponto de entrada do cliente é `TerraCoreClient`, com `dist = Dist.CLIENT`.
 
 ## Onde guardar cada dado
 
@@ -49,14 +49,14 @@ São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados 
 
 | Id | Conteúdo | Módulo | Estado |
 |---|---|---|---|
-| `terraviva:freshness` | Instante de origem, idade acumulada e ritmo | `food` | implementado |
-| `terraviva:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
-| `terraviva:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
-| `terraviva:thermal_charge` | Carga do peitoral climatizado | `thermal` | implementado |
-| `terraviva:water_content` | Goles e pureza da água | `health` | implementado |
-| `terraviva:sharpness` | Usos restantes do fio dado no rebolo | `forge` | implementado |
-| `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` | implementado |
-| `terraviva:tempering` | Têmpera permanente: água ou óleo | `forge` | implementado |
+| `terracore:freshness` | Instante de origem, idade acumulada e ritmo | `food` | implementado |
+| `terracore:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
+| `terracore:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
+| `terracore:thermal_charge` | Carga do peitoral climatizado | `thermal` | implementado |
+| `terracore:water_content` | Goles e pureza da água | `health` | implementado |
+| `terracore:sharpness` | Usos restantes do fio dado no rebolo | `forge` | implementado |
+| `terracore:metal_heat` | Temperatura e instante da última medição | `forge` | implementado |
+| `terracore:tempering` | Têmpera permanente: água ou óleo | `forge` | implementado |
 
 - **O estado é calculado sob demanda.** `freshness` e `metal_heat` guardam um instante e derivam o valor atual ao ler. Atualizar o componente a cada tick causaria tráfego de rede e animação do item na mão.
 - **O instante é arredondado.** Pilhas com componentes diferentes não se juntam; a origem cai em uma grade de 1000 ticks, sempre para mais velho, para que alimentos parecidos continuem empilháveis.
@@ -67,16 +67,16 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 
 | Alvo | Id | Conteúdo | Persistente | Estado |
 |---|---|---|---|---|
-| Chunk | `terraviva:seasonal_mud` | Lama da primavera e o bloco original de cada posição | sim | implementado |
-| Jogador | `terraviva:body_temperature` | Temperatura corporal, umidade das roupas e estágio | sim | implementado |
-| Jogador | `terraviva:hydration` | Hidratação, de 0 a 20 | sim | implementado |
-| Jogador | `terraviva:nutrition` | Reserva de cada grupo de alimentos | sim, com `copyOnDeath` | implementado |
-| Jogador | `terraviva:shelter` | Última varredura do ambiente e exposição à fumaça | não | implementado |
-| Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
-| Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
-| Entidade de bloco | `terraviva:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
-| Jogador | `terraviva:cold_exposure` | Quanto falta para um resfriado, de 0 a 1 | sim | implementado |
-| Jogador | `terraviva:almanac_received` | Se já recebeu o almanaque | sim, com `copyOnDeath` | implementado |
+| Chunk | `terracore:seasonal_mud` | Lama da primavera e o bloco original de cada posição | sim | implementado |
+| Jogador | `terracore:body_temperature` | Temperatura corporal, umidade das roupas e estágio | sim | implementado |
+| Jogador | `terracore:hydration` | Hidratação, de 0 a 20 | sim | implementado |
+| Jogador | `terracore:nutrition` | Reserva de cada grupo de alimentos | sim, com `copyOnDeath` | implementado |
+| Jogador | `terracore:shelter` | Última varredura do ambiente e exposição à fumaça | não | implementado |
+| Jogador | `terracore:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
+| Chunk | `terracore:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
+| Entidade de bloco | `terracore:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
+| Jogador | `terracore:cold_exposure` | Quanto falta para um resfriado, de 0 a 1 | sim | implementado |
+| Jogador | `terracore:almanac_received` | Se já recebeu o almanaque | sim, com `copyOnDeath` | implementado |
 
 - `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` e `almanac_received` usam `copyOnDeath`.
 - Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
@@ -86,7 +86,7 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 
 ### Calendário
 
-`terraviva:calendar` (`CalendarData`) guarda a diferença entre o calendário e o relógio do Overworld. A data é sempre derivada de `getOverworldClockTime()`, então dormir e `/time` continuam coerentes. Os comandos do mod mudam só a diferença, sem afetar a Lua nem a dificuldade regional.
+`terracore:calendar` (`CalendarData`) guarda a diferença entre o calendário e o relógio do Overworld. A data é sempre derivada de `getOverworldClockTime()`, então dormir e `/time` continuam coerentes. Os comandos do mod mudam só a diferença, sem afetar a Lua nem a dificuldade regional.
 
 - A conta é em ticks (`SeasonDate`), para que as 12 fases existam mesmo com estações de um dia.
 - Se `daysPerSeason` muda, o calendário é convertido e mantém a posição no ano.
@@ -141,14 +141,14 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 ### Temperatura corporal
 
 - O corpo caminha devagar até um equilíbrio (`BodyMath`). Entre 10 °C e 30 °C não há efeito, e a recuperação é três vezes mais rápida que a piora.
-- A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terraviva:clothing/*` mais o componente do forro. Estar molhado esfria.
+- A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terracore:clothing/*` mais o componente do forro. Estar molhado esfria.
 - **Peles** dão 6 °C por peça contra o frio, o dobro do couro, e atrapalham no calor. **Linho** dá 3,5 °C por peça contra o calor.
-- **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terraviva:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
+- **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terracore:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
 - São três estágios de frio e três de calor. Só o último fere, e o tipo de dano é próprio.
 
 ### Abrigo e fumaça
 
-- `RoomScan` faz uma busca em largura pelo ar, barrada pelas faces cheias da forma de colisão. A tag `terraviva:airtight` cobre blocos que vedam sem encher a face, como vidraças.
+- `RoomScan` faz uma busca em largura pelo ar, barrada pelas faces cheias da forma de colisão. A tag `terracore:airtight` cobre blocos que vedam sem encher a face, como vidraças.
 - Uma célula que vê o céu é uma abertura, e a busca não continua por ela. Um poço vertical conta como chaminé; as demais aberturas, como vão. Acima de 4 chaminés ou 2 vãos, ou do volume máximo, é ar livre. Um poço ou vala sem nenhuma célula coberta também.
 - O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está ao alcance de cada fonte: 5 blocos, salvo se o data map disser outro raio.
 - A fumaça sai por uma chaminé ou por qualquer abertura 2 blocos acima do fogo; com só uma abertura baixa, fica 30%. A exposição sobe aos poucos, causa tosse a partir de 40% e só fere em 100%.
@@ -157,10 +157,10 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 ### Deterioração
 
-- `SpoilageClock` (`SavedData` `terraviva:spoilage_clock`) é um relógio mundial que já embute a estação e a config: anda a 1,5 no meio do verão e a 0,5 no do inverno. Por isso a comida em chunks descarregados envelhece sem ser visitada.
+- `SpoilageClock` (`SavedData` `terracore:spoilage_clock`) é um relógio mundial que já embute a estação e a config: anda a 1,5 no meio do verão e a 0,5 no do inverno. Por isso a comida em chunks descarregados envelhece sem ser visitada.
 - Cada pilha guarda o próprio ritmo, que depende do lugar (clima típico e porão) e da conservação. Ele é atualizado no inventário a cada 5 segundos e, nos baús, ao abrir e fechar.
-- **Porão:** um recipiente da tag `terraviva:food_storage` a pelo menos `cellarMinDepth` blocos da superfície e sem luz do céu.
-- **Barril de salga** e **defumador** aplicam `preservation` aos itens de `terraviva:saltable` e `terraviva:smokable`. Os dois métodos se somam.
+- **Porão:** um recipiente da tag `terracore:food_storage` a pelo menos `cellarMinDepth` blocos da superfície e sem luz do céu.
+- **Barril de salga** e **defumador** aplicam `preservation` aos itens de `terracore:saltable` e `terracore:smokable`. Os dois métodos se somam.
 - **Barril térmico:** o calor de fora não entra (acima de 12 °C, vale 12 °C) e o ritmo ainda cai para 60%, sem gelo nem combustível.
 - **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos.
 - O que vence vira `spoiled_food`. Pilhas de idade parecida são igualadas pela média, para continuarem empilháveis.
@@ -169,14 +169,14 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 - Em repouso e clima ameno, a hidratação dura cerca de um dia; correr, o calor e o mal-estar a gastam mais depressa. Só a desidratação total fere.
 - Água crua tem 30% de chance de mal-estar. Ferver o cantil ou a garrafa (fornalha, defumador, fogueira) ou usar o filtro de carvão a torna segura.
-- Quatro grupos (`terraviva:nutrition/*`) têm uma reserva de 0 a 100. Com dois grupos a partir de 30 há mais velocidade; com três, também resistência térmica; com quatro, também regeneração leve. Dieta pobre não tem punição.
+- Quatro grupos (`terracore:nutrition/*`) têm uma reserva de 0 a 100. Com dois grupos a partir de 30 há mais velocidade; com três, também resistência térmica; com quatro, também regeneração leve. Dieta pobre não tem punição.
 
 ## Agricultura (implementado)
 
 ### Calendário agrícola
 
-- As tags de bloco `terraviva:crops/{spring,summer,autumn,winter}` dizem em que estações cada planta cresce. São tags, e não um data map, porque uma planta pode ter várias estações e datapacks as somam sem repetir valores. A planta fora de todas cresce o ano todo.
-- `terraviva:crops` lista as plantas controladas; todo `CropBlock` conta mesmo sem a tag. `terraviva:crops/frost_hardy` lista as que atravessam a geada.
+- As tags de bloco `terracore:crops/{spring,summer,autumn,winter}` dizem em que estações cada planta cresce. São tags, e não um data map, porque uma planta pode ter várias estações e datapacks as somam sem repetir valores. A planta fora de todas cresce o ano todo.
+- `terracore:crops` lista as plantas controladas; todo `CropBlock` conta mesmo sem a tag. `terracore:crops/frost_hardy` lista as que atravessam a geada.
 - `CropGrowth` usa o `CropGrowEvent`. Um fator abaixo de 1 anula parte dos sorteios do jogo e um acima de 1 os repete, o que vale para qualquer planta sem conhecer a regra dela. O fator é config × época × fertilidade.
 - Fora de época a farinha de osso não funciona nem é gasta.
 - As plantas silvestres (`ecology`) entram no calendário pelas mesmas tags.
@@ -187,12 +187,12 @@ Só no inverno, abaixo de -3 °C, em plantas sobre terra arada com o céu acima.
 
 ### Estufa
 
-Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em que pelo menos metade do teto é da tag `terraviva:greenhouse_glazing` sob o céu. Nela é sempre época e não geia. Funciona com o módulo `shelter` desligado. Cada varredura vale por 10 segundos e serve a todas as plantas do cômodo. A tag também entra em `minecraft:cannot_support_snow_layer`: a neve bloqueia a luz e, acumulada no teto, anularia a estufa no inverno.
+Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em que pelo menos metade do teto é da tag `terracore:greenhouse_glazing` sob o céu. Nela é sempre época e não geia. Funciona com o módulo `shelter` desligado. Cada varredura vale por 10 segundos e serve a todas as plantas do cômodo. A tag também entra em `minecraft:cannot_support_snow_layer`: a neve bloqueia a luz e, acumulada no teto, anularia a estufa no inverno.
 
 ### Solo
 
 - A fertilidade vai de 0 a 100. A terra nova tem 50 e se comporta como no jogo original; só as que diferem disso ocupam espaço no chunk.
-- Cada colheita madura consome o valor do data map `terraviva:soil_demand`, também ao colher as plantas silvestres com a mão. A exceção é a frutinha doce do jogo: colhida sem quebrar o arbusto, ela não gasta o solo. Alternar culturas devolve 3 pontos à terra gasta, ou corta o consumo pela metade na terra rica.
+- Cada colheita madura consome o valor do data map `terracore:soil_demand`, também ao colher as plantas silvestres com a mão. A exceção é a frutinha doce do jogo: colhida sem quebrar o arbusto, ela não gasta o solo. Alternar culturas devolve 3 pontos à terra gasta, ou corta o consumo pela metade na terra rica.
 - O pousio devolve 10 pontos por dia, até 50. É calculado sob demanda a partir do tempo de jogo, e por isso vale em chunks descarregados.
 - O composto soma 25 pontos. É feito de comida estragada ou carne podre com terra, ou de sementes com farinha de osso.
 - A fertilidade muda o crescimento (0,4 a 1,3) e a colheita (0,6 a 1,4). Usar uma enxada na plantação mostra a situação.
@@ -200,9 +200,9 @@ Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em 
 ## Forja (implementado)
 
 - **Rebolo de afiação:** cada clique é uma passada, que gasta 1 de durabilidade e dá um quarto do fio. O fio dura metade da vida da ferramenta (de 32 a 512 usos) e dá até 15% de dano e 20% de velocidade de mineração. O bônus é inteiro até metade do fio e depois diminui.
-- **Forja:** sem tela. Um clique com `terraviva:forge_fuel` a alimenta e cada clique com uma peça de `terraviva:temperable` a aquece 250 °C.
+- **Forja:** sem tela. Um clique com `terracore:forge_fuel` a alimenta e cada clique com uma peça de `terracore:temperable` a aquece 250 °C.
 - **Têmpera:** a partir de 750 °C, um clique em um caldeirão gasta um nível do líquido. A água dá 15% de durabilidade e 10% de desempenho; o óleo, 35% e 5%. É permanente, e temperar de novo troca uma pela outra. Abaixo de 750 °C a peça só esfria.
-- **Queimaduras:** segurar metal a partir de 300 °C fere, salvo com um item de `terraviva:hand_protection` na outra mão ou resistência ao fogo.
+- **Queimaduras:** segurar metal a partir de 300 °C fere, salvo com um item de `terracore:hand_protection` na outra mão ou resistência ao fogo.
 
 ## Desastres (implementado)
 
@@ -217,18 +217,18 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 ### Previsão e estado
 
-- `terraviva:disasters` (`DisasterData`, `SavedData`) guarda a fila, o evento em andamento e o tempo que fazia antes. É do mundo inteiro, e não um attachment de `Level`, porque o clima do jogo também é compartilhado.
+- `terracore:disasters` (`DisasterData`, `SavedData`) guarda a fila, o evento em andamento e o tempo que fazia antes. É do mundo inteiro, e não um attachment de `Level`, porque o clima do jogo também é compartilhado.
 - `ForecastQueue` mantém três eventos planejados, em instantes do relógio do Overworld. Todos entram na fila com pelo menos `forecastDays` de antecedência. Se a data, o relógio ou a config muda, o que deixou de valer é planejado de novo com a mesma antecedência.
 - Um evento em andamento é contado em tempo de jogo. A intensidade sobe e desce em 600 ticks e é a mesma no cliente e no servidor sem novos pacotes. Uma noite dormida desconta da duração.
 - O tempo do evento é reaplicado a cada segundo, porque dormir o limpa. No fim, volta o tempo anterior.
-- `/terraviva disaster trigger` funciona em qualquer estação e não mexe na fila; um evento natural que venceria durante outro é descartado. Com `season` desligado só há eventos por comando.
+- `/terracore disaster trigger` funciona em qualquer estação e não mexe na fila; um evento natural que venceria durante outro é descartado. Com `season` desligado só há eventos por comando.
 
 ### Como os efeitos chegam aos outros módulos
 
 `disaster` publica uma `WeatherAnomaly` (temperatura, secura, nevasca, vento) em `climate.ExtremeWeather`. Os outros módulos leem dali e não conhecem os desastres. Com `climate` desligado não há anomalia, e restam só o tempo imposto, os raios e a neve.
 
-- **Vento** (`WindPush`): leva cada corpo na direção da velocidade do vento, sem nunca ultrapassá-la. É calculado onde o movimento da entidade é simulado: no cliente para o próprio jogador, no servidor para criaturas, nos dois para projéteis e itens. Um teto protege por completo; um muro a até 4 blocos contra o vento, 80%. A tag `terraviva:wind_immune` isenta entidades.
-- **Incêndio:** só de dia, a céu aberto, na tag `terraviva:dry_vegetation`, fora de biomas úmidos e onde a regra de jogo deixa o fogo se espalhar.
+- **Vento** (`WindPush`): leva cada corpo na direção da velocidade do vento, sem nunca ultrapassá-la. É calculado onde o movimento da entidade é simulado: no cliente para o próprio jogador, no servidor para criaturas, nos dois para projéteis e itens. Um teto protege por completo; um muro a até 4 blocos contra o vento, 80%. A tag `terracore:wind_immune` isenta entidades.
+- **Incêndio:** só de dia, a céu aberto, na tag `terracore:dry_vegetation`, fora de biomas úmidos e onde a regra de jogo deixa o fogo se espalhar.
 - **Neve:** usa as regras de `SurfaceUpdater` no auge do inverno, em até 512 colunas por tick em volta dos jogadores.
 - `blockDamageEnabled` desligado impede incêndios e neve extra e torna inofensivos os raios extras.
 
@@ -236,8 +236,8 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 - **Estação meteorológica:** a céu aberto, emite de 1 a 14 enquanto o evento se aproxima e 15 durante ele. O comparador lê o tipo, de 1 a 4. Um clique mostra a previsão.
 - **Barômetro:** mostra a pressão e a tendência, com metade da antecedência da estação e sem dizer o evento.
-- **Condensador de raios:** para-raios com alcance de 192 blocos que tem preferência sobre os comuns. Guarda até 5 cargas, cada uma vale um sorteio de `terraviva:harvest/lightning_condenser`. Só valem os que estão em chunks ativos.
-- **Botas de neve e esquis:** +25% e +60% de velocidade na tag `terraviva:snowy_ground`, sem afundar na neve fofa. Os esquis perdem 30% nos outros pisos.
+- **Condensador de raios:** para-raios com alcance de 192 blocos que tem preferência sobre os comuns. Guarda até 5 cargas, cada uma vale um sorteio de `terracore:harvest/lightning_condenser`. Só valem os que estão em chunks ativos.
+- **Botas de neve e esquis:** +25% e +60% de velocidade na tag `terracore:snowy_ground`, sem afundar na neve fofa. Os esquis perdem 30% nos outros pisos.
 
 ### Cliente
 
@@ -262,7 +262,7 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 | Bloco | Regra |
 |---|---|
-| Caldeira | Queima `terraviva:heating_fuel` e evapora água (8 baldes). Cheia de pressão ou sem água, o combustível espera; ela não explode. Sustenta cerca de dois radiadores de raio 8 a -30 °C |
+| Caldeira | Queima `terracore:heating_fuel` e evapora água (8 baldes). Cheia de pressão ou sem água, o combustível espera; ela não explode. Sustenta cerca de dois radiadores de raio 8 a -30 °C |
 | Tubo de calor | Perde 0,4 unidade por segundo cada um; a caldeira produz 200 |
 | Radiador | Quatro raios, até `maxRadiatorRadius`. O gasto cresce com a área e com o frio. Mantém `radiatorTargetCelsius`, derrete neve e gelo contido, e um sinal de redstone o fecha |
 | Fogueira reforçada | Aquece a até 10 blocos. Cada combustível dura oito vezes o que duraria na fornalha; sem ele, apaga |
@@ -275,28 +275,28 @@ O mod não usa energia (FE): a roda entrega sinal de redstone e água.
 
 ### Pressão de caça
 
-- `terraviva:wildlife` (`WildlifeData`) guarda, por dimensão, a pressão de cada região de 8×8 chunks. Só as regiões caçadas ocupam espaço.
+- `terracore:wildlife` (`WildlifeData`) guarda, por dimensão, a pressão de cada região de 8×8 chunks. Só as regiões caçadas ocupam espaço.
 - Cada animal selvagem abatido por um jogador soma 1 ponto (dividido por `populationCapMultiplier`). Até 4 nada muda; de 4 a 16 os surgimentos naturais caem até zero. O jogador é avisado ao cruzar cada limite.
 - **Só conta o que nasceu na natureza** (`Mob#getSpawnType` `NATURAL` ou `CHUNK_GENERATION`) e não tem dono. Crias, ovos e geradores ficam de fora: abater o próprio rebanho não esvazia a região.
-- A recuperação só anda durante a primavera, e uma primavera inteira recupera qualquer região. É a diferença entre duas datas do calendário, então vale em chunks descarregados e com `/terraviva season`. Voltar a data não muda nada. Em dimensões sem estações ela se distribui pelo ano.
+- A recuperação só anda durante a primavera, e uma primavera inteira recupera qualquer região. É a diferença entre duas datas do calendário, então vale em chunks descarregados e com `/terracore season`. Voltar a data não muda nada. Em dimensões sem estações ela se distribui pelo ano.
 - O corte acontece em `MobSpawnEvent.SpawnPlacementCheck`. Os animais que nascem com o terreno não são afetados.
-- `/terraviva wildlife` mostra a situação da região.
+- `/terracore wildlife` mostra a situação da região.
 
 ### Fauna
 
 Os comportamentos são `Goal`s acrescentados quando a entidade entra no mundo. Leem a config e a estação a cada uso, então mudanças valem para quem já existe.
 
-- **Abrigo:** em trovoada ou nevasca, os animais de `terraviva:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. São sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
-- **Matilha:** o inverno é rigoroso com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terraviva:winter_prey`.
+- **Abrigo:** em trovoada ou nevasca, os animais de `terracore:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. São sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
+- **Matilha:** o inverno é rigoroso com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terracore:winter_prey`.
 - **Território:** a matilha rosna e encara por 3,5 segundos quem chega a menos de 8 blocos, e só ataca quem fica. Desiste a 16 blocos. Um osso na mão a acalma. Um lobo sozinho nunca ataca. `predationMultiplier` muda a frequência da caça e da defesa.
 
 ### Pegadas
 
-São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footprints/snow` e `terraviva:footprints/mud`. Nada muda no mundo nem é salvo. Duram 30 segundos, somem se o bloco debaixo muda e não passam de 800. Seguem `footprintDurationMultiplier` e a opção de partículas do jogo.
+São partículas só do cliente (`client.Footprints`), nas tags `terracore:footprints/snow` e `terracore:footprints/mud`. Nada muda no mundo nem é salvo. Duram 30 segundos, somem se o bloco debaixo muda e não passam de 800. Seguem `footprintDurationMultiplier` e a opção de partículas do jogo.
 
 ### Flora sazonal
 
-| Planta | Estação | Biomas (`terraviva:grows/*`) | Uso |
+| Planta | Estação | Biomas (`terracore:grows/*`) | Uso |
 |---|---|---|---|
 | Erva medicinal | Primavera | Planícies, prados, florestas claras | Chá, bandagem, ensopado; seca não estraga |
 | Framboesa silvestre | Verão | Florestas e taigas | Fruta, chá de frutas |
@@ -316,7 +316,7 @@ São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footp
 
 - **Nenhum mata e todos passam sozinhos.** O sangramento para com 2 de vida, e o pulo com fratura ainda alcança um bloco.
 - O dano considerado é o que chegou à vida, então armadura, Queda Suave e absorção também evitam ferimentos.
-- Cortam as armas de `terraviva:cutting_weapons` e as criaturas de `terraviva:cutting_attackers`. Projéteis e explosões não cortam.
+- Cortam as armas de `terracore:cutting_weapons` e as criaturas de `terracore:cutting_attackers`. Projéteis e explosões não cortam.
 - A tala e a bandagem não são gastas em quem não precisa. Os chás aquecem o corpo em 1 °C e zeram a exposição ao frio; o de ervas também cura o mal-estar. Só água fervida serve para fazê-los.
 - Os multiplicadores são `injurySeverityMultiplier` (fratura e sangramento), `diseaseChanceMultiplier` (resfriado) e `recoveryRateMultiplier`, e cada mal tem o próprio interruptor.
 
@@ -340,10 +340,10 @@ São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footp
 
 ### Almanaque
 
-- `AlmanacTopic` lista as abas (estações, abrigo, forja, caldeiras, desastres e medicina) e as seções de cada uma, com um ícone. O texto fica nos idiomas, em `terraviva.almanac.<aba>.<seção>` e `.text`. Os números que a config muda não são citados.
+- `AlmanacTopic` lista as abas (estações, abrigo, forja, caldeiras, desastres e medicina) e as seções de cada uma, com um ícone. O texto fica nos idiomas, em `terracore.almanac.<aba>.<seção>` e `.text`. Os números que a config muda não são citados.
 - `AlmanacItem` abre `client.AlmanacScreen` por uma ação que o ponto de entrada do cliente define. Um módulo desligado ganha um aviso no topo da página.
 - `season.giveAlmanacOnFirstJoin` entrega um exemplar a cada jogador na primeira entrada. Também pode ser fabricado com livro, carvão e sementes.
-- `ModAdvancements` gera uma trilha de avanços com os mesmos assuntos, em `terraviva:survival/*`.
+- `ModAdvancements` gera uma trilha de avanços com os mesmos assuntos, em `terracore:survival/*`.
 
 ### Texturas
 
@@ -353,19 +353,19 @@ Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Nã
 
 | Payload | Direção | Quando |
 |---|---|---|
-| `terraviva:season_sync` (**implementado**) | servidor → cliente | Login e mudança de dia, fase ou config da estação |
-| `terraviva:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, estufa, fumaça, sede ou nutrição do próprio jogador |
-| `terraviva:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
-| `terraviva:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
-| `terraviva:disaster_sync` (**implementado**) | servidor → cliente | Login e quando um evento é anunciado, começa, encurta ou termina |
+| `terracore:season_sync` (**implementado**) | servidor → cliente | Login e mudança de dia, fase ou config da estação |
+| `terracore:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, estufa, fumaça, sede ou nutrição do próprio jogador |
+| `terracore:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
+| `terracore:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
+| `terracore:disaster_sync` (**implementado**) | servidor → cliente | Login e quando um evento é anunciado, começa, encurta ou termina |
 
-- Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraVivaNetwork`. Mude a versão a cada quebra de formato.
+- Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraCoreNetwork`. Mude a versão a cada quebra de formato.
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
 - O servidor valida todo pacote recebido: distância, item na mão, taxa de envio e módulo ativado.
 
 ## Blocos, itens e entidades
 
-Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os liga ao barramento no seu método `register`, chamado pelo construtor de `TerraViva`. Assim `core` não depende dos módulos.
+Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os liga ao barramento no seu método `register`, chamado pelo construtor de `TerraCore`. Assim `core` não depende dos módulos.
 
 | Módulo | Implementado | Planejado |
 |---|---|---|
@@ -388,26 +388,26 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 
 | Data map | Chave | Valor |
 |---|---|---|
-| `terraviva:thermal_block` | bloco | Graus somados ao ambiente, fumaça emitida (1 é uma fogueira) e alcance ao ar livre (5 por padrão, até 12) |
-| `terraviva:suit_fuel` | item | Carga que o item dá ao traje climatizado |
-| `terraviva:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
-| `terraviva:shelf_life` | item | Validade em dias; sem valor, não estraga |
-| `terraviva:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
-| `terraviva:hydration` | item | Pontos de hidratação ao consumir |
-| `terraviva:soil_demand` | bloco | Fertilidade que cada colheita consome; sem valor, 5 |
+| `terracore:thermal_block` | bloco | Graus somados ao ambiente, fumaça emitida (1 é uma fogueira) e alcance ao ar livre (5 por padrão, até 12) |
+| `terracore:suit_fuel` | item | Carga que o item dá ao traje climatizado |
+| `terracore:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
+| `terracore:shelf_life` | item | Validade em dias; sem valor, não estraga |
+| `terracore:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
+| `terracore:hydration` | item | Pontos de hidratação ao consumir |
+| `terracore:soil_demand` | bloco | Fertilidade que cada colheita consome; sem valor, 5 |
 
 ## Configuração (implementado)
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terraviva-synced.toml` | `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
-| `ClientConfig` | `CLIENT` | `terraviva-client.toml` | `hud`, `visual` |
+| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
+| `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
 - Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology`, `health`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`.
-- A tela de config do NeoForge está registrada em `TerraVivaClient`.
+- A tela de config do NeoForge está registrada em `TerraCoreClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.
 
@@ -424,6 +424,6 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 | JUnit | `src/test` | Fórmulas, codecs, config e traduções |
 | `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo |
 | JUnit com servidor | `src/test`, com `EphemeralTestServerProvider` | Carregamento de config, datapacks e registros |
-| GameTest | `src/gametest`, mod `terraviva_gametest` | Comportamento no mundo: blocos, entidades, ticks |
+| GameTest | `src/gametest`, mod `terracore_gametest` | Comportamento no mundo: blocos, entidades, ticks |
 
 Fórmulas ficam em métodos puros, sem `Level` nem config nos parâmetros, para serem testadas no JUnit.

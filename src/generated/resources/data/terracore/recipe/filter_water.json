@@ -1,0 +1,4 @@
+{
+  "type": "terracore:filter_water",
+  "filter": "terracore:charcoal_filter"
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "terracore:block/improved_smoker_bottom",
+    "front": "terracore:block/improved_smoker_front_on",
+    "side": "terracore:block/improved_smoker_side",
+    "top": "terracore:block/improved_smoker_top"
+  }
+}

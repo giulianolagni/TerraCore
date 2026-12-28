@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "terraviva:block/thermal_barrel_bottom",
-    "side": "terraviva:block/thermal_barrel_side",
-    "top": "terraviva:block/thermal_barrel_top"
-  }
-}

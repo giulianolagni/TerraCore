@@ -1,7 +1,0 @@
-{
-  "type": "terraviva:line_clothing",
-  "insulation": {
-    "heat": 2.5
-  },
-  "lining": "minecraft:sugar_cane"
-}

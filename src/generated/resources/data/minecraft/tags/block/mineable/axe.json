@@ -1,8 +1,8 @@
 {
   "values": [
-    "terraviva:salting_barrel",
-    "terraviva:icebox",
-    "terraviva:thermal_barrel",
-    "terraviva:water_wheel"
+    "terracore:salting_barrel",
+    "terracore:icebox",
+    "terracore:thermal_barrel",
+    "terracore:water_wheel"
   ]
 }

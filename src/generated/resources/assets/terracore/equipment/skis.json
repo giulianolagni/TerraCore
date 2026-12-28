@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "terracore:skis"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "terracore:skis"
+      }
+    ]
+  }
+}

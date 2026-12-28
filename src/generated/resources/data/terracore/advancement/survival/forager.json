@@ -1,0 +1,54 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "golden_chanterelle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:golden_chanterelle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "medicinal_herb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:medicinal_herb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "wild_raspberry": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:wild_raspberry"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.forager.description"
+    },
+    "icon": {
+      "id": "terracore:medicinal_herb"
+    },
+    "title": {
+      "translate": "advancements.terracore.forager.title"
+    }
+  },
+  "requirements": [
+    [
+      "medicinal_herb",
+      "wild_raspberry",
+      "golden_chanterelle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

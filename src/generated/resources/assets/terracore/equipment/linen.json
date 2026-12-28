@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "terracore:linen"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "terracore:linen"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "terracore:linen"
+      }
+    ]
+  }
+}

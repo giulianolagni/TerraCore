@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bowl",
+    "terracore:golden_chanterelle",
+    "minecraft:baked_potato",
+    "#terracore:medicinal_herbs"
+  ],
+  "result": {
+    "id": "terracore:forest_stew"
+  }
+}

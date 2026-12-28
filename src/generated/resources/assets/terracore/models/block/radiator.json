@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terracore:block/radiator_bottom",
+    "side": "terracore:block/radiator_side",
+    "top": "terracore:block/radiator_top"
+  }
+}

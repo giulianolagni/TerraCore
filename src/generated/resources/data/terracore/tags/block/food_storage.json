@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:chests",
+    "#c:barrels",
+    "#minecraft:shulker_boxes",
+    "terracore:salting_barrel",
+    "terracore:improved_smoker"
+  ]
+}

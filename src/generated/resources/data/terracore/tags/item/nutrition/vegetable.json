@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#c:foods/vegetable",
+    "#c:foods/soup",
+    "minecraft:baked_potato",
+    "minecraft:dried_kelp",
+    "terracore:medicinal_herb",
+    "terracore:golden_chanterelle"
+  ]
+}

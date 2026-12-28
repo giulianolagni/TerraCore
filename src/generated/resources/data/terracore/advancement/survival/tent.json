@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "tent": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:portable_tent"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.tent.description"
+    },
+    "icon": {
+      "id": "terracore:portable_tent"
+    },
+    "title": {
+      "translate": "advancements.terracore.tent.title"
+    }
+  },
+  "requirements": [
+    [
+      "tent"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/barometer",
+  "criteria": {
+    "weather_station": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:weather_station"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.weather_station.description"
+    },
+    "icon": {
+      "id": "terracore:weather_station"
+    },
+    "title": {
+      "translate": "advancements.terracore.weather_station.title"
+    }
+  },
+  "requirements": [
+    [
+      "weather_station"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

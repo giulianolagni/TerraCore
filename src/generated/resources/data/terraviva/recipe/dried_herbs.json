@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "cookingtime": 200,
-  "experience": 0.1,
-  "ingredient": "terraviva:medicinal_herb",
-  "result": {
-    "id": "terraviva:dried_herbs"
-  }
-}

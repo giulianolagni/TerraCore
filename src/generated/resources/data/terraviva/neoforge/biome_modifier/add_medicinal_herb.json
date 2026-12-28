@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#terraviva:grows/medicinal_herb",
-  "features": "terraviva:medicinal_herb_patch",
-  "step": "vegetal_decoration"
-}

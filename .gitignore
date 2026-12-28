@@ -32,4 +32,3 @@ Thumbs.db
 # Claude Code (configuração pessoal)
 .claude/settings.local.json
 
-# reports/ é versionado de propósito (relatórios de fase)

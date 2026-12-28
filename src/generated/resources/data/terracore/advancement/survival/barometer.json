@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "barometer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:barometer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.barometer.description"
+    },
+    "icon": {
+      "id": "terracore:barometer"
+    },
+    "title": {
+      "translate": "advancements.terracore.barometer.title"
+    }
+  },
+  "requirements": [
+    [
+      "barometer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

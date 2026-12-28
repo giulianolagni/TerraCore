@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:barrel",
+    "C": "minecraft:copper_ingot",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "WCW",
+    "CBC",
+    "WCW"
+  ],
+  "result": {
+    "id": "terracore:thermal_barrel"
+  }
+}

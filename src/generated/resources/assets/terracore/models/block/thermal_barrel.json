@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terracore:block/thermal_barrel_bottom",
+    "side": "terracore:block/thermal_barrel_side",
+    "top": "terracore:block/thermal_barrel_top"
+  }
+}

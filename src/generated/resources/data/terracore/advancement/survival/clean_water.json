@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "clean_water": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:charcoal_filter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.clean_water.description"
+    },
+    "icon": {
+      "id": "terracore:charcoal_filter"
+    },
+    "title": {
+      "translate": "advancements.terracore.clean_water.title"
+    }
+  },
+  "requirements": [
+    [
+      "clean_water"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

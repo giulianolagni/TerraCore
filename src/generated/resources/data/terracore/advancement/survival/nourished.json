@@ -1,0 +1,30 @@
+{
+  "parent": "terracore:survival/forager",
+  "criteria": {
+    "nourished": {
+      "conditions": {
+        "effects": {
+          "terracore:nourished": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.nourished.description"
+    },
+    "icon": {
+      "id": "terracore:forest_stew"
+    },
+    "title": {
+      "translate": "advancements.terracore.nourished.title"
+    }
+  },
+  "requirements": [
+    [
+      "nourished"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

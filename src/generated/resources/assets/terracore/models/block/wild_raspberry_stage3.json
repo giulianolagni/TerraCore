@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "terracore:block/wild_raspberry_stage3"
+  }
+}

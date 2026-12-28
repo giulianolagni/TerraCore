@@ -41,10 +41,10 @@ neoForge {
     addModdingDependenciesTo sourceSets.gametest
 
     mods {
-        terraviva {
+        terracore {
             sourceSet sourceSets.main
         }
-        terraviva_gametest {
+        terracore_gametest {
             sourceSet sourceSets.gametest
         }
     }
@@ -53,7 +53,7 @@ neoForge {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
-            loadedMods = [mods.terraviva]
+            loadedMods = [mods.terracore]
         }
         client {
             client()
@@ -67,7 +67,7 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
-            loadedMods = [mods.terraviva, mods.terraviva_gametest]
+            loadedMods = [mods.terracore, mods.terracore_gametest]
             gameDirectory = project.file('run/gametest')
         }
         data {
@@ -80,8 +80,8 @@ neoForge {
 
     unitTest {
         enable()
-        testedMod = mods.terraviva
-        loadedMods = [mods.terraviva]
+        testedMod = mods.terracore
+        loadedMods = [mods.terracore]
     }
 }
 

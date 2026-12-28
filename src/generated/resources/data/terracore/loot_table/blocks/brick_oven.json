@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "terracore:brick_oven"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "terracore:blocks/brick_oven"
+}

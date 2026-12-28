@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/forge",
+  "criteria": {
+    "quenching_oil": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:quenching_oil"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.quenching_oil.description"
+    },
+    "icon": {
+      "id": "terracore:quenching_oil"
+    },
+    "title": {
+      "translate": "advancements.terracore.quenching_oil.title"
+    }
+  },
+  "requirements": [
+    [
+      "quenching_oil"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

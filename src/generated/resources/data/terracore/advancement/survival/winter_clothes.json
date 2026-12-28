@@ -1,0 +1,72 @@
+{
+  "parent": "terracore:survival/tent",
+  "criteria": {
+    "fur_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:fur_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fur_coat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:fur_coat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fur_hat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:fur_hat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fur_pants": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:fur_pants"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.winter_clothes.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "terracore:fur_coat"
+    },
+    "title": {
+      "translate": "advancements.terracore.winter_clothes.title"
+    }
+  },
+  "requirements": [
+    [
+      "fur_hat"
+    ],
+    [
+      "fur_coat"
+    ],
+    [
+      "fur_pants"
+    ],
+    [
+      "fur_boots"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:simple_block",
-  "to_place": {
-    "id": "terraviva:medicinal_herb",
-    "properties": {
-      "age": "2"
-    }
-  }
-}

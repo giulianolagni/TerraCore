@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "terracore:barometer",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:feather",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " F ",
+    "RBR",
+    "CCC"
+  ],
+  "result": {
+    "id": "terracore:weather_station"
+  }
+}

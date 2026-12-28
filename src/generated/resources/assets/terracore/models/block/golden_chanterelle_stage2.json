@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "terracore:block/golden_chanterelle_stage2"
+  }
+}

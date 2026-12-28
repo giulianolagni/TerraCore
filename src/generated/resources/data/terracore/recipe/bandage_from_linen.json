@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "terracore:linen_cloth",
+    "terracore:linen_cloth"
+  ],
+  "result": {
+    "id": "terracore:bandage"
+  }
+}

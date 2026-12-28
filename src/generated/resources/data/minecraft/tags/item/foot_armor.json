@@ -1,9 +1,9 @@
 {
   "values": [
-    "terraviva:snow_boots",
-    "terraviva:skis",
-    "terraviva:fur_boots",
-    "terraviva:linen_shoes",
-    "terraviva:climate_boots"
+    "terracore:snow_boots",
+    "terracore:skis",
+    "terracore:fur_boots",
+    "terracore:linen_shoes",
+    "terracore:climate_boots"
   ]
 }

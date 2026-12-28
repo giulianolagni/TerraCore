@@ -1,20 +1,20 @@
 {
   "values": [
-    "terraviva:portable_tent",
-    "terraviva:salting_barrel",
-    "terraviva:improved_smoker",
-    "terraviva:icebox",
-    "terraviva:thermal_barrel",
-    "terraviva:forge",
-    "terraviva:sharpening_wheel",
-    "terraviva:oil_cauldron",
-    "terraviva:reinforced_campfire",
-    "terraviva:brick_oven",
-    "terraviva:water_wheel",
-    "terraviva:steam_boiler",
-    "terraviva:heat_pipe",
-    "terraviva:radiator",
-    "terraviva:weather_station",
-    "terraviva:lightning_condenser"
+    "terracore:portable_tent",
+    "terracore:salting_barrel",
+    "terracore:improved_smoker",
+    "terracore:icebox",
+    "terracore:thermal_barrel",
+    "terracore:forge",
+    "terracore:sharpening_wheel",
+    "terracore:oil_cauldron",
+    "terracore:reinforced_campfire",
+    "terracore:brick_oven",
+    "terracore:water_wheel",
+    "terracore:steam_boiler",
+    "terracore:heat_pipe",
+    "terracore:radiator",
+    "terracore:weather_station",
+    "terracore:lightning_condenser"
   ]
 }

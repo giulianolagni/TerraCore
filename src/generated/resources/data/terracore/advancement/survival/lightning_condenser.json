@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/weather_station",
+  "criteria": {
+    "lightning_condenser": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:lightning_condenser"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.lightning_condenser.description"
+    },
+    "icon": {
+      "id": "terracore:lightning_condenser"
+    },
+    "title": {
+      "translate": "advancements.terracore.lightning_condenser.title"
+    }
+  },
+  "requirements": [
+    [
+      "lightning_condenser"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

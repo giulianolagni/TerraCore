@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#terraviva:grows/wild_raspberry",
-  "features": "terraviva:wild_raspberry_patch",
-  "step": "vegetal_decoration"
-}

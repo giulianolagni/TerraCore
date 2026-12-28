@@ -1,8 +1,0 @@
-{
-  "parent": "terraviva:block/template_water_wheel",
-  "textures": {
-    "axle": "terraviva:block/water_wheel_axle",
-    "face": "terraviva:block/water_wheel_face_frozen",
-    "rim": "terraviva:block/water_wheel_rim_frozen"
-  }
-}

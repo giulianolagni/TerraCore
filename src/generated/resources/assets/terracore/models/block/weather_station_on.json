@@ -1,0 +1,7 @@
+{
+  "parent": "terracore:block/template_weather_station",
+  "textures": {
+    "side": "terracore:block/weather_station_side_on",
+    "top": "terracore:block/weather_station_top"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "values": {
+    "minecraft:beetroots": 4.0,
+    "minecraft:carrots": 5.0,
+    "minecraft:melon_stem": 4.0,
+    "minecraft:pitcher_crop": 8.0,
+    "minecraft:potatoes": 6.0,
+    "minecraft:pumpkin_stem": 4.0,
+    "minecraft:torchflower_crop": 6.0,
+    "minecraft:wheat": 6.0,
+    "terracore:golden_chanterelle": 3.0,
+    "terracore:medicinal_herb": 3.0,
+    "terracore:wild_raspberry": 3.0
+  }
+}

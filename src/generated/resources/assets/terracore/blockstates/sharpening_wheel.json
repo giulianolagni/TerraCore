@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "terracore:block/sharpening_wheel",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terracore:block/sharpening_wheel"
+    },
+    "facing=south": {
+      "model": "terracore:block/sharpening_wheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "terracore:block/sharpening_wheel",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cold=false": {
+      "model": "terracore:block/icebox"
+    },
+    "cold=true": {
+      "model": "terracore:block/icebox_cold"
+    }
+  }
+}

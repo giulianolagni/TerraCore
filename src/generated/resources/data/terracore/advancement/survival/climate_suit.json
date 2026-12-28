@@ -1,0 +1,72 @@
+{
+  "parent": "terracore:survival/steam_boiler",
+  "criteria": {
+    "climate_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:climate_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "climate_chestplate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:climate_chestplate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "climate_helmet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:climate_helmet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "climate_leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:climate_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.climate_suit.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "terracore:climate_chestplate"
+    },
+    "title": {
+      "translate": "advancements.terracore.climate_suit.title"
+    }
+  },
+  "requirements": [
+    [
+      "climate_helmet"
+    ],
+    [
+      "climate_chestplate"
+    ],
+    [
+      "climate_leggings"
+    ],
+    [
+      "climate_boots"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

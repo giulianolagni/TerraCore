@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_boiler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:steam_boiler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terracore:heat_pipe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_boiler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terracore:heat_pipe"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "terracore:block/radiator"
+    },
+    "lit=true": {
+      "model": "terracore:block/radiator_on"
+    }
+  }
+}

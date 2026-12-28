@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.forge.description"
+    },
+    "icon": {
+      "id": "terracore:forge"
+    },
+    "title": {
+      "translate": "advancements.terracore.forge.title"
+    }
+  },
+  "requirements": [
+    [
+      "forge"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

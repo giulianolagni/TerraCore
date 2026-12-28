@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_spoiled_food": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:spoiled_food"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terracore:compost_from_spoiled_food"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_spoiled_food"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terracore:compost_from_spoiled_food"
+    ]
+  }
+}

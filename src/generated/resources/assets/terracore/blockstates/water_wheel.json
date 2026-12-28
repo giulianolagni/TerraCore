@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,flow=0,frozen=false": {
+      "model": "terracore:block/water_wheel",
+      "y": 90
+    },
+    "facing=east,flow=0,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 90
+    },
+    "facing=east,flow=1,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 90
+    },
+    "facing=east,flow=1,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 90
+    },
+    "facing=east,flow=2,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 90
+    },
+    "facing=east,flow=2,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 90
+    },
+    "facing=east,flow=3,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 90
+    },
+    "facing=east,flow=3,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 90
+    },
+    "facing=north,flow=0,frozen=false": {
+      "model": "terracore:block/water_wheel"
+    },
+    "facing=north,flow=0,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen"
+    },
+    "facing=north,flow=1,frozen=false": {
+      "model": "terracore:block/water_wheel_turning"
+    },
+    "facing=north,flow=1,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen"
+    },
+    "facing=north,flow=2,frozen=false": {
+      "model": "terracore:block/water_wheel_turning"
+    },
+    "facing=north,flow=2,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen"
+    },
+    "facing=north,flow=3,frozen=false": {
+      "model": "terracore:block/water_wheel_turning"
+    },
+    "facing=north,flow=3,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen"
+    },
+    "facing=south,flow=0,frozen=false": {
+      "model": "terracore:block/water_wheel",
+      "y": 180
+    },
+    "facing=south,flow=0,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 180
+    },
+    "facing=south,flow=1,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 180
+    },
+    "facing=south,flow=1,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 180
+    },
+    "facing=south,flow=2,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 180
+    },
+    "facing=south,flow=2,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 180
+    },
+    "facing=south,flow=3,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 180
+    },
+    "facing=south,flow=3,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 180
+    },
+    "facing=west,flow=0,frozen=false": {
+      "model": "terracore:block/water_wheel",
+      "y": 270
+    },
+    "facing=west,flow=0,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 270
+    },
+    "facing=west,flow=1,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 270
+    },
+    "facing=west,flow=1,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 270
+    },
+    "facing=west,flow=2,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 270
+    },
+    "facing=west,flow=2,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 270
+    },
+    "facing=west,flow=3,frozen=false": {
+      "model": "terracore:block/water_wheel_turning",
+      "y": 270
+    },
+    "facing=west,flow=3,frozen=true": {
+      "model": "terracore:block/water_wheel_frozen",
+      "y": 270
+    }
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:simple_block",
-  "to_place": {
-    "id": "terraviva:wild_raspberry",
-    "properties": {
-      "age": "2"
-    }
-  }
-}

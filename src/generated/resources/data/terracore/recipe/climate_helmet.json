@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:iron_helmet",
+    "F": "terracore:fur_pelt",
+    "M": "minecraft:glass_pane",
+    "P": "terracore:heat_pipe"
+  },
+  "pattern": [
+    "FMF",
+    "PAP",
+    "FPF"
+  ],
+  "result": {
+    "id": "terracore:climate_helmet"
+  }
+}

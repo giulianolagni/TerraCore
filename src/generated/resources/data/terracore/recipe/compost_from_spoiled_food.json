@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "compost",
+  "ingredients": [
+    [
+      "terracore:spoiled_food",
+      "minecraft:rotten_flesh"
+    ],
+    [
+      "terracore:spoiled_food",
+      "minecraft:rotten_flesh"
+    ],
+    [
+      "terracore:spoiled_food",
+      "minecraft:rotten_flesh"
+    ],
+    "minecraft:dirt"
+  ],
+  "result": {
+    "count": 2,
+    "id": "terracore:compost"
+  }
+}

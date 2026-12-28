@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "minecraft:copper_ingot",
+    "D": "minecraft:diamond",
+    "G": "minecraft:glass",
+    "L": "#minecraft:lightning_rods"
+  },
+  "pattern": [
+    " L ",
+    "AGA",
+    "CDC"
+  ],
+  "result": {
+    "id": "terracore:lightning_condenser"
+  }
+}

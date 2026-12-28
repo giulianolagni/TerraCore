@@ -1,4 +1,4 @@
-# TerraViva
+# TerraCore
 
 Mod de realismo e estações para Minecraft Java Edition. O desenho dos sistemas está em [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -141,7 +141,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 
 ### Config
 - `ModConfig.Type` tem `LOCAL`, `CLIENT`, `SYNCED` e `STARTUP`. **`SERVER` virou `SYNCED` e `COMMON` virou `LOCAL`.**
-- Os arquivos são `terraviva-synced.toml` e `terraviva-client.toml`. As chaves da tela usam `terraviva.configuration.section.terraviva.synced.toml`.
+- Os arquivos são `terracore-synced.toml` e `terracore-client.toml`. As chaves da tela usam `terracore.configuration.section.terracore.synced.toml`.
 - Valores `SYNCED` só existem a partir do início do servidor; ler antes lança `IllegalStateException`. `gameRestart()` não é permitido neles.
 
 ### GUI e HUD
@@ -236,7 +236,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - No JSON de loot, o pool usa `condition` (objeto único), não `conditions` (lista).
 
 ### Datagen
-- Receitas, loot e registros de datapack são gerados em `GatherDataRegistryEntriesEvent`; tags, data maps e modelos, em `GatherDataEvent.Client`. Veja `TerraVivaDatagen`.
+- Receitas, loot e registros de datapack são gerados em `GatherDataRegistryEntriesEvent`; tags, data maps e modelos, em `GatherDataEvent.Client`. Veja `TerraCoreDatagen`.
 - Avanços: `event.advancement(Classe::new)`, com `AdvancementSubProvider`. Convive com os avanços que `event.recipe` gera. O fundo da aba é um id sem `textures/` nem `.png`.
 - Rode `runData` depois de mudar algo em `datagen` e versione `src/generated/resources`.
 
@@ -256,8 +256,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - **JUnit** (`src/test`): lógica pura e config. Para um servidor com datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` e receba `MinecraftServer` como parâmetro. Ele não serve para interagir com o mundo.
 - `AssetIntegrityTest` falha se um bloco, item, efeito ou roupa novo ficar sem modelo, textura, receita, loot ou nome. O que não se fabrica entra em `isFound`.
 - No JUnit, os codecs do cliente funcionam depois de `ClientBootstrap.bootstrap()`, menos `BlockStateModelDispatcher.CODEC`. Os assets do jogo não estão no classpath: `AssetPack` os lê do jar.
-- **GameTest** (`src/gametest`): tudo que depende de blocos, entidades ou ticks. É um mod à parte (`terraviva_gametest`), que nunca entra no jar final. Crie métodos `static` com `@GameTest`, `@EmptyTemplate("9x5x9")` e `@TestHolder(description = "...")`; a descrição é obrigatória. `ConfigGameTests` é o modelo.
-- Para rodar só alguns GameTests, passe o seletor junto com os argumentos do plugin: `./gradlew runGameTestServer --args="@<raiz>/build/moddev/gameTestServerRunProgramArgs.txt --tests terraviva_gametest:tests/engineering_*"`. Antes de concluir, rode todos.
+- **GameTest** (`src/gametest`): tudo que depende de blocos, entidades ou ticks. É um mod à parte (`terracore_gametest`), que nunca entra no jar final. Crie métodos `static` com `@GameTest`, `@EmptyTemplate("9x5x9")` e `@TestHolder(description = "...")`; a descrição é obrigatória. `ConfigGameTests` é o modelo.
+- Para rodar só alguns GameTests, passe o seletor junto com os argumentos do plugin: `./gradlew runGameTestServer --args="@<raiz>/build/moddev/gameTestServerRunProgramArgs.txt --tests terracore_gametest:tests/engineering_*"`. Antes de concluir, rode todos.
 - Radiadores e fogueiras reforçadas aquecem além da área do teste: use um `batch` próprio e remova-os ao final, como `EngineeringGameTests.clearAtEnd`.
 - `VitalsPayload` só é enviado quando um valor muda: leia o último pacote em vez de limpar a fila e esperar outro.
 - Confirme no log de `runGameTestServer` a linha `All N required tests passed`, com N maior a cada teste novo.
@@ -281,4 +281,4 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - Toda opção de config precisa de nome e `.tooltip` em `en_us.json` e `pt_br.json`. O tooltip em inglês repete o comentário do TOML, e o JUnit confere isso.
 - Todo comportamento de um módulo verifica `ServerConfig.INSTANCE.<modulo>.isEnabled()`. Registros nunca dependem da config.
 - Código comum não referencia classes de `net.minecraft.client`.
-- Mixins ficam em `com.terraviva.mixin` e só entram onde não há evento do NeoForge. MixinExtras já vem com o NeoForge.
+- Mixins ficam em `com.terracore.mixin` e só entram onde não há evento do NeoForge. MixinExtras já vem com o NeoForge.

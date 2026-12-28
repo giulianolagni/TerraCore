@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:iron_chestplate",
+    "F": "terracore:fur_pelt",
+    "M": "minecraft:blaze_rod",
+    "P": "terracore:heat_pipe"
+  },
+  "pattern": [
+    "FMF",
+    "PAP",
+    "FPF"
+  ],
+  "result": {
+    "id": "terracore:climate_chestplate"
+  }
+}

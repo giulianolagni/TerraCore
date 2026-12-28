@@ -1,10 +1,10 @@
 {
   "values": [
-    "terraviva:hypothermia",
-    "terraviva:hyperthermia",
-    "terraviva:dehydration",
-    "terraviva:smoke",
-    "terraviva:hot_metal",
-    "terraviva:bleeding"
+    "terracore:hypothermia",
+    "terracore:hyperthermia",
+    "terracore:dehydration",
+    "terracore:smoke",
+    "terracore:hot_metal",
+    "terracore:bleeding"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terracore:block/salting_barrel"
+    }
+  }
+}
