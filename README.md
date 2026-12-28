@@ -8,13 +8,12 @@ Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
 
 ## Download
 
-**[Baixar TerraCore-latest.jar (sempre atualizado)](https://github.com/giulianolagni/TerraCore/releases/latest/download/TerraCore-latest.jar)**
+- **Latest Stable Release (recommended):** [download from GitHub Releases](https://github.com/giulianolagni/TerraCore/releases/latest). Every version stays available in the [release history](https://github.com/giulianolagni/TerraCore/releases).
+- **Latest Dev Build (auto-built from `main`):** [download TerraCore-latest.jar](https://github.com/giulianolagni/TerraCore/releases/download/latest/TerraCore-latest.jar). It may be unstable.
 
-1. Instale o **NeoForge** para **Minecraft 26.4.1** (com **Java 25**).
-2. Coloque o `TerraCore-latest.jar` na pasta `mods`.
-3. Inicie o jogo.
-
-
+1. Install **NeoForge** for **Minecraft 26.4.1** (with **Java 25**).
+2. Put the downloaded `.jar` in the `mods` folder.
+3. Start the game.
 
 ## Requirements
 
