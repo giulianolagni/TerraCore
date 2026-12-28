@@ -1,6 +1,6 @@
 STATUS: PASS
-COMMIT: d0b2c27
-BUILD_TESTS: build OK; JUnit 307/307; GameTests 107/107 (All 107 required tests passed, em 2 rodadas seguidas)
+COMMIT: 8192a7a
+BUILD_TESTS: build OK; JUnit 308/308; GameTests 108/108 (All 108 required tests passed, em 2 rodadas seguidas)
 ITENS_ENTREGUES: Pressão de caça por região 8x8 chunks (SavedData), que corta surgimentos naturais até a primavera; /terraviva wildlife.
   Animais passivos se abrigam de tempestades; lobos em matilha caçam e defendem território no inverno; pegadas só no cliente.
   Fratura, sangramento e resfriado, que nunca matam e passam sozinhos; tala, bandagem e chás; tudo na config.
