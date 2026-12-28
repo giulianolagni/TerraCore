@@ -175,6 +175,15 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, que descarta toda a geometria. Para trocar cores, use `ClientLevel#clearTintCaches()` e `setSectionRangeDirty(...)`.
 - A chuva desenhada vem de `ClientLevel#getPrecipitationAt`; a lógica do jogo usa `Level#precipitationAt`. São métodos separados.
 
+- Neblina: `ViewportEvent.RenderFog` dá acesso direto a `getFogData()` (`environmentalStart/End`, `skyEnd`, `cloudEnd`) e não precisa ser cancelado. Compare `getEnvironment()` com `AtmosphericFogEnvironment` para não mexer na de água, lava ou Cegueira.
+- Tempo: `server.setWeatherParameters(limpo, chuva, chovendo, trovejando)` e `server.getWeatherData()`. Vale para todas as dimensões, e dormir o limpa.
+
+### Entidades e equipamentos
+- `EntityTickEvent.Post` dispara nos dois lados. Para mover uma entidade só onde ela é simulada, use `canSimulateMovement()` no cliente e `!isClientAuthoritative()` no servidor.
+- Armadura: `Item.Properties#humanoidArmor(ArmorMaterial, ArmorType)`, com um `ResourceKey<EquipmentAsset>`. O asset é gerado por uma subclasse de `EquipmentAssetProvider`.
+- `Block#getSignal` → `ownSignal(state, level, pos)`, sem direção. `getAnalogOutputSignal` ganhou a direção.
+- Um `PoiType` registrado associa sozinho os estados do bloco.
+
 ### Geração de mundo e biomas
 - `BiomeModifier#modify(RegistryAccess, Holder<Biome>, Phase, Builder)` ganhou o `RegistryAccess`.
 - `ConfiguredFeature` e `ConfiguredWorldCarver` acabaram: o JSON fica em `worldgen/feature` e `worldgen/carver`.
@@ -208,6 +217,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - **O mundo dos GameTests é um deserto** (temperatura 2,0, sem chuva). Testes de clima devem trocar o bioma com `TestBiomes.set`, ou passam sem provar nada.
 - O céu do teste é fechado por padrão: use `@GameTest(skyAccess = true)` no que depende dele.
 - `ExtendedGameTestHelper#blocksBetween` recebe tamanhos, não a posição final, e devolve posições **absolutas**. Para posições relativas, use `BlockPos.betweenClosedStream`.
+- **A área do teste tem paredes de barreira**, que contam como quebra-vento, e a água posta nela escorre. Fogo só se espalha com um jogador por perto.
+- Um desastre vale para o mundo inteiro: use um `batch` próprio e restaure o tempo como `DisasterGameTests.restoreWorldAtEnd`. O mod de testes zera `frequencyMultiplier`, para nenhum começar sozinho.
 - `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
 - Jogadores de teste vêm de `TestPlayers`. Para simular o fim de uma refeição, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Dispare ticks aleatórios com `state.randomTick(level, pos, random)` em vez de esperar por eles. A luz é calculada em outra thread e o servidor de testes corre sem pausas: espere por ela com `thenWaitUntil`, e não com um número fixo de ticks.

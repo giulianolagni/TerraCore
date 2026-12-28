@@ -92,7 +92,7 @@ public final class VitalsTicker {
         double surroundings = BodyMath.surroundings(outdoors, shelter);
         if (updatesNeeds) {
             SmokeHazard.update(player, shelter, 1);
-            Thirst.update(player, surroundings, 1);
+            Thirst.update(player, surroundings, Climate.dryness(player.level(), player.blockPosition()), 1);
             Thirst.tickDamage(player, tick / SECOND);
             Diet.update(player, 1);
         }

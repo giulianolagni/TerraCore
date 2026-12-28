@@ -8,7 +8,9 @@ import com.terraviva.season.Seasons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.Tags;
 
 /** API do clima: temperatura do ar em graus Celsius, sem considerar construções nem fontes de calor. */
@@ -33,7 +35,8 @@ public final class Climate {
             Biome.Precipitation falling = level.precipitationAt(pos);
             boolean dry = !biome.value().hasPrecipitation();
             celsius += ClimateMath.dayNightOffset(level.getOverworldClockTime(), dry)
-                    + ClimateMath.weatherOffset(falling, exposed && level.isBrightOutside());
+                    + ClimateMath.weatherOffset(falling, exposed && level.isBrightOutside())
+                    + ExtremeWeather.get(level).celsius();
             if (!exposed) {
                 celsius = ClimateMath.underground(celsius, GroundLevel.depth(level, pos));
             }
@@ -56,6 +59,20 @@ public final class Climate {
             celsius = ClimateMath.underground(celsius, GroundLevel.depth(level, pos));
         }
         return celsius + config.ambientTemperatureOffset.getAsDouble();
+    }
+
+    /** Secura do ar neste lugar durante uma onda de calor. Zero no clima normal e, aos poucos, embaixo da terra. */
+    public static double dryness(Level level, BlockPos pos) {
+        double dryness = ExtremeWeather.get(level).dryness();
+        if (dryness == 0 || !hasOpenClimate(level, level.getBiome(pos))) {
+            return 0;
+        }
+        return level.canSeeSky(pos) ? dryness : dryness * (1 - ClimateMath.undergroundFraction(GroundLevel.depth(level, pos)));
+    }
+
+    /** Se não há bloco algum acima. Diferente da luz do céu, um teto de vidro também conta como abrigo. */
+    public static boolean isUnderOpenSky(LevelReader level, BlockPos pos) {
+        return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
     }
 
     /** Cavernas com bioma próprio, como as de gelo, têm temperatura constante. O Nether e o End também. */

@@ -2,6 +2,9 @@ package com.terraviva.client;
 
 import com.terraviva.TerraViva;
 import com.terraviva.datagen.TerraVivaDatagen;
+import com.terraviva.disaster.DisasterState;
+import com.terraviva.disaster.DisasterSyncPayload;
+import com.terraviva.disaster.Disasters;
 import com.terraviva.food.SpoilageClock;
 import com.terraviva.food.SpoilageClockPayload;
 import com.terraviva.health.VitalsPayload;
@@ -36,6 +39,9 @@ public final class TerraVivaClient {
         NeoForge.EVENT_BUS.addListener(TerraVivaClient::onLogout);
         NeoForge.EVENT_BUS.addListener(ItemTooltips::onTooltip);
         NeoForge.EVENT_BUS.addListener(Shivering::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(DisasterEffects::onRenderFog);
+        NeoForge.EVENT_BUS.addListener(DisasterEffects::onFogColor);
+        NeoForge.EVENT_BUS.addListener(DisasterEffects::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(HandDrinking::onRightClickEmpty);
         NeoForge.EVENT_BUS.addListener(HandDrinking::onRightClickBlock);
     }
@@ -44,6 +50,7 @@ public final class TerraVivaClient {
         event.register(SeasonSyncPayload.TYPE, (payload, context) -> Seasons.setClientState(payload.state()));
         event.register(VitalsPayload.TYPE, (payload, context) -> ClientVitals.set(payload));
         event.register(SpoilageClockPayload.TYPE, (payload, context) -> SpoilageClock.setClientNow(payload.now()));
+        event.register(DisasterSyncPayload.TYPE, (payload, context) -> Disasters.setClientState(payload.state()));
     }
 
     private static void registerHudLayers(RegisterHudLayersEvent event) {
@@ -54,8 +61,10 @@ public final class TerraVivaClient {
     private static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null && !minecraft.isPaused()) {
+            Disasters.tickClient(minecraft.level);
             SeasonalColors.tick(minecraft.level);
             AutumnLeaves.tick(minecraft.level);
+            DisasterEffects.tick(minecraft.level);
         }
     }
 
@@ -65,5 +74,7 @@ public final class TerraVivaClient {
         SpoilageClock.setClientNow(0);
         SeasonalColors.clear();
         AutumnLeaves.clear();
+        Disasters.setClientState(DisasterState.NONE);
+        DisasterEffects.clear();
     }
 }

@@ -2,14 +2,14 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 3):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture` e `forge`; de `climate`, a temperatura do ar; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 4):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge` e `disaster`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
 | `core` | Efeitos de estado, dano, versão da rede e contratos compartilhados | — |
-| `config` | Specs do servidor e do cliente | `season` e `client` (só enums) |
+| `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, umidade, vento, precipitação | `season` |
 | `shelter` | Ambientes fechados, isolamento, fontes de calor | `core` |
@@ -17,7 +17,7 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `food` | Deterioração, conservação, nutrição | `season`, `climate` |
 | `agriculture` | Crescimento, estufas, solo, irrigação, geada | `season`, `climate`, `shelter` |
 | `forge` | Afiação, aquecimento e têmpera de ferramentas | `core` |
-| `disaster` | Agenda e execução de desastres | `season`, `climate` |
+| `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
 | `ecology` | Populações, migração, vegetação | `season`, `climate` |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
@@ -71,8 +71,6 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
 | Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
 | Chunk | `terraviva:ecology` | População e vegetação da região | sim | planejado |
-| Level | `terraviva:weather` | Vento, frente de precipitação, anomalia térmica | sim | planejado |
-| Level | `terraviva:disasters` | Desastres ativos e próximo agendamento | sim | planejado |
 
 - `body_temperature` e `hydration` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
 - Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
@@ -112,10 +110,11 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 | Classe | Motivo |
 |---|---|
-| `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação esfriou o bioma: na lógica, no desenho e nos caldeirões |
+| `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação ou uma nevasca esfriou o bioma: na lógica, no desenho e nos caldeirões. `ServerLevelMixin` também inclui os condensadores na busca por para-raios |
+| `ServerLevelInvoker` | Escolhe o alvo de um raio com as regras do jogo |
 | `BiomeInvoker` | Lê a temperatura corrigida pela altitude, que é privada |
 | `CompoundContainerAccessor` | Lê as duas metades de um baú duplo, que são privadas, para achar o lugar de cada uma |
-| `FarmlandBlockMixin` | Verifica a geada no tick da terra, porque plantas maduras não recebem ticks, e aplica `irrigationRadius` |
+| `FarmlandBlockMixin` | Verifica a geada no tick da terra, porque plantas maduras não recebem ticks, resseca a terra em uma seca e aplica `irrigationRadius` |
 | `PitcherCropBlockMixin` | A planta-jarro não dispara o `CropGrowEvent` |
 | `ItemStackMixin` | Gasta o fio e aplica a têmpera no desgaste. O NeoForge só tem evento para armaduras |
 
@@ -195,6 +194,45 @@ Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em 
 - **Têmpera:** a partir de 750 °C, um clique em um caldeirão gasta um nível do líquido. A água dá 15% de durabilidade e 10% de desempenho; o óleo, 35% e 5%. É permanente, e temperar de novo troca uma pela outra. Abaixo de 750 °C a peça só esfria.
 - **Queimaduras:** segurar metal a partir de 300 °C fere, salvo com um item de `terraviva:hand_protection` na outra mão ou resistência ao fogo.
 
+## Desastres (implementado)
+
+Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as dimensões com estações.
+
+| Tipo | Estação | Duração padrão | Efeitos |
+|---|---|---|---|
+| `monsoon` | Primavera | 18000 | Tempestade, raios extras perto dos jogadores, vento leve, visibilidade reduzida |
+| `heat_wave` | Verão | 48000 | +12 °C, céu limpo, mais sede, irrigação pela metade, terra exposta seca mais depressa, focos de incêndio |
+| `gale` | Outono | 24000 | Vento de cerca de 65 km/h, que empurra o que está exposto, e neblina densa à noite |
+| `blizzard` | Inverno | 18000 | -14 °C, neve no lugar da chuva, até 7 camadas acumuladas depressa, quase nenhuma visibilidade |
+
+### Previsão e estado
+
+- `terraviva:disasters` (`DisasterData`, `SavedData`) guarda a fila, o evento em andamento e o tempo que fazia antes. É do mundo inteiro, e não um attachment de `Level`, porque o clima do jogo também é compartilhado.
+- `ForecastQueue` mantém três eventos planejados, em instantes do relógio do Overworld. Todos entram na fila com pelo menos `forecastDays` de antecedência. Se a data, o relógio ou a config muda, o que deixou de valer é planejado de novo com a mesma antecedência.
+- Um evento em andamento é contado em tempo de jogo. A intensidade sobe e desce em 600 ticks e é a mesma no cliente e no servidor sem novos pacotes. Uma noite dormida desconta da duração.
+- O tempo do evento é reaplicado a cada segundo, porque dormir o limpa. No fim, volta o tempo anterior.
+- `/terraviva disaster trigger` funciona em qualquer estação e não mexe na fila; um evento natural que venceria durante outro é descartado. Com `season` desligado só há eventos por comando.
+
+### Como os efeitos chegam aos outros módulos
+
+`disaster` publica uma `WeatherAnomaly` (temperatura, secura, nevasca, vento) em `climate.ExtremeWeather`. Os outros módulos leem dali e não conhecem os desastres. Com `climate` desligado não há anomalia, e restam só o tempo imposto, os raios e a neve.
+
+- **Vento** (`WindPush`): leva cada corpo na direção da velocidade do vento, sem nunca ultrapassá-la. É calculado onde o movimento da entidade é simulado: no cliente para o próprio jogador, no servidor para criaturas, nos dois para projéteis e itens. Um teto protege por completo; um muro a até 4 blocos contra o vento, 80%. A tag `terraviva:wind_immune` isenta entidades.
+- **Incêndio:** só de dia, a céu aberto, na tag `terraviva:dry_vegetation`, fora de biomas úmidos e onde a regra de jogo deixa o fogo se espalhar.
+- **Neve:** usa as regras de `SurfaceUpdater` no auge do inverno, em até 512 colunas por tick em volta dos jogadores.
+- `blockDamageEnabled` desligado impede incêndios e neve extra e torna inofensivos os raios extras.
+
+### Equipamentos
+
+- **Estação meteorológica:** a céu aberto, emite de 1 a 14 enquanto o evento se aproxima e 15 durante ele. O comparador lê o tipo, de 1 a 4. Um clique mostra a previsão.
+- **Barômetro:** mostra a pressão e a tendência, com metade da antecedência da estação e sem dizer o evento.
+- **Condensador de raios:** para-raios com alcance de 192 blocos que tem preferência sobre os comuns. Guarda até 5 cargas, cada uma vale um sorteio de `terraviva:harvest/lightning_condenser`. Procura só nos chunks carregados.
+- **Botas de neve e esquis:** +25% e +60% de velocidade na tag `terraviva:snowy_ground`, sem afundar na neve fofa. Os esquis perdem 30% nos outros pisos.
+
+### Cliente
+
+`DisasterEffects` aproxima a neblina atmosférica do jogo pelos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. Ela só reduz distâncias, some em lugares fechados e não age na água, na lava nem com Cegueira. O mesmo arquivo cuida das partículas e do balanço da câmera, e `WindSound`, do som.
+
 ## Rede
 
 | Payload | Direção | Quando |
@@ -203,8 +241,7 @@ Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em 
 | `terraviva:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, fumaça, sede ou nutrição do próprio jogador |
 | `terraviva:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
 | `terraviva:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
-| `terraviva:disaster_warning` | servidor → cliente | Início do aviso |
-| `terraviva:disaster_effect` | servidor → cliente | Tremor, som e partículas para jogadores próximos |
+| `terraviva:disaster_sync` (**implementado**) | servidor → cliente | Login e quando um evento é anunciado, começa, encurta ou termina |
 
 - Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraVivaNetwork`. Mude a versão a cada quebra de formato.
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
@@ -217,13 +254,13 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 | Módulo | Implementado | Planejado |
 |---|---|---|
 | `season` | — | Calendário de parede e de mão |
-| `climate` | — | Estação meteorológica, termômetro |
+| `climate` | — | Termômetro |
 | `food` | Barril de salga, defumador aprimorado, caixa de gelo, sal, comida estragada | Varal de secagem |
 | `thermal` | Forros de lã (frio) e de cana (calor), por receita | Roupas próprias |
 | `health` | Cantil de couro, filtro de carvão | Bandagens, remédios |
 | `agriculture` | Composto orgânico | Aspersor, plantas próprias |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
-| `disaster` | — | Tornado (entidade) |
+| `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
 - Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo usa tags pelo mesmo motivo.
@@ -248,7 +285,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier`, `windStrengthMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; `hud.showDisasterWarnings`; e as seções `disaster` e `ecology`.
+- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; e a seção `ecology`.
 - A tela de config do NeoForge está registrada em `TerraVivaClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.

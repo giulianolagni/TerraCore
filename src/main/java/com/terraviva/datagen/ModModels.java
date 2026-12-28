@@ -1,6 +1,10 @@
 package com.terraviva.datagen;
 
+import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
+import com.terraviva.disaster.DisasterContent;
+import com.terraviva.disaster.LightningCondenserBlock;
+import com.terraviva.disaster.WeatherStationBlock;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.IceboxBlock;
 import com.terraviva.forge.ForgeBlock;
@@ -44,6 +48,35 @@ final class ModModels extends ModelProvider {
         createOilCauldron(blocks, ForgeContent.OIL_CAULDRON.get());
         flat(items, ForgeContent.QUENCHING_OIL);
         flat(items, AgricultureModule.COMPOST);
+        createWeatherStation(blocks, DisasterContent.WEATHER_STATION.get());
+        createLightningCondenser(blocks, DisasterContent.LIGHTNING_CONDENSER.get());
+        flat(items, DisasterContent.BAROMETER);
+        flat(items, DisasterContent.SNOW_BOOTS);
+        flat(items, DisasterContent.SKIS);
+    }
+
+    /** A luz do painel acende quando há algo na previsão. */
+    private static void createWeatherStation(BlockModelGenerators blocks, Block station) {
+        TextureSlot top = TextureSlot.TOP;
+        ModelTemplate template = new ModelTemplate(Optional.of(TerraViva.id("block/template_weather_station")), Optional.empty(), top, TextureSlot.SIDE);
+        TextureMapping calm = new TextureMapping().put(top, TextureMapping.getBlockTexture(station, "_top"))
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(station, "_side"));
+        TextureMapping warning = new TextureMapping().put(top, TextureMapping.getBlockTexture(station, "_top"))
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(station, "_side_on"));
+        var off = BlockModelGenerators.plainVariant(template.create(station, calm, blocks.modelOutput));
+        var on = BlockModelGenerators.plainVariant(template.createWithSuffix(station, "_on", warning, blocks.modelOutput));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(station)
+                .with(PropertyDispatch.initial(WeatherStationBlock.POWER).generate(power -> power == 0 ? off : on)));
+    }
+
+    /** Aproveita a forma do para-raios do jogo. A textura muda conforme a carga. */
+    private static void createLightningCondenser(BlockModelGenerators blocks, Block condenser) {
+        var empty = BlockModelGenerators.plainVariant(ModelTemplates.LIGHTNING_ROD.create(condenser, TextureMapping.defaultTexture(condenser), blocks.modelOutput));
+        var charged = BlockModelGenerators.plainVariant(ModelTemplates.LIGHTNING_ROD.createWithSuffix(condenser, "_charged",
+                TextureMapping.defaultTexture(TextureMapping.getBlockTexture(condenser, "_charged")), blocks.modelOutput));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(condenser)
+                .with(PropertyDispatch.initial(LightningCondenserBlock.CHARGE).generate(charge -> charge == 0 ? empty : charged))
+                .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
     }
 
     /** Acesa, mostra as brasas na frente e no topo. */

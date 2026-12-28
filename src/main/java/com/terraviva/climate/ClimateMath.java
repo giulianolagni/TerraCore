@@ -57,7 +57,11 @@ public final class ClimateMath {
 
     /** Leva a temperatura da superfície à do subsolo conforme a profundidade, em blocos. */
     public static double underground(double surfaceCelsius, int depth) {
-        double fraction = Math.clamp((double) (depth - UNDERGROUND_START) / UNDERGROUND_FADE, 0, 1);
-        return Mth.lerp(fraction, surfaceCelsius, UNDERGROUND_CELSIUS);
+        return Mth.lerp(undergroundFraction(depth), surfaceCelsius, UNDERGROUND_CELSIUS);
+    }
+
+    /** Quanto o subsolo isola da superfície: 0 perto dela e 1 a partir de 16 blocos. */
+    static double undergroundFraction(int depth) {
+        return Math.clamp((double) (depth - UNDERGROUND_START) / UNDERGROUND_FADE, 0, 1);
     }
 }

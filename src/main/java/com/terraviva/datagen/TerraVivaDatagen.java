@@ -1,21 +1,36 @@
 package com.terraviva.datagen;
 
 import com.terraviva.core.Hardship;
+import com.terraviva.disaster.DisasterContent;
+import com.terraviva.disaster.LightningCondenserBlock;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
+import net.minecraft.client.data.models.EquipmentAssetProvider;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
@@ -33,7 +48,8 @@ public final class TerraVivaDatagen {
 
     private static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.recipe(ModRecipes::new)
-                .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK))
+                .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(HarvestLoot::new, LootContextParamSets.BLOCK_INTERACT))
                 .add(Registries.DAMAGE_TYPE, context -> {
                     for (var key : Hardship.DAMAGE_TYPES) {
                         context.register(key, new DamageType("terraviva." + key.identifier().getPath(), 0));
@@ -44,9 +60,43 @@ public final class TerraVivaDatagen {
     private static void gatherProviders(GatherDataEvent.Client event) {
         event.addProvider(ModTags.BlockTagData::new);
         event.addProvider(ModTags.ItemTagData::new);
+        event.addProvider(ModTags.EntityTypeTagData::new);
         event.addProvider(ModTags.DamageTypeTagData::new);
         event.addProvider(ModDataMaps::new);
         event.addProvider(ModModels::new);
+        event.addProvider(WearableAssets::new);
+    }
+
+    /** O que cada carga do condensador rende. */
+    private record HarvestLoot(LootTableSubProvider.Context output) implements LootTableSubProvider {
+        @Override
+        public void run() {
+            this.output.accept(LightningCondenserBlock.HARVEST, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(drop(Items.REDSTONE, 4, 2, 4))
+                    .add(drop(Items.GLOWSTONE_DUST, 3, 1, 3))
+                    .add(drop(Items.QUARTZ, 3, 1, 2))
+                    .add(drop(Items.AMETHYST_SHARD, 2, 1, 2))
+                    .add(drop(Items.EXPERIENCE_BOTTLE, 2, 1, 1))));
+        }
+
+        private static LootPoolEntryContainer.Builder<?> drop(Item item, int weight, int min, int max) {
+            return LootItem.lootTableItem(item).setWeight(weight).apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)));
+        }
+    }
+
+    /** Aparência dos calçados no corpo. */
+    private static final class WearableAssets extends EquipmentAssetProvider {
+        WearableAssets(PackOutput output) {
+            super(output);
+        }
+
+        @Override
+        protected void registerModels(BiConsumer<ResourceKey<EquipmentAsset>, EquipmentClientInfo> output) {
+            for (var asset : List.of(DisasterContent.SNOW_BOOTS_ASSET, DisasterContent.SKIS_ASSET)) {
+                output.accept(asset, EquipmentClientInfo.builder()
+                        .addLayers(EquipmentClientInfo.LayerType.HUMANOID, new EquipmentClientInfo.Layer(asset.identifier())).build());
+            }
+        }
     }
 
     /** Os blocos soltam a si mesmos, e os que têm inventário ou estado mantêm o nome dado na bigorna. */
@@ -59,6 +109,8 @@ public final class TerraVivaDatagen {
         protected void generate() {
             nameable().forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
             this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
+            this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
+            this.dropSelf(DisasterContent.WEATHER_STATION.get());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
         }
 
@@ -67,6 +119,8 @@ public final class TerraVivaDatagen {
             List<Block> blocks = new ArrayList<>(nameable());
             blocks.add(ForgeContent.SHARPENING_WHEEL.get());
             blocks.add(ForgeContent.OIL_CAULDRON.get());
+            blocks.add(DisasterContent.LIGHTNING_CONDENSER.get());
+            blocks.add(DisasterContent.WEATHER_STATION.get());
             return blocks;
         }
 

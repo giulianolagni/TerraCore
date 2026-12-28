@@ -8,6 +8,7 @@
     "ItemStackMixin",
     "LevelMixin",
     "PitcherCropBlockMixin",
+    "ServerLevelInvoker",
     "ServerLevelMixin"
   ],
   "client": [

@@ -1,7 +1,7 @@
 package com.terraviva.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.terraviva.season.SeasonalClimate;
+import com.terraviva.climate.ExtremeWeather;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ClientLevelMixin {
     @ModifyReturnValue(method = "getPrecipitationAt", at = @At("RETURN"))
     private Biome.Precipitation terraviva$seasonalPrecipitation(Biome.Precipitation original, BlockPos pos) {
-        return SeasonalClimate.adjustPrecipitation((ClientLevel) (Object) this, pos, original);
+        return ExtremeWeather.adjustPrecipitation((ClientLevel) (Object) this, pos, original);
     }
 }

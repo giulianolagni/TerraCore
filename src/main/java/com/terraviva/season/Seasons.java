@@ -70,7 +70,15 @@ public final class Seasons {
         return server.clockManager().getInstance(clock(server));
     }
 
-    private static long clockTicks(MinecraftServer server) {
+    /** Estação do calendário em outro instante do relógio, passado ou futuro. */
+    public static Season seasonAt(MinecraftServer server, long clockTicks) {
+        SeasonDate today = date(server);
+        long ticks = Math.floorMod(today.ticks() + clockTicks - clockTicks(server), today.ticksPerYear());
+        return new SeasonDate(ticks, today.daysPerSeason()).phase().season();
+    }
+
+    /** Relógio do Overworld, de onde a data é derivada. */
+    public static long clockTicks(MinecraftServer server) {
         return clockInstance(server).totalTicks();
     }
 

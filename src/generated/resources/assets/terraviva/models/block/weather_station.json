@@ -1,0 +1,7 @@
+{
+  "parent": "terraviva:block/template_weather_station",
+  "textures": {
+    "side": "terraviva:block/weather_station_side",
+    "top": "terraviva:block/weather_station_top"
+  }
+}

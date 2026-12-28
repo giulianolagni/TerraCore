@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.terraviva.TerraViva;
+import com.terraviva.disaster.DisasterContent;
 import com.terraviva.forge.ForgeContent;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -93,7 +94,8 @@ class ContentCompletenessTest {
         List<String> missing = new ArrayList<>();
         List<String> models = List.of("block/salting_barrel", "block/improved_smoker", "block/improved_smoker_on", "block/icebox", "block/icebox_cold",
                 "block/forge", "block/forge_on", "block/sharpening_wheel", "block/oil_cauldron_level1", "block/oil_cauldron_level2", "block/oil_cauldron_full",
-                "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil");
+                "block/weather_station", "block/weather_station_on", "block/lightning_condenser", "block/lightning_condenser_charged",
+                "item/barometer", "item/snow_boots", "item/skis", "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil");
         for (String model : models) {
             JsonObject json = read("/assets/terraviva/models/" + model + ".json");
             assertNotNull(json, model);
@@ -107,6 +109,26 @@ class ContentCompletenessTest {
         }
         for (String droplet : List.of("empty", "half", "full")) {
             requireFile(missing, "/assets/terraviva/textures/gui/sprites/hud/droplet_" + droplet + ".png");
+        }
+        assertEquals(List.of(), missing);
+    }
+
+    @Test
+    void wornItemsHaveTextures() throws IOException {
+        List<String> missing = new ArrayList<>();
+        for (var asset : List.of(DisasterContent.SNOW_BOOTS_ASSET, DisasterContent.SKIS_ASSET)) {
+            String name = asset.identifier().getPath();
+            assertNotNull(read("/assets/terraviva/equipment/" + name + ".json"), name);
+            requireFile(missing, "/assets/terraviva/textures/entity/equipment/humanoid/" + name + ".png");
+        }
+        assertEquals(List.of(), missing);
+    }
+
+    @Test
+    void weatherGearHasTooltips() throws IOException {
+        List<String> missing = new ArrayList<>();
+        for (String item : List.of("barometer", "weather_station", "lightning_condenser", "snow_boots", "skis")) {
+            requireTranslation(missing, "terraviva.tooltip." + item);
         }
         assertEquals(List.of(), missing);
     }

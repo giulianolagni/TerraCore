@@ -2,6 +2,7 @@ package com.terraviva.datagen;
 
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
+import com.terraviva.disaster.DisasterContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.CanteenItem;
@@ -20,6 +21,7 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -82,6 +84,27 @@ final class ModRecipes extends RecipeProvider {
         this.shapeless(RecipeCategory.MISC, ForgeContent.QUENCHING_OIL)
                 .requires(Items.GLASS_BOTTLE).requires(this.tag(Tags.Items.SEEDS), 4)
                 .unlockedBy("has_forge", this.has(ForgeContent.FORGE.get())).save(this.output, id("quenching_oil"));
+        this.shaped(RecipeCategory.TOOLS, DisasterContent.BAROMETER)
+                .pattern(" C ").pattern("GWG").pattern(" C ")
+                .define('C', Items.COPPER_INGOT).define('G', Items.GLASS_PANE).define('W', Items.WATER_BUCKET)
+                .unlockedBy("has_copper", this.has(Items.COPPER_INGOT)).save(this.output, id("barometer"));
+        this.shaped(RecipeCategory.REDSTONE, DisasterContent.WEATHER_STATION)
+                .pattern(" F ").pattern("RBR").pattern("CCC")
+                .define('F', Items.FEATHER).define('R', Items.REDSTONE).define('B', DisasterContent.BAROMETER).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_barometer", this.has(DisasterContent.BAROMETER.get())).save(this.output, id("weather_station"));
+        this.shaped(RecipeCategory.REDSTONE, DisasterContent.LIGHTNING_CONDENSER)
+                .pattern(" L ").pattern("AGA").pattern("CDC")
+                .define('L', BlockItemTags.LIGHTNING_RODS.item()).define('A', Items.AMETHYST_SHARD).define('G', Items.GLASS)
+                .define('C', Items.COPPER_INGOT).define('D', Items.DIAMOND)
+                .unlockedBy("has_lightning_rod", this.has(BlockItemTags.LIGHTNING_RODS.item())).save(this.output, id("lightning_condenser"));
+        this.shaped(RecipeCategory.COMBAT, DisasterContent.SNOW_BOOTS)
+                .pattern("W W").pattern("LBL").pattern("SSS")
+                .define('W', ItemTags.WOOL).define('L', Items.LEATHER).define('B', Items.LEATHER_BOOTS).define('S', Items.STRING)
+                .unlockedBy("has_leather", this.has(Items.LEATHER)).save(this.output, id("snow_boots"));
+        this.shaped(RecipeCategory.COMBAT, DisasterContent.SKIS)
+                .pattern(" B ").pattern("I I").pattern("P P")
+                .define('B', DisasterContent.SNOW_BOOTS).define('I', Items.IRON_INGOT).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_snow_boots", this.has(DisasterContent.SNOW_BOOTS.get())).save(this.output, id("skis"));
 
         SpecialRecipeBuilder.special(() -> new FilterWaterRecipe(Ingredient.of(HealthContent.CHARCOAL_FILTER.get())))
                 .save(this.output, id("filter_water"));

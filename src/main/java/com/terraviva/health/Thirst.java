@@ -65,7 +65,7 @@ public final class Thirst {
     }
 
     /** Gasta a hidratação e aplica a desidratação. */
-    static void update(ServerPlayer player, double surroundings, double seconds) {
+    static void update(ServerPlayer player, double surroundings, double dryness, double seconds) {
         if (!isEnabled() || !Hardship.appliesTo(player)) {
             Hardship.release(player, ModEffects.DEHYDRATION);
             return;
@@ -73,7 +73,7 @@ public final class Thirst {
         float last = player.getData(HYDRATION);
         double change = player.level().getDifficulty() == Difficulty.PEACEFUL
                 ? PEACEFUL_REFILL_PER_SECOND
-                : -HydrationMath.lossPerSecond(player.isSprinting(), player.hasEffect(ModEffects.UPSET_STOMACH), surroundings,
+                : -HydrationMath.lossPerSecond(player.isSprinting(), player.hasEffect(ModEffects.UPSET_STOMACH), surroundings, dryness,
                         ServerConfig.INSTANCE.health.thirstRateMultiplier.getAsDouble());
         float hydration = HydrationMath.add(last, change * seconds);
         if (hydration != last) {

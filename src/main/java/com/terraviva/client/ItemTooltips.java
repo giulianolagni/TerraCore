@@ -3,6 +3,7 @@ package com.terraviva.client;
 import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.config.ServerConfig;
+import com.terraviva.disaster.DisasterContent;
 import com.terraviva.food.Diet;
 import com.terraviva.food.FoodStacks;
 import com.terraviva.food.Freshness;
@@ -35,13 +36,18 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import org.jspecify.annotations.Nullable;
 
-/** Dicas dos itens: validade, conservação, nutrição, água, isolamento, época de plantio, fio e têmpera. */
+/** Dicas dos itens: validade, conservação, nutrição, água, isolamento, época de plantio, fio, têmpera e equipamentos de clima. */
 final class ItemTooltips {
     private static final double TICKS_PER_DAY = 24000;
     private static final double AGING = 0.5;
     private static final double EXPIRING = 0.2;
+
+    /** Itens com uma linha que explica o uso. */
+    private static final List<DeferredItem<?>> WEATHER_GEAR = List.of(DisasterContent.BAROMETER, DisasterContent.WEATHER_STATION_ITEM,
+            DisasterContent.LIGHTNING_CONDENSER_ITEM, DisasterContent.SNOW_BOOTS, DisasterContent.SKIS);
 
     private ItemTooltips() {
     }
@@ -67,6 +73,10 @@ final class ItemTooltips {
         }
         if (ServerConfig.INSTANCE.forge.isEnabled()) {
             addMetalwork(lines, stack, Minecraft.getInstance().level.getGameTime());
+        }
+        if (ServerConfig.INSTANCE.disaster.isEnabled()) {
+            WEATHER_GEAR.stream().filter(stack::is).forEach(item ->
+                    lines.add(Component.translatable("terraviva.tooltip." + item.getId().getPath()).withStyle(ChatFormatting.GRAY)));
         }
     }
 

@@ -6,13 +6,20 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.terraviva.TerraViva;
 import com.terraviva.config.ServerConfig;
+import com.terraviva.disaster.ActiveDisaster;
+import com.terraviva.disaster.DisasterType;
+import com.terraviva.disaster.Disasters;
+import com.terraviva.disaster.ForecastText;
+import com.terraviva.disaster.PlannedDisaster;
 import com.terraviva.season.Season;
 import com.terraviva.season.SeasonDate;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.Seasons;
 import com.terraviva.season.SolarCycle;
 import com.terraviva.season.SubSeason;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,6 +33,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   <li>{@code /terraviva season get}</li>
  *   <li>{@code /terraviva season set <estação> <subestação>}</li>
  *   <li>{@code /terraviva day set <dia do ano>}</li>
+ *   <li>{@code /terraviva disaster list}</li>
+ *   <li>{@code /terraviva disaster trigger <tipo>}</li>
+ *   <li>{@code /terraviva disaster stop}</li>
+ *   <li>{@code /terraviva forecast}</li>
  * </ul>
  */
 public final class TerraVivaCommand {
@@ -33,6 +44,12 @@ public final class TerraVivaCommand {
             new SimpleCommandExceptionType(Component.translatable("commands.terraviva.season.disabled"));
     private static final DynamicCommandExceptionType DAY_OUT_OF_RANGE =
             new DynamicCommandExceptionType(days -> Component.translatable("commands.terraviva.day.out_of_range", days));
+    private static final SimpleCommandExceptionType DISASTERS_DISABLED =
+            new SimpleCommandExceptionType(Component.translatable("commands.terraviva.disaster.disabled"));
+    private static final DynamicCommandExceptionType DISASTER_TYPE_DISABLED =
+            new DynamicCommandExceptionType(type -> Component.translatable("commands.terraviva.disaster.type_disabled", type));
+    private static final SimpleCommandExceptionType NO_DISASTER =
+            new SimpleCommandExceptionType(Component.translatable("commands.terraviva.disaster.none"));
 
     private TerraVivaCommand() {
     }
@@ -46,7 +63,20 @@ public final class TerraVivaCommand {
                 .then(Commands.literal("day")
                         .then(Commands.literal("set")
                                 .then(Commands.argument("day", IntegerArgument.integer(1))
-                                        .executes(context -> setDay(context.getSource(), IntegerArgument.getInteger(context, "day")))))));
+                                        .executes(context -> setDay(context.getSource(), IntegerArgument.getInteger(context, "day"))))))
+                .then(Commands.literal("disaster")
+                        .then(Commands.literal("list").executes(context -> listDisasters(context.getSource())))
+                        .then(triggerDisaster())
+                        .then(Commands.literal("stop").executes(context -> stopDisaster(context.getSource()))))
+                .then(Commands.literal("forecast").executes(context -> forecast(context.getSource()))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> triggerDisaster() {
+        var trigger = Commands.literal("trigger");
+        for (DisasterType type : DisasterType.values()) {
+            trigger.then(Commands.literal(type.getSerializedName()).executes(context -> triggerDisaster(context.getSource(), type)));
+        }
+        return trigger;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> setSeason() {
@@ -91,6 +121,61 @@ public final class TerraVivaCommand {
         source.sendSuccess(() -> Component.translatable("commands.terraviva.day.set", date.dayOfYear(), date.daysPerYear(),
                 date.phase().getTranslatedName()), true);
         return date.dayOfYear();
+    }
+
+    /** Os tipos, com a estação, a duração e a situação de cada um. Retorna quantos estão ligados. */
+    private static int listDisasters(CommandSourceStack source) throws CommandSyntaxException {
+        requireDisasters();
+        Optional<DisasterType> active = Disasters.current().map(ActiveDisaster::type);
+        source.sendSuccess(() -> Component.translatable("commands.terraviva.disaster.list"), false);
+        int enabled = 0;
+        for (DisasterType type : DisasterType.values()) {
+            var options = ServerConfig.INSTANCE.disaster.event(type);
+            boolean isEnabled = options.enabled().getAsBoolean();
+            enabled += isEnabled ? 1 : 0;
+            String status = !isEnabled ? "disabled" : active.filter(type::equals).isPresent() ? "active" : "enabled";
+            source.sendSuccess(() -> Component.translatable("commands.terraviva.disaster.list.entry", type.getTranslatedName(),
+                    type.season().getTranslatedName(), options.durationTicks().getAsInt(),
+                    Component.translatable("commands.terraviva.disaster.status." + status)), false);
+        }
+        return enabled;
+    }
+
+    private static int triggerDisaster(CommandSourceStack source, DisasterType type) throws CommandSyntaxException {
+        requireDisasters();
+        if (!ServerConfig.INSTANCE.disaster.event(type).enabled().getAsBoolean()) {
+            throw DISASTER_TYPE_DISABLED.create(type.getTranslatedName());
+        }
+        ActiveDisaster started = Disasters.trigger(source.getServer(), type);
+        source.sendSuccess(() -> Component.translatable("commands.terraviva.disaster.trigger", type.getTranslatedName(),
+                started.endsAt() - started.startedAt()), true);
+        return 1;
+    }
+
+    private static int stopDisaster(CommandSourceStack source) throws CommandSyntaxException {
+        ActiveDisaster stopped = Disasters.stop(source.getServer()).orElseThrow(NO_DISASTER::create);
+        source.sendSuccess(() -> Component.translatable("commands.terraviva.disaster.stop", stopped.type().getTranslatedName()), true);
+        return 1;
+    }
+
+    /** Mostra toda a fila planejada, além do alcance da estação meteorológica. Retorna quantos eventos há nela. */
+    private static int forecast(CommandSourceStack source) throws CommandSyntaxException {
+        requireDisasters();
+        var server = source.getServer();
+        Disasters.current().ifPresent(active -> source.sendSuccess(() -> ForecastText.active(active, server.overworld().getGameTime()), false));
+        long clock = Seasons.clockTicks(server);
+        List<PlannedDisaster> planned = Disasters.planned(server);
+        if (planned.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.terraviva.forecast.empty"), false);
+        }
+        planned.forEach(event -> source.sendSuccess(() -> ForecastText.planned(event, clock), false));
+        return planned.size();
+    }
+
+    private static void requireDisasters() throws CommandSyntaxException {
+        if (!ServerConfig.INSTANCE.disaster.isEnabled()) {
+            throw DISASTERS_DISABLED.create();
+        }
     }
 
     private static void requireSeasons() throws CommandSyntaxException {

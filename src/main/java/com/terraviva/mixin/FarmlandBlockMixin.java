@@ -15,12 +15,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Verifica a geada a cada atualização da terra arada e aplica o alcance da irrigação definido na config. */
+/** Verifica a geada e a seca a cada atualização da terra arada e aplica o alcance da irrigação definido na config. */
 @Mixin(FarmlandBlock.class)
 abstract class FarmlandBlockMixin {
     @Inject(method = "randomTick", at = @At("HEAD"))
     private void terraviva$frost(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo callback) {
         Frost.onFarmlandTick(level, pos, random);
+    }
+
+    @Inject(method = "randomTick", at = @At("TAIL"))
+    private void terraviva$drought(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo callback) {
+        Irrigation.dryOut(level, pos, random);
     }
 
     @ModifyConstant(method = "isNearWater", constant = {@Constant(intValue = -4), @Constant(intValue = 4)})

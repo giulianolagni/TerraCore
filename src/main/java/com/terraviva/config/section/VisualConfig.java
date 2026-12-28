@@ -8,6 +8,7 @@ public final class VisualConfig extends ConfigSection {
     public final ModConfigSpec.DoubleValue particleDensityMultiplier;
     public final ModConfigSpec.DoubleValue cameraShakeMultiplier;
     public final ModConfigSpec.DoubleValue ambientSoundMultiplier;
+    public final ModConfigSpec.DoubleValue disasterFogMultiplier;
 
     public VisualConfig(ModConfigSpec.Builder builder) {
         super(builder, "visual", "Client-side visual and sound effects. They do not change gameplay.", "Enables these effects.");
@@ -19,6 +20,8 @@ public final class VisualConfig extends ConfigSection {
                 .defineInRange("cameraShakeMultiplier", 1.0, 0.0, 2.0);
         this.ambientSoundMultiplier = option(builder, "ambientSoundMultiplier", "Scales the volume of TerraViva ambient sounds. 1.0 = default.")
                 .defineInRange("ambientSoundMultiplier", 1.0, 0.0, 2.0);
+        this.disasterFogMultiplier = option(builder, "disasterFogMultiplier", "Scales how much disasters reduce visibility. 0 disables their fog. 1.0 = default.")
+                .defineInRange("disasterFogMultiplier", 1.0, 0.0, 1.0);
         builder.pop();
     }
 }

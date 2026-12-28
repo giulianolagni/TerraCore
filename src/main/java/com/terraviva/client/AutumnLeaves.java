@@ -1,5 +1,7 @@
 package com.terraviva.client;
 
+import com.terraviva.climate.ExtremeWeather;
+import com.terraviva.climate.Wind;
 import com.terraviva.config.ClientConfig;
 import com.terraviva.season.SeasonState;
 import com.terraviva.season.Seasons;
@@ -38,7 +40,8 @@ final class AutumnLeaves {
             Blocks.ORANGE_POPLAR_LEAVES, ParticleTypes.ORANGE_POPLAR_LEAVES,
             Blocks.YELLOW_POPLAR_LEAVES, ParticleTypes.YELLOW_POPLAR_LEAVES);
 
-    private static WindGusts wind = new WindGusts();
+    private static WindGusts gusts = new WindGusts();
+    private static Wind wind = Wind.CALM;
     /** Se a rajada atual ainda não fez som. O som sai da primeira folha atingida. */
     private static boolean soundPending;
 
@@ -53,7 +56,11 @@ final class AutumnLeaves {
             return;
         }
         RandomSource random = level.getRandom();
-        soundPending |= wind.tick(intensity, random);
+        soundPending |= gusts.tick(intensity, random);
+        // Um vendaval arrasta as folhas junto com tudo o mais.
+        Wind storm = ExtremeWeather.wind(level);
+        wind = storm.speed() > 0 ? storm : new Wind(gusts.direction(), WIND_SPEED * gusts.strength());
+        double strength = Math.min(1, wind.speed() / WIND_SPEED);
 
         Minecraft minecraft = Minecraft.getInstance();
         double density = switch (minecraft.options.particles().get()) {
@@ -62,7 +69,7 @@ final class AutumnLeaves {
             case MINIMAL -> 0;
         };
         BlockPos camera = BlockPos.containing(minecraft.gameRenderer.mainCamera().position());
-        int samples = (int) ((CALM_SAMPLES + GUST_SAMPLES * wind.strength()) * intensity * density);
+        int samples = (int) ((CALM_SAMPLES + GUST_SAMPLES * strength) * intensity * density);
         for (int i = 0; i < samples; i++) {
             BlockPos pos = camera.offset(
                     random.nextIntBetweenInclusive(-HORIZONTAL_RANGE, HORIZONTAL_RANGE),
@@ -77,7 +84,8 @@ final class AutumnLeaves {
     }
 
     static void clear() {
-        wind = new WindGusts();
+        gusts = new WindGusts();
+        wind = Wind.CALM;
         soundPending = false;
     }
 
@@ -92,7 +100,7 @@ final class AutumnLeaves {
     private static void dropLeaf(Minecraft minecraft, BlockPos pos, ParticleOptions leaf, RandomSource random) {
         @Nullable Particle particle = minecraft.particleEngine.createParticle(leaf,
                 pos.getX() + random.nextDouble(), pos.getY() - 0.05, pos.getZ() + random.nextDouble(), 0, 0, 0);
-        double speed = WIND_SPEED * wind.strength() * (0.6 + 0.4 * random.nextDouble());
+        double speed = wind.speed() * (0.6 + 0.4 * random.nextDouble());
         if (particle != null && speed > 0) {
             particle.setParticleSpeed(wind.directionX() * speed, -FALL_SPEED, wind.directionZ() * speed);
         }

@@ -48,11 +48,8 @@ final class WindGusts {
         return Math.max(0, Math.sin(Math.PI * this.gustTicks / this.gustDuration));
     }
 
-    double directionX() {
-        return Math.cos(this.direction);
-    }
-
-    double directionZ() {
-        return Math.sin(this.direction);
+    /** Direção para onde a rajada sopra, em radianos. */
+    double direction() {
+        return this.direction;
     }
 }

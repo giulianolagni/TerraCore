@@ -2,7 +2,11 @@ package com.terraviva.datagen;
 
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.agriculture.Greenhouses;
+import com.terraviva.climate.WindPush;
 import com.terraviva.core.Hardship;
+import com.terraviva.disaster.DisasterContent;
+import com.terraviva.disaster.SnowGearItem;
+import com.terraviva.disaster.Wildfire;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStorage;
 import com.terraviva.food.FoodTags;
@@ -17,10 +21,12 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
+import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -29,7 +35,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 
-/** Tags de blocos, itens e tipos de dano. */
+/** Tags de blocos, itens, entidades e tipos de dano. */
 final class ModTags {
     private ModTags() {
     }
@@ -59,7 +65,8 @@ final class ModTags {
         protected void addTags(HolderLookup.Provider registries) {
             this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get()));
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
-                    ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get()));
+                    ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get(),
+                    DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get()));
             this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
                     .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
@@ -71,6 +78,10 @@ final class ModTags {
                     .addTag(Tags.BlockItems.GLASS_PANES.block());
             // A neve tapa a luz: acumulada no teto, faria a estufa falhar justamente no inverno.
             this.tag(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).addTag(Greenhouses.GLAZING);
+            this.tag(BlockTags.LIGHTNING_RODS).addAll(keys(DisasterContent.LIGHTNING_CONDENSER.get()));
+            this.tag(SnowGearItem.SNOWY_GROUND).addTag(BlockTags.SNOW).addTag(BlockTags.ICE);
+            this.tag(Wildfire.DRY_VEGETATION).addTag(BlockTags.LEAVES).addAll(keys(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN,
+                    Blocks.BUSH, Blocks.DEAD_BUSH, Blocks.SHORT_DRY_GRASS, Blocks.TALL_DRY_GRASS, Blocks.LEAF_LITTER));
         }
 
         /** Cacau e fungo do Nether não estão em nenhuma estação, e por isso crescem o ano todo. */
@@ -111,7 +122,9 @@ final class ModTags {
             this.tag(NutritionGroup.FRUIT.tag()).addTag(Tags.Items.FOODS_FRUIT).addTag(Tags.Items.FOODS_BERRY).addTag(Tags.Items.FOODS_CANDY)
                     .addTag(Tags.Items.FOODS_PIE).addAll(keys(Items.HONEY_BOTTLE));
 
-            this.tag(Clothing.WARM).addAll(keys(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS));
+            this.tag(Clothing.WARM).addAll(keys(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS,
+                    DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
+            this.tag(ItemTags.FOOT_ARMOR).addAll(keys(DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
             this.tag(Clothing.METAL).addAll(keys(
                     Items.COPPER_HELMET, Items.COPPER_CHESTPLATE, Items.COPPER_LEGGINGS, Items.COPPER_BOOTS,
                     Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS,
@@ -132,6 +145,21 @@ final class ModTags {
                     Items.SHEARS, Items.MACE));
             this.tag(ForgeContent.FORGE_FUEL).addTag(ItemTags.COALS).addAll(keys(Items.COAL_BLOCK));
             this.tag(ForgeContent.HAND_PROTECTION).addAll(keys(Items.LEATHER, Items.RABBIT_HIDE));
+        }
+    }
+
+    static final class EntityTypeTagData extends EntityTypeTagsProvider {
+        EntityTypeTagData(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        /** Seres enormes, os que voam por magia e os que são feitos de vento. */
+        @Override
+        protected void addTags(HolderLookup.Provider registries) {
+            this.tag(WindPush.IMMUNE).addAll(List.of(EntityTypeIds.ENDER_DRAGON, EntityTypeIds.WITHER, EntityTypeIds.WARDEN, EntityTypeIds.GHAST,
+                    EntityTypeIds.HAPPY_GHAST, EntityTypeIds.RAVAGER, EntityTypeIds.IRON_GOLEM, EntityTypeIds.BREEZE, EntityTypeIds.VEX,
+                    EntityTypeIds.SHULKER, EntityTypeIds.ARMOR_STAND, EntityTypeIds.WIND_CHARGE, EntityTypeIds.BREEZE_WIND_CHARGE,
+                    EntityTypeIds.FISHING_BOBBER));
         }
     }
 

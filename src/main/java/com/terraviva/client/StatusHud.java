@@ -2,6 +2,8 @@ package com.terraviva.client;
 
 import com.terraviva.config.ClientConfig;
 import com.terraviva.config.ServerConfig;
+import com.terraviva.disaster.DisasterState;
+import com.terraviva.disaster.Disasters;
 import com.terraviva.food.Nutrition;
 import com.terraviva.food.NutritionGroup;
 import com.terraviva.health.VitalsPayload;
@@ -20,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
 
-/** Textos no canto da tela escolhido na config: estação, temperatura, corpo, abrigo e nutrição. */
+/** Textos no canto da tela escolhido na config: estação, desastres, temperatura, corpo, abrigo e nutrição. */
 final class StatusHud {
     /** Opacidade mínima que a fonte do jogo ainda desenha como transparente. */
     private static final int MIN_ALPHA = 4;
@@ -42,6 +44,9 @@ final class StatusHud {
         if (config.showSeason.getAsBoolean()) {
             addSeason(lines, minecraft.level == null ? SeasonState.INACTIVE : Seasons.get(minecraft.level));
         }
+        if (config.showDisasterWarnings.getAsBoolean() && minecraft.level != null) {
+            addDisaster(lines, Disasters.get(minecraft.level));
+        }
         @Nullable VitalsPayload vitals = ClientVitals.get();
         if (vitals != null) {
             addVitals(lines, vitals);
@@ -57,6 +62,13 @@ final class StatusHud {
             lines.add(date.phase().getTranslatedName());
             lines.add(Component.translatable("terraviva.hud.date", date.dayOfYear(), date.daysPerYear(), date.year()));
         }
+    }
+
+    private static void addDisaster(List<Component> lines, DisasterState state) {
+        state.active().ifPresent(active -> lines.add(
+                Component.translatable("terraviva.hud.disaster.active", active.type().getTranslatedName()).withStyle(ChatFormatting.RED)));
+        state.warning().ifPresent(type -> lines.add(
+                Component.translatable("terraviva.hud.disaster.warning", type.getTranslatedName()).withStyle(ChatFormatting.GOLD)));
     }
 
     private static void addVitals(List<Component> lines, VitalsPayload vitals) {

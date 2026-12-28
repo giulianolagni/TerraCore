@@ -10,6 +10,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.terraviva.config.section.ConfigSection;
+import com.terraviva.disaster.DisasterType;
 import com.terraviva.season.Season;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.SubSeason;
@@ -98,9 +99,9 @@ class ConfigSpecTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en_us", "pt_br"})
-    void everySeasonNameIsTranslated(String language) throws IOException {
+    void everyNameIsTranslated(String language) throws IOException {
         JsonObject translations = readLanguage(language);
-        Stream.<TranslatableEnum[]>of(Season.values(), SubSeason.values(), SeasonPhase.values()).flatMap(Stream::of).forEach(value -> {
+        Stream.<TranslatableEnum[]>of(DisasterType.values(), Season.values(), SubSeason.values(), SeasonPhase.values()).flatMap(Stream::of).forEach(value -> {
             String key = ((TranslatableContents) value.getTranslatedName().getContents()).getKey();
             assertTrue(translations.has(key), () -> language + " sem tradução para " + key);
         });

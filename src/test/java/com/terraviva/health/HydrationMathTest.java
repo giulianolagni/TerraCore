@@ -15,24 +15,25 @@ class HydrationMathTest {
 
     @Test
     void aFullBarLastsMoreThanADayAtRest() {
-        assertTrue(HydrationMath.MAX / HydrationMath.lossPerSecond(false, false, 20, 1) > DAY_SECONDS);
+        assertTrue(HydrationMath.MAX / HydrationMath.lossPerSecond(false, false, 20, 0, 1) > DAY_SECONDS);
     }
 
     @Test
     void aFullCanteenCoversADay() {
-        double lost = DAY_SECONDS * HydrationMath.lossPerSecond(false, false, 20, 1);
+        double lost = DAY_SECONDS * HydrationMath.lossPerSecond(false, false, 20, 0, 1);
         assertTrue(CanteenItem.CAPACITY * CanteenItem.HYDRATION_PER_SIP >= lost);
     }
 
     @Test
     void effortHeatAndSicknessIncreaseThirst() {
-        double base = HydrationMath.lossPerSecond(false, false, 20, 1);
-        assertEquals(base, HydrationMath.lossPerSecond(false, false, -20, 1), 1e-9, "o frio não dá sede");
-        assertEquals(2 * base, HydrationMath.lossPerSecond(true, false, 20, 1), 1e-9);
-        assertEquals(2 * base, HydrationMath.lossPerSecond(false, true, 20, 1), 1e-9);
-        assertTrue(HydrationMath.lossPerSecond(false, false, 36, 1) > base);
-        assertEquals(2 * base, HydrationMath.lossPerSecond(false, false, 90, 1), 1e-9, "o calor no máximo dobra a sede");
-        assertEquals(0, HydrationMath.lossPerSecond(true, true, 90, 0));
+        double base = HydrationMath.lossPerSecond(false, false, 20, 0, 1);
+        assertEquals(base, HydrationMath.lossPerSecond(false, false, -20, 0, 1), 1e-9, "o frio não dá sede");
+        assertEquals(2 * base, HydrationMath.lossPerSecond(true, false, 20, 0, 1), 1e-9);
+        assertEquals(2 * base, HydrationMath.lossPerSecond(false, true, 20, 0, 1), 1e-9);
+        assertTrue(HydrationMath.lossPerSecond(false, false, 36, 0, 1) > base);
+        assertEquals(2 * base, HydrationMath.lossPerSecond(false, false, 90, 0, 1), 1e-9, "o calor no máximo dobra a sede");
+        assertEquals(0, HydrationMath.lossPerSecond(true, true, 90, 0, 0));
+        assertEquals(1.6 * base, HydrationMath.lossPerSecond(false, false, 20, 1, 1), 1e-9, "o ar seco também dá sede");
     }
 
     @Test
