@@ -4,6 +4,7 @@
     "terraviva:hyperthermia",
     "terraviva:dehydration",
     "terraviva:smoke",
-    "terraviva:hot_metal"
+    "terraviva:hot_metal",
+    "terraviva:bleeding"
   ]
 }

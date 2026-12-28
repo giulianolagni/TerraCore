@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "terraviva:block/medicinal_herb_stage0"
+  }
+}

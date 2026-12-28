@@ -11,6 +11,8 @@ import com.terraviva.disaster.DisasterType;
 import com.terraviva.disaster.Disasters;
 import com.terraviva.disaster.ForecastText;
 import com.terraviva.disaster.PlannedDisaster;
+import com.terraviva.ecology.Wildlife;
+import com.terraviva.ecology.WildlifeMath;
 import com.terraviva.season.Season;
 import com.terraviva.season.SeasonDate;
 import com.terraviva.season.SeasonPhase;
@@ -24,6 +26,7 @@ import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -37,6 +40,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   <li>{@code /terraviva disaster trigger <tipo>}</li>
  *   <li>{@code /terraviva disaster stop}</li>
  *   <li>{@code /terraviva forecast}</li>
+ *   <li>{@code /terraviva wildlife}</li>
  * </ul>
  */
 public final class TerraVivaCommand {
@@ -50,6 +54,8 @@ public final class TerraVivaCommand {
             new DynamicCommandExceptionType(type -> Component.translatable("commands.terraviva.disaster.type_disabled", type));
     private static final SimpleCommandExceptionType NO_DISASTER =
             new SimpleCommandExceptionType(Component.translatable("commands.terraviva.disaster.none"));
+    private static final SimpleCommandExceptionType WILDLIFE_DISABLED =
+            new SimpleCommandExceptionType(Component.translatable("commands.terraviva.wildlife.disabled"));
 
     private TerraVivaCommand() {
     }
@@ -68,7 +74,8 @@ public final class TerraVivaCommand {
                         .then(Commands.literal("list").executes(context -> listDisasters(context.getSource())))
                         .then(triggerDisaster())
                         .then(Commands.literal("stop").executes(context -> stopDisaster(context.getSource()))))
-                .then(Commands.literal("forecast").executes(context -> forecast(context.getSource()))));
+                .then(Commands.literal("forecast").executes(context -> forecast(context.getSource())))
+                .then(Commands.literal("wildlife").executes(context -> wildlife(context.getSource()))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> triggerDisaster() {
@@ -170,6 +177,19 @@ public final class TerraVivaCommand {
         }
         planned.forEach(event -> source.sendSuccess(() -> ForecastText.planned(event, clock), false));
         return planned.size();
+    }
+
+    /** Situação da fauna na região de quem executa. Retorna a porcentagem de surgimentos que ainda acontece. */
+    private static int wildlife(CommandSourceStack source) throws CommandSyntaxException {
+        var config = ServerConfig.INSTANCE.ecology;
+        if (!config.isEnabled() || !config.huntingPressureEnabled.getAsBoolean()) {
+            throw WILDLIFE_DISABLED.create();
+        }
+        double pressure = Wildlife.pressure(source.getLevel(), BlockPos.containing(source.getPosition()));
+        int spawns = (int) Math.round(WildlifeMath.spawnFactor(pressure) * 100);
+        source.sendSuccess(() -> Component.translatable("commands.terraviva.wildlife", String.format(Locale.ROOT, "%.1f", pressure),
+                Math.round(WildlifeMath.MAX_PRESSURE), spawns), false);
+        return spawns;
     }
 
     private static void requireDisasters() throws CommandSyntaxException {

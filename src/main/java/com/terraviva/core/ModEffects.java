@@ -41,6 +41,14 @@ public final class ModEffects {
     public static final Holder<MobEffect> SMOKE_INHALATION = harmful("smoke_inhalation", 0x5A5A5A,
             new Modifier(Attributes.MOVEMENT_SPEED, -0.1), new Modifier(Attributes.BLOCK_BREAK_SPEED, -0.1));
 
+    /** O pulo continua alcançando um bloco inteiro, para ninguém ficar preso em um buraco. */
+    public static final Holder<MobEffect> FRACTURE = harmful("fracture", 0xD8CDB4,
+            new Modifier(Attributes.MOVEMENT_SPEED, -0.2), new Modifier(Attributes.JUMP_STRENGTH, -0.1));
+    /** O dano é aplicado pelo módulo de saúde, que nunca o deixa matar. */
+    public static final Holder<MobEffect> BLEEDING = harmful("bleeding", 0xA31621);
+    public static final Holder<MobEffect> COMMON_COLD = harmful("common_cold", 0x8FB7A8,
+            new Modifier(Attributes.MOVEMENT_SPEED, -0.05), new Modifier(Attributes.BLOCK_BREAK_SPEED, -0.1));
+
     /** Recompensa da dieta variada. O nível também define a resistência térmica e a regeneração. */
     public static final Holder<MobEffect> NOURISHED = register("nourished", MobEffectCategory.BENEFICIAL, 0x7BC65A,
             new Modifier(Attributes.MOVEMENT_SPEED, 0.03));

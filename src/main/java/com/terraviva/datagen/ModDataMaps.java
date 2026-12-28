@@ -1,6 +1,7 @@
 package com.terraviva.datagen;
 
 import com.terraviva.agriculture.Soils;
+import com.terraviva.ecology.FloraContent;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStacks;
@@ -55,7 +56,8 @@ final class ModDataMaps extends DataMapProvider {
         this.items(FoodStacks.SHELF_LIFE, 5, Tags.Items.FOODS_PIE);
         this.items(FoodStacks.SHELF_LIFE, 8, Tags.Items.FOODS_BREAD);
         this.items(FoodStacks.SHELF_LIFE, 16, Tags.Items.FOODS_COOKIE);
-        this.items(FoodStacks.SHELF_LIFE, 4, Items.MELON_SLICE);
+        this.items(FoodStacks.SHELF_LIFE, 4, Items.MELON_SLICE, FloraContent.GOLDEN_CHANTERELLE_ITEM.get());
+        this.items(FoodStacks.SHELF_LIFE, 6, FloraContent.MEDICINAL_HERB_ITEM.get());
         this.items(FoodStacks.SHELF_LIFE, 5, Items.BAKED_POTATO);
         this.items(FoodStacks.SHELF_LIFE, 10, Items.APPLE, Items.CHORUS_FRUIT);
         this.items(FoodStacks.SHELF_LIFE, 12, Items.CARROT, Items.BEETROOT);
@@ -63,7 +65,7 @@ final class ModDataMaps extends DataMapProvider {
     }
 
     private void gatherHydration() {
-        this.items(HealthContent.HYDRATION, 6, Items.POTION, Items.MILK_BUCKET);
+        this.items(HealthContent.HYDRATION, 6, Items.POTION, Items.MILK_BUCKET, HealthContent.HERBAL_TEA.get(), HealthContent.BERRY_TEA.get());
         this.items(HealthContent.HYDRATION, 3, Tags.Items.FOODS_SOUP);
         this.items(HealthContent.HYDRATION, 2, Items.MELON_SLICE);
         this.items(HealthContent.HYDRATION, 1, Items.APPLE, Items.HONEY_BOTTLE);
@@ -125,6 +127,7 @@ final class ModDataMaps extends DataMapProvider {
         this.blocks(Soils.DEMAND, 5, Blocks.CARROTS);
         this.blocks(Soils.DEMAND, 4, Blocks.BEETROOTS, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         this.blocks(Soils.DEMAND, 8, Blocks.PITCHER_CROP);
+        FloraContent.plants().forEach(plant -> this.blocks(Soils.DEMAND, 3, plant.get()));
     }
 
     /** Em graus vezes segundos: um carvão aquece por cerca de cinco minutos em uma nevasca. */

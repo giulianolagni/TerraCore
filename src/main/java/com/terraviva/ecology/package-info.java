@@ -1,6 +1,4 @@
-/**
- * Populações de animais, predação, migração e expansão da vegetação por região.
- */
+/** Ecologia: populações selvagens finitas, comportamento sazonal da fauna e plantas silvestres. */
 @NullMarked
 package com.terraviva.ecology;
 

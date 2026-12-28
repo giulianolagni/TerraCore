@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water"
+        },
+        "terraviva:water_content": {
+          "purified": true,
+          "sips": 1
+        }
+      },
+      "items": "minecraft:potion"
+    },
+    "#c:foods/berry",
+    "#c:foods/berry"
+  ],
+  "result": {
+    "id": "terraviva:berry_tea"
+  }
+}

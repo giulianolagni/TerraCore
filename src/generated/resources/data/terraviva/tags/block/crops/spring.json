@@ -5,6 +5,7 @@
     "minecraft:potatoes",
     "minecraft:beetroots",
     "minecraft:pitcher_crop",
-    "minecraft:sugar_cane"
+    "minecraft:sugar_cane",
+    "terraviva:medicinal_herb"
   ]
 }

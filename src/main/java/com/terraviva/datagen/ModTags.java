@@ -8,12 +8,16 @@ import com.terraviva.core.Hardship;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.SnowGearItem;
 import com.terraviva.disaster.Wildfire;
+import com.terraviva.ecology.EcologyModule;
+import com.terraviva.ecology.FloraContent;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStorage;
 import com.terraviva.food.FoodTags;
 import com.terraviva.food.NutritionGroup;
 import com.terraviva.forge.ForgeContent;
+import com.terraviva.health.HealthContent;
+import com.terraviva.health.Injuries;
 import com.terraviva.season.Season;
 import com.terraviva.shelter.Shelters;
 import com.terraviva.thermal.ClimateSuit;
@@ -26,15 +30,18 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -79,9 +86,9 @@ final class ModTags {
                     EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get()));
             // Permite acendê-la com pederneira e flechas em chamas.
             this.tag(BlockTags.CAMPFIRES).addAll(keys(EngineeringContent.REINFORCED_CAMPFIRE.get()));
-            // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco.
+            // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco. As plantas não tapam nada.
             this.tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addAll(BuiltInRegistries.BLOCK.listElements().map(Holder.Reference::key)
-                    .filter(block -> block.identifier().getNamespace().equals(TerraViva.MOD_ID)));
+                    .filter(block -> block.identifier().getNamespace().equals(TerraViva.MOD_ID) && !plants().toList().contains(block)));
             this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
                     .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
@@ -95,6 +102,8 @@ final class ModTags {
             this.tag(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).addTag(Greenhouses.GLAZING);
             this.tag(BlockTags.LIGHTNING_RODS).addAll(keys(DisasterContent.LIGHTNING_CONDENSER.get()));
             this.tag(SnowGearItem.SNOWY_GROUND).addTag(BlockTags.SNOW).addTag(BlockTags.ICE);
+            this.tag(EcologyModule.SNOWY_PRINTS).addTag(BlockTags.SNOW);
+            this.tag(EcologyModule.MUDDY_PRINTS).addTag(BlockTags.MUD).addAll(keys(Blocks.SOUL_SAND));
             this.tag(Wildfire.DRY_VEGETATION).addTag(BlockTags.LEAVES).addAll(keys(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN,
                     Blocks.BUSH, Blocks.DEAD_BUSH, Blocks.SHORT_DRY_GRASS, Blocks.TALL_DRY_GRASS, Blocks.LEAF_LITTER));
         }
@@ -102,16 +111,22 @@ final class ModTags {
         /** Cacau e fungo do Nether não estão em nenhuma estação, e por isso crescem o ano todo. */
         private void addCrops() {
             this.tag(CropCalendar.CROPS).addTag(BlockTags.CROPS).addAll(keys(Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM,
-                    Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE, Blocks.COCOA, Blocks.NETHER_WART));
+                    Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE, Blocks.COCOA, Blocks.NETHER_WART)).addAll(plants());
             this.tag(CropCalendar.fertileIn(Season.SPRING)).addAll(keys(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS,
-                    Blocks.PITCHER_CROP, Blocks.SUGAR_CANE));
+                    Blocks.PITCHER_CROP, Blocks.SUGAR_CANE, FloraContent.MEDICINAL_HERB.get()));
             this.tag(CropCalendar.fertileIn(Season.SUMMER)).addAll(keys(Blocks.WHEAT, Blocks.MELON_STEM, Blocks.ATTACHED_MELON_STEM,
-                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.TORCHFLOWER_CROP, Blocks.PITCHER_CROP, Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE));
+                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.TORCHFLOWER_CROP, Blocks.PITCHER_CROP, Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE,
+                    FloraContent.WILD_RASPBERRY.get()));
             this.tag(CropCalendar.fertileIn(Season.AUTUMN)).addAll(keys(Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS,
-                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.SWEET_BERRY_BUSH));
+                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.SWEET_BERRY_BUSH, FloraContent.GOLDEN_CHANTERELLE.get()));
             // Nenhuma planta do jogo prefere o inverno. A tag existe para datapacks e outros mods.
             this.tag(CropCalendar.fertileIn(Season.WINTER));
-            this.tag(CropCalendar.FROST_HARDY).addAll(keys(Blocks.CARROTS, Blocks.BEETROOTS, Blocks.SWEET_BERRY_BUSH));
+            // As plantas silvestres passam o inverno como raiz.
+            this.tag(CropCalendar.FROST_HARDY).addAll(keys(Blocks.CARROTS, Blocks.BEETROOTS, Blocks.SWEET_BERRY_BUSH)).addAll(plants());
+        }
+
+        private static Stream<ResourceKey<Block>> plants() {
+            return FloraContent.plants().stream().map(plant -> key(plant.get()));
         }
     }
 
@@ -129,13 +144,18 @@ final class ModTags {
                     .addTag(Tags.Items.FOODS_COOKED_MEAT).addTag(Tags.Items.FOODS_COOKED_FISH);
             this.tag(FoodTags.SMOKING_FUEL).addTag(ItemTags.COALS).addTag(ItemTags.LOGS_THAT_BURN).addTag(ItemTags.PLANKS);
 
+            // As tags comuns de frutinhas e sopas já trazem validade, hidratação e grupo da dieta.
+            this.tag(Tags.Items.FOODS_BERRY).addAll(keys(FloraContent.WILD_RASPBERRY_ITEM.get()));
+            this.tag(Tags.Items.FOODS_SOUP).addAll(keys(FloraContent.FOREST_STEW.get()));
+            this.tag(FloraContent.HERBS).addAll(keys(FloraContent.MEDICINAL_HERB_ITEM.get(), FloraContent.DRIED_HERBS.get()));
+
             this.tag(NutritionGroup.PROTEIN.tag()).addTag(Tags.Items.FOODS_RAW_MEAT).addTag(Tags.Items.FOODS_COOKED_MEAT)
                     .addTag(Tags.Items.FOODS_RAW_FISH).addTag(Tags.Items.FOODS_COOKED_FISH).addAll(keys(Items.RABBIT_STEW));
             this.tag(NutritionGroup.VEGETABLE.tag()).addTag(Tags.Items.FOODS_VEGETABLE).addTag(Tags.Items.FOODS_SOUP)
-                    .addAll(keys(Items.BAKED_POTATO, Items.DRIED_KELP));
+                    .addAll(keys(Items.BAKED_POTATO, Items.DRIED_KELP, FloraContent.MEDICINAL_HERB_ITEM.get(), FloraContent.GOLDEN_CHANTERELLE_ITEM.get()));
             this.tag(NutritionGroup.GRAIN.tag()).addTag(Tags.Items.FOODS_BREAD).addTag(Tags.Items.FOODS_COOKIE).addTag(Tags.Items.FOODS_PIE);
             this.tag(NutritionGroup.FRUIT.tag()).addTag(Tags.Items.FOODS_FRUIT).addTag(Tags.Items.FOODS_BERRY).addTag(Tags.Items.FOODS_CANDY)
-                    .addTag(Tags.Items.FOODS_PIE).addAll(keys(Items.HONEY_BOTTLE));
+                    .addTag(Tags.Items.FOODS_PIE).addAll(keys(Items.HONEY_BOTTLE, HealthContent.BERRY_TEA.get()));
 
             this.tag(Clothing.WARM).addAll(keys(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS,
                     DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
@@ -151,6 +171,7 @@ final class ModTags {
                     Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS));
             this.tag(Clothing.LINABLE).addTag(ItemTags.HEAD_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.FOOT_ARMOR);
 
+            this.tag(Injuries.CUTTING_WEAPONS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).addTag(ItemTags.SPEARS).addAll(keys(Items.TRIDENT));
             this.tag(ForgeContent.SHARPENABLE).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).addTag(ItemTags.PICKAXES).addTag(ItemTags.SHOVELS)
                     .addTag(ItemTags.HOES).addTag(ItemTags.SPEARS).addAll(keys(Items.SHEARS, Items.TRIDENT));
             this.tag(ForgeContent.TEMPERABLE).addAll(keys(
@@ -190,13 +211,35 @@ final class ModTags {
             super(output, registries);
         }
 
-        /** Seres enormes, os que voam por magia e os que são feitos de vento. */
         @Override
         protected void addTags(HolderLookup.Provider registries) {
+            // Seres enormes, os que voam por magia e os que são feitos de vento.
             this.tag(WindPush.IMMUNE).addAll(List.of(EntityTypeIds.ENDER_DRAGON, EntityTypeIds.WITHER, EntityTypeIds.WARDEN, EntityTypeIds.GHAST,
                     EntityTypeIds.HAPPY_GHAST, EntityTypeIds.RAVAGER, EntityTypeIds.IRON_GOLEM, EntityTypeIds.BREEZE, EntityTypeIds.VEX,
                     EntityTypeIds.SHULKER, EntityTypeIds.ARMOR_STAND, EntityTypeIds.WIND_CHARGE, EntityTypeIds.BREEZE_WIND_CHARGE,
                     EntityTypeIds.FISHING_BOBBER));
+            this.tag(EcologyModule.SEEKS_SHELTER).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.MOOSHROOM, EntityTypeIds.PIG, EntityTypeIds.SHEEP,
+                    EntityTypeIds.CHICKEN, EntityTypeIds.RABBIT, EntityTypeIds.HORSE, EntityTypeIds.DONKEY, EntityTypeIds.MULE, EntityTypeIds.LLAMA));
+            this.tag(EcologyModule.WINTER_PREY).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.PIG));
+            this.tag(Injuries.CUTTING_ATTACKERS).addAll(List.of(EntityTypeIds.WOLF, EntityTypeIds.POLAR_BEAR, EntityTypeIds.HOGLIN, EntityTypeIds.ZOGLIN,
+                    EntityTypeIds.RAVAGER, EntityTypeIds.PHANTOM));
+        }
+    }
+
+    /** Onde cada planta silvestre nasce com o terreno. */
+    static final class BiomeTagData extends BiomeTagsProvider {
+        BiomeTagData(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider registries) {
+            this.tag(FloraContent.biomesOf(FloraContent.MEDICINAL_HERB)).addTag(Tags.Biomes.IS_PLAINS).addAll(List.of(Biomes.MEADOW, Biomes.FOREST,
+                    Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.CHERRY_GROVE));
+            this.tag(FloraContent.biomesOf(FloraContent.WILD_RASPBERRY)).addTag(BiomeTags.IS_TAIGA).addAll(List.of(Biomes.FOREST,
+                    Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.WINDSWEPT_FOREST));
+            this.tag(FloraContent.biomesOf(FloraContent.GOLDEN_CHANTERELLE)).addAll(List.of(Biomes.DARK_FOREST, Biomes.PALE_GARDEN,
+                    Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.FOREST));
         }
     }
 

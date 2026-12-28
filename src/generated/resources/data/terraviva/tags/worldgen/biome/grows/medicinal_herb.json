@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#c:is_plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:cherry_grove"
+  ]
+}

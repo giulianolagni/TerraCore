@@ -6,6 +6,9 @@
     "minecraft:sweet_berry_bush",
     "minecraft:sugar_cane",
     "minecraft:cocoa",
-    "minecraft:nether_wart"
+    "minecraft:nether_wart",
+    "terraviva:medicinal_herb",
+    "terraviva:wild_raspberry",
+    "terraviva:golden_chanterelle"
   ]
 }

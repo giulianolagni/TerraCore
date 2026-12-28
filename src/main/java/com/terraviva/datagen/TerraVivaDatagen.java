@@ -3,6 +3,8 @@ package com.terraviva.datagen;
 import com.terraviva.core.Hardship;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.LightningCondenserBlock;
+import com.terraviva.ecology.FloraContent;
+import com.terraviva.ecology.SeasonalPlantBlock;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
@@ -13,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.client.data.models.EquipmentAssetProvider;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.registries.Registries;
@@ -25,19 +28,23 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Registra os geradores. É chamado pelo ponto de entrada do cliente, porque os modelos só existem lá. */
 public final class TerraVivaDatagen {
@@ -57,7 +64,10 @@ public final class TerraVivaDatagen {
                     for (var key : Hardship.DAMAGE_TYPES) {
                         context.register(key, new DamageType("terraviva." + key.identifier().getPath(), 0));
                     }
-                });
+                })
+                .add(Registries.FEATURE, ModWorldgen::features)
+                .add(Registries.PLACED_FEATURE, ModWorldgen::placedFeatures)
+                .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModWorldgen::biomeModifiers);
     }
 
     private static void gatherProviders(GatherDataEvent.Client event) {
@@ -65,12 +75,13 @@ public final class TerraVivaDatagen {
         event.addProvider(ModTags.ItemTagData::new);
         event.addProvider(ModTags.EntityTypeTagData::new);
         event.addProvider(ModTags.DamageTypeTagData::new);
+        event.addProvider(ModTags.BiomeTagData::new);
         event.addProvider(ModDataMaps::new);
         event.addProvider(ModModels::new);
         event.addProvider(WearableAssets::new);
     }
 
-    /** O que cada carga do condensador rende. */
+    /** O que cada carga do condensador e cada planta silvestre rendem com um clique. */
     private record HarvestLoot(LootTableSubProvider.Context output) implements LootTableSubProvider {
         @Override
         public void run() {
@@ -80,6 +91,14 @@ public final class TerraVivaDatagen {
                     .add(drop(Items.QUARTZ, 3, 1, 2))
                     .add(drop(Items.AMETHYST_SHARD, 2, 1, 2))
                     .add(drop(Items.EXPERIENCE_BOTTLE, 2, 1, 1))));
+            this.plant(FloraContent.MEDICINAL_HERB, 1, 2);
+            this.plant(FloraContent.WILD_RASPBERRY, 2, 3);
+            this.plant(FloraContent.GOLDEN_CHANTERELLE, 1, 2);
+        }
+
+        private void plant(DeferredBlock<SeasonalPlantBlock> plant, int min, int max) {
+            this.output.accept(plant.get().harvestTable(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(drop(plant.asItem(), 1, min, max))));
         }
 
         private static LootPoolEntryContainer.Builder<?> drop(Item item, int weight, int min, int max) {
@@ -123,6 +142,18 @@ public final class TerraVivaDatagen {
             // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
             this.add(ShelterContent.PORTABLE_TENT.get(), noDrop());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
+            FloraContent.plants().forEach(plant -> this.add(plant.get(), this::createPlantTable));
+        }
+
+        /** Uma muda sempre volta; a planta madura rende mais, e a Fortuna aumenta. */
+        private LootTable.Builder createPlantTable(Block plant) {
+            var ripe = MatchBlock.blockMatches(this.blocks, plant,
+                    StatePropertiesPredicate.Builder.properties().hasProperty(SeasonalPlantBlock.AGE, SeasonalPlantBlock.RIPE));
+            return this.applyExplosionDecay(plant, LootTable.lootTable()
+                    .withPool(LootPool.lootPool().add(LootItem.lootTableItem(plant)))
+                    .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(plant))
+                            .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2)))
+                            .apply(ApplyBonusCount.addUniformBonusCount(this.enchantments.getOrThrow(Enchantments.FORTUNE)))));
         }
 
         @Override
@@ -134,6 +165,7 @@ public final class TerraVivaDatagen {
             blocks.add(DisasterContent.WEATHER_STATION.get());
             blocks.add(ShelterContent.PORTABLE_TENT.get());
             EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
+            FloraContent.plants().forEach(plant -> blocks.add(plant.get()));
             return blocks;
         }
 

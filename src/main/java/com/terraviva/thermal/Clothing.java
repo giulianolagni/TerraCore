@@ -79,7 +79,7 @@ public final class Clothing {
     }
 
     /** Soma do que o jogador veste, com o multiplicador da config. */
-    static Insulation wornBy(Player player) {
+    public static Insulation wornBy(Player player) {
         Insulation total = Insulation.NONE;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {

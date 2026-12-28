@@ -11,6 +11,7 @@ import com.terraviva.shelter.Shelters;
 import com.terraviva.shelter.SmokeHazard;
 import com.terraviva.thermal.BodyMath;
 import com.terraviva.thermal.BodyTemperature;
+import com.terraviva.thermal.Clothing;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,8 +34,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Atualiza as necessidades de cada jogador na ordem em que uma depende da outra (abrigo, corpo, fumaça, sede e dieta) e
- * envia o resultado ao cliente.
+ * Atualiza as necessidades de cada jogador na ordem em que uma depende da outra (abrigo, corpo, fumaça, sede, dieta e
+ * ferimentos) e envia o resultado ao cliente.
  */
 public final class VitalsTicker {
     private static final int SECOND = 20;
@@ -50,6 +51,7 @@ public final class VitalsTicker {
 
     public static void register(IEventBus modBus) {
         HealthContent.register(modBus);
+        Injuries.register();
         Thirst.ATTACHMENT_TYPES.register(modBus);
         modBus.addListener(VitalsTicker::registerPayloads);
         NeoForge.EVENT_BUS.addListener(VitalsTicker::onServerTick);
@@ -88,7 +90,8 @@ public final class VitalsTicker {
         ShelterState shelter = Shelters.of(player);
         double outdoors = HeatZones.warm(player.level(), player.blockPosition(), monitor.outdoors(player));
         if (updatesBody) {
-            BodyTemperature.update(player, outdoors, shelter, Diet.thermalTolerance(player), (double) bodyInterval / SECOND);
+            BodyTemperature.update(player, outdoors, shelter, Diet.thermalTolerance(player) - Injuries.thermalPenalty(player),
+                    (double) bodyInterval / SECOND);
         }
         double surroundings = BodyMath.surroundings(outdoors, shelter);
         if (updatesNeeds) {
@@ -96,9 +99,15 @@ public final class VitalsTicker {
             Thirst.update(player, surroundings, Climate.dryness(player.level(), player.blockPosition()), 1);
             Thirst.tickDamage(player, tick / SECOND);
             Diet.update(player, 1);
+            Injuries.update(player, wetness(player), surroundings + Clothing.wornBy(player).cold(), tick / SECOND);
         }
         monitor.sync(player, VitalsPayload.of(surroundings, BodyTemperature.of(player), shelter, Shelters.smokeExposure(player),
                 Thirst.of(player), Diet.of(player)));
+    }
+
+    /** Com o módulo térmico desligado não há roupa molhada, e só conta estar na água ou na chuva agora. */
+    private static double wetness(ServerPlayer player) {
+        return ServerConfig.INSTANCE.thermal.isEnabled() ? BodyTemperature.of(player).wetness() : player.isInWaterOrRain() ? 1 : 0;
     }
 
     /** O cliente recria o mundo ao trocar de dimensão, e o ar de lá é outro. */

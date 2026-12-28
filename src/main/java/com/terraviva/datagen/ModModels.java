@@ -5,6 +5,8 @@ import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.LightningCondenserBlock;
 import com.terraviva.disaster.WeatherStationBlock;
+import com.terraviva.ecology.FloraContent;
+import com.terraviva.ecology.SeasonalPlantBlock;
 import com.terraviva.engineering.BrickOvenBlock;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.engineering.HeatPipeBlock;
@@ -80,6 +82,14 @@ final class ModModels extends ModelProvider {
         createTent(blocks, ShelterContent.PORTABLE_TENT.get());
         flat(items, ClothingContent.FUR_PELT);
         flat(items, ClothingContent.LINEN_CLOTH);
+        flat(items, HealthContent.SPLINT);
+        flat(items, HealthContent.BANDAGE);
+        flat(items, HealthContent.HERBAL_TEA);
+        flat(items, HealthContent.BERRY_TEA);
+        flat(items, FloraContent.DRIED_HERBS);
+        flat(items, FloraContent.FOREST_STEW);
+        FloraContent.plants().forEach(plant -> blocks.createCrossBlock(plant.get(), BlockModelGenerators.PlantType.NOT_TINTED,
+                SeasonalPlantBlock.AGE, 0, 1, 2, 3));
         Stream.of(ClothingContent.FUR_SET, ClothingContent.LINEN_SET, ClothingContent.CLIMATE_SET).flatMap(List::stream).forEach(piece -> flat(items, piece));
     }
 

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_herbs": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#terraviva:medicinal_herbs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terraviva:dried_herbs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_herbs"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terraviva:dried_herbs"
+    ]
+  }
+}

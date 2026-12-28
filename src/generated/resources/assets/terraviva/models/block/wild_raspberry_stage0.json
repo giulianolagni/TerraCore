@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "terraviva:block/wild_raspberry_stage0"
+  }
+}

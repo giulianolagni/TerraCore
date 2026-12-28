@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "terraviva:linen_cloth",
+    "terraviva:linen_cloth"
+  ],
+  "result": {
+    "id": "terraviva:bandage"
+  }
+}

@@ -45,6 +45,15 @@ public final class BodyTemperature {
         player.setData(BODY, state);
     }
 
+    /** Devolve calor a um corpo frio, como faz uma bebida quente. Nunca passa da temperatura normal. */
+    public static void warm(ServerPlayer player, double degrees) {
+        BodyState body = player.getData(BODY);
+        if (ServerConfig.INSTANCE.thermal.isEnabled() && body.temperature() < BodyMath.NORMAL) {
+            double temperature = Math.min(BodyMath.NORMAL, body.temperature() + degrees);
+            player.setData(BODY, new BodyState(temperature, body.wetness(), ThermalStage.of(temperature, body.stage())));
+        }
+    }
+
     /**
      * Avança a temperatura corporal e mantém o efeito do estágio atual.
      *

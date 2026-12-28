@@ -7,6 +7,9 @@
     "minecraft:potatoes": 6.0,
     "minecraft:pumpkin_stem": 4.0,
     "minecraft:torchflower_crop": 6.0,
-    "minecraft:wheat": 6.0
+    "minecraft:wheat": 6.0,
+    "terraviva:golden_chanterelle": 3.0,
+    "terraviva:medicinal_herb": 3.0,
+    "terraviva:wild_raspberry": 3.0
   }
 }

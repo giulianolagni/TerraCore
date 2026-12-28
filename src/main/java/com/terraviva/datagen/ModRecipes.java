@@ -3,6 +3,7 @@ package com.terraviva.datagen;
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.disaster.DisasterContent;
+import com.terraviva.ecology.FloraContent;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
@@ -156,6 +157,33 @@ final class ModRecipes extends RecipeProvider {
                 .define('P', EngineeringContent.HEAT_PIPE).define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_heat_pipe", this.has(EngineeringContent.HEAT_PIPE.get())).save(this.output, id("radiator"));
 
+        this.shaped(RecipeCategory.TOOLS, HealthContent.SPLINT)
+                .pattern("SRS").pattern("S S")
+                .define('S', Items.STICK).define('R', Items.STRING)
+                .unlockedBy("has_string", this.has(Items.STRING)).save(this.output, id("splint"));
+        this.shapeless(RecipeCategory.TOOLS, HealthContent.BANDAGE, 2)
+                .requires(ClothingContent.LINEN_CLOTH).requires(this.tag(FloraContent.HERBS))
+                .unlockedBy("has_linen_cloth", this.has(ClothingContent.LINEN_CLOTH.get())).save(this.output, id("bandage"));
+        this.shapeless(RecipeCategory.TOOLS, HealthContent.BANDAGE)
+                .requires(ClothingContent.LINEN_CLOTH, 2)
+                .unlockedBy("has_linen_cloth", this.has(ClothingContent.LINEN_CLOTH.get())).save(this.output, id("bandage_from_linen"));
+        // Só água tratada: ferver é o que torna o chá quente e seguro.
+        Ingredient boiledWater = DataComponentIngredient.of(boiledBottle(), Items.POTION);
+        this.shapeless(RecipeCategory.FOOD, HealthContent.HERBAL_TEA)
+                .requires(boiledWater).requires(this.tag(FloraContent.HERBS))
+                .unlockedBy("has_herbs", this.has(FloraContent.HERBS)).save(this.output, id("herbal_tea"));
+        this.shapeless(RecipeCategory.FOOD, HealthContent.BERRY_TEA)
+                .requires(boiledWater).requires(this.tag(Tags.Items.FOODS_BERRY)).requires(this.tag(Tags.Items.FOODS_BERRY))
+                .unlockedBy("has_berries", this.has(Tags.Items.FOODS_BERRY)).save(this.output, id("berry_tea"));
+        this.shapeless(RecipeCategory.FOOD, FloraContent.FOREST_STEW)
+                .requires(Items.BOWL).requires(FloraContent.GOLDEN_CHANTERELLE_ITEM).requires(Items.BAKED_POTATO).requires(this.tag(FloraContent.HERBS))
+                .unlockedBy("has_chanterelle", this.has(FloraContent.GOLDEN_CHANTERELLE_ITEM.get())).save(this.output, id("forest_stew"));
+        Ingredient freshHerbs = Ingredient.of(FloraContent.MEDICINAL_HERB_ITEM.get());
+        SimpleCookingRecipeBuilder.smelting(freshHerbs, RecipeCategory.MISC, CookingBookCategory.MISC, FloraContent.DRIED_HERBS, 0.1F, 200)
+                .unlockedBy("has_herbs", this.has(FloraContent.HERBS)).save(this.output, id("dried_herbs"));
+        SimpleCookingRecipeBuilder.campfireCooking(freshHerbs, RecipeCategory.MISC, FloraContent.DRIED_HERBS, 0.1F, 600)
+                .unlockedBy("has_herbs", this.has(FloraContent.HERBS)).save(this.output, id("dried_herbs_on_campfire"));
+
         SpecialRecipeBuilder.special(() -> new FilterWaterRecipe(Ingredient.of(HealthContent.CHARCOAL_FILTER.get())))
                 .save(this.output, id("filter_water"));
         SpecialRecipeBuilder.special(() -> new LineClothingRecipe(this.tag(ItemTags.WOOL), WOOL_LINING)).save(this.output, id("wool_lining"));
@@ -166,9 +194,12 @@ final class ModRecipes extends RecipeProvider {
                     water(sips, false), water(sips, true));
         }
         DataComponentPatch bottle = DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER)).build();
-        this.boil("water_bottle", Items.POTION, bottle, DataComponentPatch.builder()
-                .set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
-                .set(HealthContent.WATER_CONTENT.get(), new WaterContent(1, true)).build());
+        this.boil("water_bottle", Items.POTION, bottle, boiledBottle());
+    }
+
+    private static DataComponentPatch boiledBottle() {
+        return DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
+                .set(HealthContent.WATER_CONTENT.get(), new WaterContent(1, true)).build();
     }
 
     /** As quatro peças, com os desenhos usuais das armaduras. */

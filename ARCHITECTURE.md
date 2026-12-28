@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 5):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster` e `engineering`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 6):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -19,7 +19,7 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `forge` | Afiação, aquecimento e têmpera de ferramentas | `core` |
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
 | `engineering` | Fogueira reforçada, forno, roda d'água, caldeira, tubos e radiadores | `season`, `climate`, `shelter`, `thermal` |
-| `ecology` | Populações, migração, vegetação | `season`, `climate` |
+| `ecology` | Pressão de caça, comportamento da fauna, plantas silvestres | `season`, `climate`, `agriculture` |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
 | `command` | Comandos `/terraviva` | todos |
@@ -38,6 +38,7 @@ Regras:
 | Uma pilha de itens | DataComponent |
 | Um chunk, uma dimensão, um jogador ou uma entidade | Data Attachment |
 | O mundo inteiro, em todas as dimensões | `SavedData` em `server.getDataStorage()` |
+| Regiões maiores que um chunk, que mudam mesmo descarregadas | `SavedData` em `level.getDataStorage()` |
 | Uma regra ajustável | Config |
 | Um valor por bloco, item ou bioma que datapacks devem poder mudar | Data map do NeoForge |
 
@@ -73,9 +74,9 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
 | Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
 | Entidade de bloco | `terraviva:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
-| Chunk | `terraviva:ecology` | População e vegetação da região | sim | planejado |
+| Jogador | `terraviva:cold_exposure` | Quanto falta para um resfriado, de 0 a 1 | sim | implementado |
 
-- `body_temperature` e `hydration` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
+- `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
 - Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
 - O estado do jogador não usa `sync(...)`: ele muda em frações a cada segundo. `VitalsPayload` reúne tudo arredondado e só é enviado quando algum valor visível muda.
 
@@ -129,7 +130,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 ## Corpo, abrigo e alimentos (implementado)
 
-`VitalsTicker` (`health`) atualiza cada jogador na ordem das dependências: ar → abrigo → corpo → fumaça → sede → dieta. As regras comuns dos efeitos nocivos, como ignorar criativo e espectador, ficam em `core.Hardship`.
+`VitalsTicker` (`health`) atualiza cada jogador na ordem das dependências: ar → abrigo → corpo → fumaça → sede → dieta → ferimentos. As regras comuns dos efeitos nocivos, como ignorar criativo e espectador, ficam em `core.Hardship`.
 
 ### Temperatura do ar
 
@@ -176,7 +177,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - `terraviva:crops` lista as plantas controladas; todo `CropBlock` conta mesmo sem a tag. `terraviva:crops/frost_hardy` lista as que atravessam a geada.
 - `CropGrowth` usa o `CropGrowEvent`. Um fator abaixo de 1 anula parte dos sorteios do jogo e um acima de 1 os repete, o que vale para qualquer planta sem conhecer a regra dela. O fator é config × época × fertilidade.
 - Fora de época a farinha de osso não funciona nem é gasta.
-- O mod ainda não tem plantas próprias. As futuras entram no calendário só com as tags.
+- As plantas silvestres (`ecology`) entram no calendário pelas mesmas tags.
 
 ### Geada
 
@@ -268,6 +269,55 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 O mod não usa energia (FE): a roda entrega sinal de redstone e água.
 
+## Ecologia (implementado)
+
+### Pressão de caça
+
+- `terraviva:wildlife` (`WildlifeData`) guarda, por dimensão, a pressão de cada região de 8×8 chunks. Só as regiões caçadas ocupam espaço.
+- Cada animal selvagem abatido por um jogador soma 1 ponto (dividido por `populationCapMultiplier`). Até 4 nada muda; de 4 a 16 os surgimentos naturais caem até zero. O jogador é avisado ao cruzar cada limite.
+- **Só conta o que nasceu na natureza** (`Mob#getSpawnType` `NATURAL` ou `CHUNK_GENERATION`) e não tem dono. Crias, ovos e geradores ficam de fora: abater o próprio rebanho não esvazia a região.
+- A recuperação só anda durante a primavera, e uma primavera inteira recupera qualquer região. É a diferença entre duas datas do calendário, então vale em chunks descarregados e com `/terraviva season`. Voltar a data não muda nada. Em dimensões sem estações ela se distribui pelo ano.
+- O corte acontece em `MobSpawnEvent.SpawnPlacementCheck`. Os animais que nascem com o terreno não são afetados.
+- `/terraviva wildlife` mostra a situação da região.
+
+### Fauna
+
+Os comportamentos são `Goal`s acrescentados quando a entidade entra no mundo. Leem a config e a estação a cada uso, então mudanças valem para quem já existe.
+
+- **Abrigo:** em trovoada ou nevasca, os animais de `terraviva:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. São sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
+- **Matilha:** o inverno é rigoroso com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terraviva:winter_prey`.
+- **Território:** a matilha rosna e encara por 3,5 segundos quem chega a menos de 8 blocos, e só ataca quem fica. Desiste a 16 blocos. Um osso na mão a acalma. Um lobo sozinho nunca ataca.
+
+### Pegadas
+
+São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footprints/snow` e `terraviva:footprints/mud`. Nada muda no mundo nem é salvo. Duram 30 segundos, somem se o bloco debaixo muda e não passam de 800. Seguem `footprintDurationMultiplier` e a opção de partículas do jogo.
+
+### Flora sazonal
+
+| Planta | Estação | Biomas (`terraviva:grows/*`) | Uso |
+|---|---|---|---|
+| Erva medicinal | Primavera | Planícies, prados, florestas claras | Chá, bandagem, ensopado; seca não estraga |
+| Framboesa silvestre | Verão | Florestas e taigas | Fruta, chá de frutas |
+| Cantarelo dourado (raro) | Outono | Florestas escuras e antigas | Ensopado da floresta |
+
+- `SeasonalPlantBlock` cresce e se espalha na sua estação ou em uma estufa; fora dela murcha até a raiz, que atravessa o inverno. A colheita com a mão deixa a planta viva.
+- Cada muda nasce a até 2 blocos, nunca sobre terra arada, e para com 4 vizinhas.
+- A geração usa um `neoforge:add_features` por planta, com biomas em tags. **Chunks gerados antes da Fase 6 não recebem moitas**: neles as plantas só chegam pelo plantio.
+
+## Ferimentos e resfriado (implementado)
+
+| Mal | Causa | Efeito | Dura | Cura |
+|---|---|---|---|---|
+| Fratura | Queda que tire 6 de vida ou mais; chance de 20% a 80% | -20% de velocidade, -10% de pulo | 5 min | Tala |
+| Sangramento | Corte corpo a corpo que tire 5 ou mais; chance de 25% a 60% | 1 de dano a cada 5 s | 30 s | Bandagem |
+| Resfriado | 3 min com a roupa molhada e menos de 10 °C sentidos; chance de 60% | Mais lento, 2 °C a menos de resistência ao frio e ao calor | 10 min | Chá de ervas |
+
+- **Nenhum mata e todos passam sozinhos.** O sangramento para com 2 de vida, e o pulo com fratura ainda alcança um bloco.
+- O dano considerado é o que chegou à vida, então armadura, Queda Suave e absorção também evitam ferimentos.
+- Cortam as armas de `terraviva:cutting_weapons` e as criaturas de `terraviva:cutting_attackers`. Projéteis e explosões não cortam.
+- A tala e a bandagem não são gastas em quem não precisa. Os chás aquecem o corpo em 1 °C e zeram a exposição ao frio; o de ervas também cura o mal-estar. Só água fervida serve para fazê-los.
+- Os multiplicadores são `injurySeverityMultiplier` (fratura e sangramento), `diseaseChanceMultiplier` (resfriado) e `recoveryRateMultiplier`, e cada mal tem o próprio interruptor.
+
 ## Rede
 
 | Payload | Direção | Quando |
@@ -294,14 +344,15 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 | `shelter` | Tenda portátil | — |
 | `thermal` | Forros de lã (frio) e de cana (calor), por receita; roupas de pele e de linho, traje climatizado | — |
 | `engineering` | Fogueira reforçada, forno de tijolo, roda d'água, caldeira a vapor, tubo de calor, radiador | — |
-| `health` | Cantil de couro, filtro de carvão | Bandagens, remédios |
-| `agriculture` | Composto orgânico | Aspersor, plantas próprias |
+| `health` | Cantil de couro, filtro de carvão, tala, bandagem, chá de ervas, chá de frutas | — |
+| `ecology` | Erva medicinal, framboesa silvestre, cantarelo dourado, ervas secas, ensopado da floresta | — |
+| `agriculture` | Composto orgânico | Aspersor |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
 | `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
 - Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo usa tags pelo mesmo motivo.
-- Receitas, loot, tags, data maps, tipos de dano e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
+- Receitas, loot, tags, data maps, tipos de dano, geração de mundo e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
 
 | Data map | Chave | Valor |
 |---|---|---|
@@ -323,7 +374,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; e a seção `ecology`.
+- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology`, `health`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`.
 - A tela de config do NeoForge está registrada em `TerraVivaClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.

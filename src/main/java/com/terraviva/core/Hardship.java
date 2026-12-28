@@ -12,7 +12,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
 
-/** Regras comuns às consequências das necessidades do corpo: frio, calor, sede, fumaça e queimaduras. */
+/** Regras comuns às consequências das necessidades do corpo: frio, calor, sede, fumaça, queimaduras e ferimentos. */
 public final class Hardship {
     public static final ResourceKey<DamageType> HYPOTHERMIA = damageType("hypothermia");
     public static final ResourceKey<DamageType> HYPERTHERMIA = damageType("hyperthermia");
@@ -20,7 +20,8 @@ public final class Hardship {
     public static final ResourceKey<DamageType> SMOKE = damageType("smoke");
     public static final ResourceKey<DamageType> HOT_METAL = damageType("hot_metal");
 
-    public static final List<ResourceKey<DamageType>> DAMAGE_TYPES = List.of(HYPOTHERMIA, HYPERTHERMIA, DEHYDRATION, SMOKE, HOT_METAL);
+    public static final ResourceKey<DamageType> BLEEDING = damageType("bleeding");
+    public static final List<ResourceKey<DamageType>> DAMAGE_TYPES = List.of(HYPOTHERMIA, HYPERTHERMIA, DEHYDRATION, SMOKE, HOT_METAL, BLEEDING);
 
     /** Maior que qualquer intervalo de atualização, para o efeito não piscar. */
     private static final int EFFECT_TICKS = 400;
@@ -43,6 +44,11 @@ public final class Hardship {
      * normal, e sem limite no difícil.
      */
     public static void hurt(ServerPlayer player, ResourceKey<DamageType> type, double amount) {
+        hurtDownTo(player, type, amount, 0);
+    }
+
+    /** Como {@link #hurt}, mas sem nunca deixar menos que {@code minHealth} de vida, seja qual for a dificuldade. */
+    public static void hurtDownTo(ServerPlayer player, ResourceKey<DamageType> type, double amount, float minHealth) {
         Difficulty difficulty = player.level().getDifficulty();
         float floor = switch (difficulty) {
             case PEACEFUL -> Float.MAX_VALUE;
@@ -50,7 +56,7 @@ public final class Hardship {
             case NORMAL -> 1;
             case HARD -> 0;
         };
-        float damage = (float) Math.min(amount, player.getHealth() - floor);
+        float damage = (float) Math.min(amount, player.getHealth() - Math.max(floor, minHealth));
         if (damage > 0) {
             player.hurtServer(player.level(), player.damageSources().source(type), damage);
         }

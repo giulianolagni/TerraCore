@@ -144,11 +144,12 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `BlockEntityType` é criado com `new BlockEntityType<>(fábrica, Set.of(bloco))`, sem builder.
 - Data map: `stack.typeHolder().getData(tipo)`.
 - Caldeirão: `RegisterCauldronInteractionEvent.Interaction`, com o id `minecraft:water`. Um caldeirão próprio registra antes o seu em `RegisterCauldronInteractionEvent.Dispatcher`.
-- **O mapa de altura segue tags, não a forma do bloco.** Só o que está em `minecraft:blocks_motion_no_leaves` barra chuva, neve e vento; `forceSolidOn` não basta. `ModTags` inclui todos os blocos do mod.
+- **O mapa de altura segue tags, não a forma do bloco.** Só o que está em `minecraft:blocks_motion_no_leaves` barra chuva, neve e vento; `forceSolidOn` não basta. `ModTags` inclui todos os blocos do mod, menos as plantas: exclua as novas também.
 - `PushReaction` tem `PUSH_PULL`, `PUSH`, `POPPED`, `IMMOVEABLE` e `IGNORE_ENTITY`; `BLOCK` e `DESTROY` não existem mais.
 - Para usar uma entidade de bloco do jogo em um bloco próprio, acrescente-o em `BlockEntityTypeAddBlocksEvent`.
 - Tanques e inventários para tubos: `FluidStacksResourceHandler` e `ItemStacksResourceHandler`, em `Capabilities.Fluid.BLOCK` e `Item.BLOCK`, com `Transaction`. Balde na mão: `FluidUtil.interactWithFluidHandler`.
 - Um `DeferredRegister` preenchido por campos estáticos precisa ser ligado ao barramento pela própria classe. Uma referência a método (`Classe::metodo`) não a inicializa, e o registro falha depois do `RegisterEvent`.
+- `new ItemStack(deferredItem)` é ambíguo: passe `deferredItem.get()`.
 - `BlockBehaviour.Properties.ofFullCopy` copia também a loot table e o nome do original, se ele os tiver definido.
 - Fluidos: uma única instância de `Fluid` representa fonte e fluxo.
 - Renderers, telas de menu e partículas têm registros próprios do cliente (`BuiltInClientRegistries`).
@@ -176,6 +177,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - Permissão: `.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))`.
 
 ### Cores e clima no cliente
+- Uma partícula só do cliente dispensa `ParticleType`: crie-a e use `minecraft.particleEngine.add(...)`, com o sprite de `getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES)`.
 - `BlockColor` → `BlockTintSource`, registrado em `RegisterColorHandlersEvent.BlockTintSources`. Para usar um `ColorResolver` próprio, registre-o em `RegisterColorHandlersEvent.ColorResolvers`.
 - `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, que descarta toda a geometria. Para trocar cores, use `ClientLevel#clearTintCaches()` e `setSectionRangeDirty(...)`.
 - A chuva desenhada vem de `ClientLevel#getPrecipitationAt`; a lógica do jogo usa `Level#precipitationAt`. São métodos separados.
@@ -185,6 +187,11 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 
 ### Entidades e equipamentos
 - `EntityTickEvent.Post` dispara nos dois lados. Para mover uma entidade só onde ela é simulada, use `canSimulateMovement()` no cliente e `!isClientAuthoritative()` no servidor.
+- `Mob#getSpawnType()` é salvo com a entidade, mas só é preenchido por `finalizeSpawn`; crias não têm origem natural.
+- `MobSpawnEvent.SpawnPlacementCheck` também dispara na geração do terreno, em outra thread e sem `ServerLevel`: filtre por `getSpawnType()`.
+- O intervalo entre golpes é `damageCooldownTime`; `invulnerableTime` é outra coisa.
+- `DamageTypeTags.IS_FALL` inclui a pérola do End: para quedas de verdade, compare com `DamageTypes.FALL`.
+- `NeutralMob#stopBeingAngry` também esquece quem feriu a criatura.
 - Armadura: `Item.Properties#humanoidArmor(ArmorMaterial, ArmorType)`, com um `ResourceKey<EquipmentAsset>`. O asset é gerado por uma subclasse de `EquipmentAssetProvider`.
 - `Block#getSignal` → `ownSignal(state, level, pos)`, sem direção. `getAnalogOutputSignal` ganhou a direção.
 - Um `PoiType` registrado associa sozinho os estados do bloco.
@@ -192,6 +199,9 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 ### Geração de mundo e biomas
 - `BiomeModifier#modify(RegistryAccess, Holder<Biome>, Phase, Builder)` ganhou o `RegistryAccess`.
 - `ConfiguredFeature` e `ConfiguredWorldCarver` acabaram: o JSON fica em `worldgen/feature` e `worldgen/carver`.
+- Feature com um só bloco: `new SimpleBlockFeature(BlockStateProvider.of(state))`, em `Registries.FEATURE`. Sob árvores, use `PlacementUtils.HEIGHTMAP_NO_LEAVES`.
+- Biome modifiers são gerados em `GatherDataRegistryEntriesEvent`, com `NeoForgeRegistries.Keys.BIOME_MODIFIERS`. Veja `ModWorldgen`.
+- Os métodos de `BonemealableBlock` ganharam um `BonemealSource`.
 - Cores do céu, neblina e som ambiente do bioma são `EnvironmentAttributes`. Temperatura e precipitação do bioma continuam em `ClimateSettings`.
 
 ### Receitas e loot
@@ -229,6 +239,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - Um desastre vale para o mundo inteiro: use um `batch` próprio e restaure o tempo como `DisasterGameTests.restoreWorldAtEnd`. O mod de testes zera `frequencyMultiplier`, para nenhum começar sozinho.
 - `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
 - Em testes longos ao ar livre, um jogador em modo de sobrevivência morre de frio, calor ou sede: use o criativo se ele só precisa estar presente.
+- Um jogador de teste não sofre dano até `player.connection.markClientLoaded()`. Entre dois golpes, zere `damageCooldownTime`.
 - Jogadores de teste vêm de `TestPlayers`. Para simular o fim de uma refeição, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Dispare ticks aleatórios com `state.randomTick(level, pos, random)` em vez de esperar por eles. A luz é calculada em outra thread e o servidor de testes corre sem pausas: espere por ela com `thenWaitUntil`, e não com um número fixo de ticks.
 - `helper.assertValueEqual` com valor nulo lança `NullPointerException` e derruba o servidor inteiro. Para componentes que podem faltar, use `assertTrue`.

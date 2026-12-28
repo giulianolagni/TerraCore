@@ -2,6 +2,9 @@
   "values": [
     "minecraft:carrots",
     "minecraft:beetroots",
-    "minecraft:sweet_berry_bush"
+    "minecraft:sweet_berry_bush",
+    "terraviva:medicinal_herb",
+    "terraviva:wild_raspberry",
+    "terraviva:golden_chanterelle"
   ]
 }

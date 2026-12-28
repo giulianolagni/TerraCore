@@ -4,6 +4,7 @@
     "#c:foods/berry",
     "#c:foods/candy",
     "#c:foods/pie",
-    "minecraft:honey_bottle"
+    "minecraft:honey_bottle",
+    "terraviva:berry_tea"
   ]
 }

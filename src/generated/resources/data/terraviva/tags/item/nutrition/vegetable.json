@@ -3,6 +3,8 @@
     "#c:foods/vegetable",
     "#c:foods/soup",
     "minecraft:baked_potato",
-    "minecraft:dried_kelp"
+    "minecraft:dried_kelp",
+    "terraviva:medicinal_herb",
+    "terraviva:golden_chanterelle"
   ]
 }

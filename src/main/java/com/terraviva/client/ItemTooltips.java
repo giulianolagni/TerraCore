@@ -4,6 +4,7 @@ import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.disaster.DisasterContent;
+import com.terraviva.ecology.FloraContent;
 import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.Diet;
 import com.terraviva.food.FoodContent;
@@ -39,6 +40,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -57,6 +59,9 @@ final class ItemTooltips {
 
     private static final List<DeferredItem<?>> CLIMATE_SUIT = List.copyOf(ClothingContent.CLIMATE_SET);
 
+    private static final List<DeferredItem<? extends Item>> REMEDIES = List.of(HealthContent.SPLINT, HealthContent.BANDAGE,
+            HealthContent.HERBAL_TEA, HealthContent.BERRY_TEA);
+
     private ItemTooltips() {
     }
 
@@ -72,6 +77,10 @@ final class ItemTooltips {
         }
         if (ServerConfig.INSTANCE.health.isEnabled()) {
             addWater(lines, stack);
+            REMEDIES.stream().filter(stack::is).forEach(item -> addUsage(lines, item.getId()));
+        }
+        if (stack.is(FloraContent.DRIED_HERBS)) {
+            addUsage(lines, FloraContent.DRIED_HERBS.getId());
         }
         if (ServerConfig.INSTANCE.thermal.isEnabled()) {
             addInsulation(lines, Clothing.of(stack));

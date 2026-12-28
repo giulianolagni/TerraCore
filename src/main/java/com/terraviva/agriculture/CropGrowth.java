@@ -38,7 +38,7 @@ public final class CropGrowth {
     }
 
     /** Se é época da planta ou se uma estufa a protege. */
-    static boolean thrives(ServerLevel level, BlockPos plant, BlockState state) {
+    public static boolean thrives(ServerLevel level, BlockPos plant, BlockState state) {
         return CropCalendar.isInSeason(state, Seasons.get(level)) || Greenhouses.covers(level, plant);
     }
 

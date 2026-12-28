@@ -9,6 +9,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.terraviva.TerraViva;
 import com.terraviva.disaster.DisasterContent;
+import com.terraviva.ecology.FloraContent;
+import com.terraviva.ecology.SeasonalPlantBlock;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.thermal.ClothingContent;
 import java.io.IOException;
@@ -17,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -63,7 +66,7 @@ class ContentCompletenessTest {
             requireTranslation(missing, block.getDescriptionId());
             requireFile(missing, "/assets/terraviva/blockstates/" + name + ".json");
             requireFile(missing, "/data/terraviva/loot_table/blocks/" + name + ".json");
-            if (block != ForgeContent.OIL_CAULDRON.get()) {
+            if (block != ForgeContent.OIL_CAULDRON.get() && !(block instanceof SeasonalPlantBlock)) {
                 requireFile(missing, "/data/terraviva/recipe/" + name + ".json");
             }
         }
@@ -103,8 +106,12 @@ class ContentCompletenessTest {
                 "item/barometer", "item/snow_boots", "item/skis", "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil",
                 "item/reinforced_campfire", "item/portable_tent", "item/fur_pelt", "item/linen_cloth", "item/fur_hat", "item/fur_coat", "item/fur_pants", "item/fur_boots",
                 "item/linen_hood", "item/linen_tunic", "item/linen_pants", "item/linen_shoes",
-                "item/climate_helmet", "item/climate_chestplate", "item/climate_leggings", "item/climate_boots");
-        for (String model : models) {
+                "item/climate_helmet", "item/climate_chestplate", "item/climate_leggings", "item/climate_boots",
+                "item/medicinal_herb", "item/wild_raspberry", "item/golden_chanterelle", "item/dried_herbs", "item/forest_stew",
+                "item/splint", "item/bandage", "item/herbal_tea", "item/berry_tea");
+        List<String> stages = FloraContent.plants().stream().map(plant -> "block/" + plant.getId().getPath() + "_stage")
+                .flatMap(plant -> SeasonalPlantBlock.AGE.getPossibleValues().stream().map(age -> plant + age)).toList();
+        for (String model : Stream.concat(models.stream(), stages.stream()).toList()) {
             JsonObject json = read("/assets/terraviva/models/" + model + ".json");
             assertNotNull(json, model);
             for (Map.Entry<String, JsonElement> texture : json.getAsJsonObject("textures").entrySet()) {
@@ -117,6 +124,10 @@ class ContentCompletenessTest {
         }
         for (String droplet : List.of("empty", "half", "full")) {
             requireFile(missing, "/assets/terraviva/textures/gui/sprites/hud/droplet_" + droplet + ".png");
+        }
+        // O cliente busca as pegadas pelo nome, direto no atlas de partículas.
+        for (String footprint : List.of("boot", "paw")) {
+            requireFile(missing, "/assets/terraviva/textures/particle/footprint_" + footprint + ".png");
         }
         assertEquals(List.of(), missing);
     }
@@ -143,7 +154,7 @@ class ContentCompletenessTest {
         List<String> missing = new ArrayList<>();
         for (String item : List.of("barometer", "weather_station", "lightning_condenser", "snow_boots", "skis",
                 "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
-                "climate_chestplate", "climate_suit")) {
+                "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs")) {
             requireTranslation(missing, "terraviva.tooltip." + item);
         }
         assertEquals(List.of(), missing);

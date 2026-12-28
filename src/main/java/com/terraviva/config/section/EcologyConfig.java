@@ -2,28 +2,37 @@ package com.terraviva.config.section;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Populações de animais e vegetação. */
+/** Populações de animais selvagens, comportamento da fauna e plantas silvestres. */
 public final class EcologyConfig extends ConfigSection {
-    public final ModConfigSpec.DoubleValue reproductionMultiplier;
+    public final ModConfigSpec.BooleanValue huntingPressureEnabled;
     public final ModConfigSpec.DoubleValue populationCapMultiplier;
+    public final ModConfigSpec.DoubleValue reproductionMultiplier;
     public final ModConfigSpec.DoubleValue predationMultiplier;
+    public final ModConfigSpec.BooleanValue stormShelterEnabled;
     public final ModConfigSpec.DoubleValue vegetationSpreadMultiplier;
-    public final ModConfigSpec.BooleanValue migrationEnabled;
     public final ModConfigSpec.IntValue updateIntervalTicks;
 
     public EcologyConfig(ModConfigSpec.Builder builder) {
-        super(builder, "ecology", "Animal populations and vegetation.", "Enables this module.");
-        this.reproductionMultiplier = option(builder, "reproductionMultiplier", "Scales how often wild animals reproduce. 1.0 = default.")
+        super(builder, "ecology", "Wild animal populations, animal behavior and wild plants.", "Enables this module.");
+        this.huntingPressureEnabled = option(builder, "huntingPressureEnabled",
+                "Whether overhunting a region reduces its natural animal spawns until the next spring.")
+                .define("huntingPressureEnabled", true);
+        this.populationCapMultiplier = option(builder, "populationCapMultiplier",
+                "Scales how many wild animals can be hunted in a region before they become scarce. 1.0 = default.")
+                .defineInRange("populationCapMultiplier", 1.0, 0.1, 10.0);
+        this.reproductionMultiplier = option(builder, "reproductionMultiplier",
+                "Scales how fast wild populations recover in spring. 0 = they never recover. 1.0 = default.")
                 .defineInRange("reproductionMultiplier", 1.0, 0.0, 10.0);
-        this.populationCapMultiplier = option(builder, "populationCapMultiplier", "Scales how many animals a region sustains. 1.0 = default.")
-                .defineInRange("populationCapMultiplier", 1.0, 0.0, 5.0);
-        this.predationMultiplier = option(builder, "predationMultiplier", "Scales how often predators hunt. 1.0 = default.")
+        this.predationMultiplier = option(builder, "predationMultiplier",
+                "Scales how often wolf packs hunt and defend their territory in harsh winters. 0 disables it. 1.0 = default.")
                 .defineInRange("predationMultiplier", 1.0, 0.0, 5.0);
-        this.vegetationSpreadMultiplier = option(builder, "vegetationSpreadMultiplier", "Scales how fast wild vegetation spreads. 1.0 = default.")
+        this.stormShelterEnabled = option(builder, "stormShelterEnabled",
+                "Whether passive animals look for cover during thunderstorms and blizzards.")
+                .define("stormShelterEnabled", true);
+        this.vegetationSpreadMultiplier = option(builder, "vegetationSpreadMultiplier",
+                "Scales how fast wild herbs, berries and mushrooms spread in their season. 0 stops them. 1.0 = default.")
                 .defineInRange("vegetationSpreadMultiplier", 1.0, 0.0, 10.0);
-        this.migrationEnabled = option(builder, "migrationEnabled", "Whether animals migrate with the seasons.")
-                .define("migrationEnabled", true);
-        this.updateIntervalTicks = option(builder, "updateIntervalTicks", "Ticks between ecology updates for a region.")
+        this.updateIntervalTicks = option(builder, "updateIntervalTicks", "Ticks between recovery updates of the wild populations.")
                 .defineInRange("updateIntervalTicks", 200, 20, 24000);
         builder.pop();
     }

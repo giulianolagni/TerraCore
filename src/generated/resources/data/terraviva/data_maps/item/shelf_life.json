@@ -17,6 +17,8 @@
     "minecraft:melon_slice": 4.0,
     "minecraft:potato": 16.0,
     "minecraft:salmon": 2.0,
-    "minecraft:tropical_fish": 2.0
+    "minecraft:tropical_fish": 2.0,
+    "terraviva:golden_chanterelle": 4.0,
+    "terraviva:medicinal_herb": 6.0
   }
 }

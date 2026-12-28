@@ -64,6 +64,7 @@ public final class TerraVivaClient {
             Disasters.tickClient(minecraft.level);
             SeasonalColors.tick(minecraft.level);
             AutumnLeaves.tick(minecraft.level);
+            Footprints.tick(minecraft.level);
             DisasterEffects.tick(minecraft.level);
         }
     }
@@ -74,6 +75,7 @@ public final class TerraVivaClient {
         SpoilageClock.setClientNow(0);
         SeasonalColors.clear();
         AutumnLeaves.clear();
+        Footprints.clear();
         Disasters.setClientState(DisasterState.NONE);
         DisasterEffects.clear();
     }

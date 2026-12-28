@@ -6,6 +6,7 @@ import com.terraviva.config.ClientConfig;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.core.ModEffects;
 import com.terraviva.disaster.DisasterTicker;
+import com.terraviva.ecology.EcologyModule;
 import com.terraviva.engineering.EngineeringModule;
 import com.terraviva.food.FoodModule;
 import com.terraviva.forge.ForgeModule;
@@ -39,6 +40,7 @@ public final class TerraViva {
         EngineeringModule.register(modBus);
         VitalsTicker.register(modBus);
         DisasterTicker.register(modBus);
+        EcologyModule.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraVivaCommand::register);
     }
 
