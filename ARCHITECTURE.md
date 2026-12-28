@@ -190,7 +190,7 @@ Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em 
 ### Solo
 
 - A fertilidade vai de 0 a 100. A terra nova tem 50 e se comporta como no jogo original; só as que diferem disso ocupam espaço no chunk.
-- Cada colheita madura consome o valor do data map `terraviva:soil_demand`. Alternar culturas devolve 3 pontos à terra gasta, ou corta o consumo pela metade na terra rica.
+- Cada colheita madura consome o valor do data map `terraviva:soil_demand`, também ao colher as plantas silvestres com a mão. A exceção é a frutinha doce do jogo: colhida sem quebrar o arbusto, ela não gasta o solo. Alternar culturas devolve 3 pontos à terra gasta, ou corta o consumo pela metade na terra rica.
 - O pousio devolve 10 pontos por dia, até 50. É calculado sob demanda a partir do tempo de jogo, e por isso vale em chunks descarregados.
 - O composto soma 25 pontos. É feito de comida estragada ou carne podre com terra, ou de sementes com farinha de osso.
 - A fertilidade muda o crescimento (0,4 a 1,3) e a colheita (0,6 a 1,4). Usar uma enxada na plantação mostra a situação.
@@ -286,7 +286,7 @@ Os comportamentos são `Goal`s acrescentados quando a entidade entra no mundo. L
 
 - **Abrigo:** em trovoada ou nevasca, os animais de `terraviva:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. São sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
 - **Matilha:** o inverno é rigoroso com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terraviva:winter_prey`.
-- **Território:** a matilha rosna e encara por 3,5 segundos quem chega a menos de 8 blocos, e só ataca quem fica. Desiste a 16 blocos. Um osso na mão a acalma. Um lobo sozinho nunca ataca.
+- **Território:** a matilha rosna e encara por 3,5 segundos quem chega a menos de 8 blocos, e só ataca quem fica. Desiste a 16 blocos. Um osso na mão a acalma. Um lobo sozinho nunca ataca. `predationMultiplier` muda a frequência da caça e da defesa.
 
 ### Pegadas
 

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+import com.terraviva.config.section.EcologyConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,6 +32,18 @@ class WildlifeTest {
         }
         assertEquals(WildlifeMath.MAX_PRESSURE, pressure, EPSILON);
         assertEquals(0.5, WildlifeMath.afterKill(0, 2), EPSILON, "o dobro de animais sente metade de cada abate");
+    }
+
+    @Test
+    void everyPredationMultiplierChangesHowOftenWolvesAct() {
+        assertEquals(0, WildlifeMath.actionChance(0), EPSILON);
+        double last = 0;
+        for (double multiplier = 0.5; multiplier <= EcologyConfig.MAX_PREDATION; multiplier += 0.5) {
+            double chance = WildlifeMath.actionChance(multiplier);
+            assertTrue(chance > last, "o multiplicador " + multiplier + " não muda nada");
+            last = chance;
+        }
+        assertEquals(1, last, EPSILON);
     }
 
     @Test

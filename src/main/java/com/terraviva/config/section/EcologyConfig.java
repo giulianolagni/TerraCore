@@ -4,6 +4,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Populações de animais selvagens, comportamento da fauna e plantas silvestres. */
 public final class EcologyConfig extends ConfigSection {
+    /** Maior valor de {@link #predationMultiplier}. */
+    public static final double MAX_PREDATION = 5;
+
     public final ModConfigSpec.BooleanValue huntingPressureEnabled;
     public final ModConfigSpec.DoubleValue populationCapMultiplier;
     public final ModConfigSpec.DoubleValue reproductionMultiplier;
@@ -25,7 +28,7 @@ public final class EcologyConfig extends ConfigSection {
                 .defineInRange("reproductionMultiplier", 1.0, 0.0, 10.0);
         this.predationMultiplier = option(builder, "predationMultiplier",
                 "Scales how often wolf packs hunt and defend their territory in harsh winters. 0 disables it. 1.0 = default.")
-                .defineInRange("predationMultiplier", 1.0, 0.0, 5.0);
+                .defineInRange("predationMultiplier", 1.0, 0.0, MAX_PREDATION);
         this.stormShelterEnabled = option(builder, "stormShelterEnabled",
                 "Whether passive animals look for cover during thunderstorms and blizzards.")
                 .define("stormShelterEnabled", true);

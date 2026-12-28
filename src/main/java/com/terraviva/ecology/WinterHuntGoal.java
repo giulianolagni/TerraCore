@@ -7,7 +7,8 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 
 /** No inverno rigoroso, a matilha persegue também presas grandes. Rebanhos criados pelo jogador ficam de fora. */
 final class WinterHuntGoal extends NearestAttackableTargetGoal<Animal> {
-    private static final int CHECK_INTERVAL = 200;
+    /** Entre duas oportunidades; {@link WolfPack#takesAction} aproveita uma em cada cinco no padrão. */
+    private static final int CHECK_INTERVAL = 40;
 
     private final Wolf wolf;
 
@@ -22,7 +23,8 @@ final class WinterHuntGoal extends NearestAttackableTargetGoal<Animal> {
 
     @Override
     public boolean canUse() {
-        return super.canUse() && this.wolf.getRandom().nextDouble() < WolfPack.activity(this.wolf) && WolfPack.canHunt(this.wolf);
+        // O sorteio vem antes da busca por presas, que é a parte cara.
+        return WolfPack.takesAction(this.wolf) && super.canUse() && WolfPack.canHunt(this.wolf);
     }
 
     @Override

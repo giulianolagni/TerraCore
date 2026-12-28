@@ -1,6 +1,7 @@
 package com.terraviva.agriculture;
 
 import com.terraviva.config.ServerConfig;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -59,6 +60,25 @@ public final class Harvest {
         } else if (onSoil) {
             Soils.onCleared(level, soil);
         }
+    }
+
+    /**
+     * Colheita com a mão, que deixa a planta viva e não passa pelo evento de quebra: ajusta o que ela rende e cobra do solo,
+     * uma vez por colheita.
+     */
+    public static List<ItemStack> pick(ServerLevel level, BlockPos plant, BlockState state, List<ItemStack> picked) {
+        if (!ServerConfig.INSTANCE.agriculture.isEnabled() || !CropCalendar.isCrop(state)) {
+            return picked;
+        }
+        double factor = ServerConfig.INSTANCE.agriculture.yieldMultiplier.getAsDouble();
+        BlockPos soil = plant.below();
+        if (Soils.isFarmland(level.getBlockState(soil))) {
+            factor *= FarmingMath.yieldFactor(Soils.fertility(level, soil));
+            Soils.onHarvested(level, soil, state, false);
+        }
+        double yield = factor;
+        return picked.stream().map(stack -> stack.copyWithCount(Math.min(stack.getMaxStackSize(),
+                FarmingMath.roundRandomly(stack.getCount() * yield, level.getRandom().nextDouble())))).filter(stack -> !stack.isEmpty()).toList();
     }
 
     /** Ao pisotear a plantação, a terra já voltou a ser comum quando a planta se solta. */

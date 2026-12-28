@@ -2,8 +2,11 @@ package com.terraviva.ecology;
 
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.CropGrowth;
+import com.terraviva.agriculture.Harvest;
 import com.terraviva.agriculture.Soils;
 import com.terraviva.config.ServerConfig;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -147,8 +150,9 @@ public final class SeasonalPlantBlock extends VegetationBlock implements Bonemea
             return super.useWithoutItem(state, level, pos, player, hit);
         }
         if (level instanceof ServerLevel server) {
-            Block.dropFromBlockInteractLootTable(server, this.harvest, pos, state, null, null, player,
-                    (dropLevel, stack) -> Block.popResource(dropLevel, pos, stack));
+            List<ItemStack> picks = new ArrayList<>();
+            Block.dropFromBlockInteractLootTable(server, this.harvest, pos, state, null, null, player, (dropLevel, stack) -> picks.add(stack));
+            Harvest.pick(server, pos, state, picks).forEach(stack -> Block.popResource(server, pos, stack));
             server.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1, 0.8F + server.getRandom().nextFloat() * 0.4F);
             BlockState picked = state.setValue(AGE, HARVESTED);
             server.setBlock(pos, picked, Block.UPDATE_CLIENTS);

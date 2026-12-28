@@ -19,7 +19,8 @@ final class DefendTerritoryGoal extends Goal {
     static final double PURSUIT = 16;
     static final int WARNING_TICKS = 70;
 
-    private static final int CHECK_INTERVAL = 20;
+    /** Entre duas oportunidades; {@link WolfPack#takesAction} aproveita uma em cada cinco no padrão. */
+    private static final int CHECK_INTERVAL = 4;
     private static final int GROWL_INTERVAL = 25;
     private static final int COOLDOWN_TICKS = 200;
     private static final long NOT_ANGRY = -1;
@@ -39,11 +40,12 @@ final class DefendTerritoryGoal extends Goal {
     @Override
     public boolean canUse() {
         ServerLevel level = getServerLevel(this.wolf);
-        if (this.wolf.getRandom().nextInt(reducedTickDelay(CHECK_INTERVAL)) != 0 || level.getGameTime() < this.restUntil) {
+        if (this.wolf.getRandom().nextInt(reducedTickDelay(CHECK_INTERVAL)) != 0 || level.getGameTime() < this.restUntil
+                || !WolfPack.takesAction(this.wolf)) {
             return false;
         }
         this.intruder = level.getNearestPlayer(this.intruders, this.wolf);
-        return this.intruder != null && this.wolf.getRandom().nextDouble() < WolfPack.activity(this.wolf) && WolfPack.canHunt(this.wolf);
+        return this.intruder != null && WolfPack.canHunt(this.wolf);
     }
 
     @Override

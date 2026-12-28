@@ -20,13 +20,17 @@ final class WolfPack {
     private WolfPack() {
     }
 
-    /** Frequência das ações de inverno, em que 1 é a padrão. Zero fora de um inverno rigoroso e para lobos domesticados ou filhotes. */
-    static double activity(Wolf wolf) {
+    /** Se o lobo se comporta como parte de uma matilha de inverno. Os domesticados e os filhotes ficam de fora. */
+    static boolean isActive(Wolf wolf) {
         var config = ServerConfig.INSTANCE.ecology;
-        if (!(wolf.level() instanceof ServerLevel level) || wolf.isTame() || wolf.isBaby() || !config.isEnabled() || !isHarshWinter(level, wolf)) {
-            return 0;
-        }
-        return config.predationMultiplier.getAsDouble();
+        return wolf.level() instanceof ServerLevel level && !wolf.isTame() && !wolf.isBaby()
+                && config.isEnabled() && config.predationMultiplier.getAsDouble() > 0 && isHarshWinter(level, wolf);
+    }
+
+    /** Sorteia, na frequência da config, se o lobo aproveita esta oportunidade de caçar ou defender o território. */
+    static boolean takesAction(Wolf wolf) {
+        double chance = WildlifeMath.actionChance(ServerConfig.INSTANCE.ecology.predationMultiplier.getAsDouble());
+        return wolf.getRandom().nextDouble() < chance && isActive(wolf);
     }
 
     private static boolean isHarshWinter(ServerLevel level, Wolf wolf) {

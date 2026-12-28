@@ -23,7 +23,7 @@ final class FollowPackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (this.wolf.getRandom().nextInt(reducedTickDelay(CHECK_INTERVAL)) != 0 || WolfPack.activity(this.wolf) <= 0) {
+        if (this.wolf.getRandom().nextInt(reducedTickDelay(CHECK_INTERVAL)) != 0 || !WolfPack.isActive(this.wolf)) {
             return false;
         }
         this.leader = WolfPack.leader(this.wolf);

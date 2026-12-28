@@ -1,5 +1,7 @@
 package com.terraviva.ecology;
 
+import com.terraviva.config.section.EcologyConfig;
+
 /**
  * Fórmulas da caça e da recuperação das populações.
  *
@@ -32,6 +34,11 @@ public final class WildlifeMath {
     /** Fração dos surgimentos naturais que ainda acontece, de 0 a 1. */
     public static double spawnFactor(double pressure) {
         return Math.clamp((MAX_PRESSURE - pressure) / (MAX_PRESSURE - SUSTAINABLE), 0, 1);
+    }
+
+    /** Chance de a matilha agir em cada oportunidade. Só chega a 1 no maior multiplicador, para que todos os valores contem. */
+    static double actionChance(double predation) {
+        return Math.clamp(predation / EcologyConfig.MAX_PREDATION, 0, 1);
     }
 
     /**

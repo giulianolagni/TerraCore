@@ -5,6 +5,7 @@ import static com.terraviva.gametest.DisasterGameTests.restoreWorldAtEnd;
 import static com.terraviva.gametest.DisasterGameTests.server;
 import static com.terraviva.gametest.DisasterGameTests.setUntilEnd;
 
+import com.terraviva.agriculture.Soils;
 import com.terraviva.climate.Climate;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.ecology.FloraContent;
@@ -14,6 +15,7 @@ import com.terraviva.ecology.WildlifeMath;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.Seasons;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -277,6 +279,37 @@ public final class EcologyGameTests {
                         }
                     })
                     .thenSucceed();
+        });
+    }
+
+    @GameTest(batch = "ecology_picking")
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "Colher com a mão em terra arada gasta a fertilidade; na grama ou com a agricultura desligada, não")
+    static void pickingDrainsSoil(DynamicTest test) {
+        test.onGameTest(helper -> {
+            var agriculture = ServerConfig.INSTANCE.agriculture;
+            setUntilEnd(helper, agriculture.enabled, true);
+            GameTestPlayer player = TestPlayers.survivalAt(helper, new BlockPos(1, 1, 1));
+            BlockPos soil = CENTER.below();
+            var ripe = plant(FloraContent.WILD_RASPBERRY, SeasonalPlantBlock.RIPE);
+            Supplier<Float> fertility = () -> Soils.fertility(helper.getLevel(), helper.absolutePos(soil));
+
+            helper.setBlock(soil, Blocks.GRASS_BLOCK);
+            helper.setBlock(CENTER, ripe);
+            helper.useBlock(CENTER, player);
+            helper.assertValueEqual(fertility.get(), 50F, "fertilidade da grama");
+
+            helper.setBlock(soil, Blocks.FARMLAND);
+            helper.setBlock(CENTER, ripe);
+            helper.useBlock(CENTER, player);
+            helper.assertValueEqual(age(helper, CENTER), 1, "idade depois da colheita");
+            helper.assertValueEqual(fertility.get(), 47F, "fertilidade depois da colheita");
+
+            agriculture.enabled.set(false);
+            helper.setBlock(CENTER, ripe);
+            helper.useBlock(CENTER, player);
+            helper.assertValueEqual(fertility.get(), 47F, "fertilidade com a agricultura desligada");
+            helper.succeed();
         });
     }
 
