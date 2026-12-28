@@ -51,6 +51,21 @@ class BodyMathTest {
         assertTrue(hypothermia - shivering >= 240, "do aviso ao dano: " + (hypothermia - shivering));
     }
 
+    /** Um ensopado segura quem está mal agasalhado; não substitui a roupa em uma noite de inverno. */
+    @Test
+    void hotMealsAndIcedDrinksHelpWithoutReplacingClothes() {
+        Insulation stew = BodyMath.mealInsulation(2, 0);
+        Insulation juice = BodyMath.mealInsulation(0, 2);
+        assertEquals(new Insulation(2 * BodyMath.DEGREES_PER_MEAL_LEVEL, 0), stew);
+        assertEquals(Insulation.NONE, BodyMath.mealInsulation(0, 0));
+        double bare = equilibrium(WINTER_NIGHT, Insulation.NONE, 0);
+        double fed = equilibrium(WINTER_NIGHT, stew, 0);
+        assertTrue(fed > bare && fed < BodyMath.NORMAL, "sem comer " + bare + ", com ensopado " + fed);
+        assertEquals(BodyMath.NORMAL, equilibrium(WINTER_NIGHT, LEATHER.plus(stew), 0), 0.5, "couro e ensopado");
+        assertTrue(equilibrium(45, juice, 0) < equilibrium(45, Insulation.NONE, 0), "o suco não refrescou");
+        assertEquals(equilibrium(45, Insulation.NONE, 0), equilibrium(45, stew, 0), 1e-6, "a sopa não piora o calor");
+    }
+
     @Test
     void clothingSolvesTheCold() {
         assertEquals(-1, secondsTo(ThermalStage.NUMB, equilibrium(WINTER_NIGHT, LEATHER, 0)));

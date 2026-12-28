@@ -14,6 +14,7 @@ import com.terracore.disaster.DisasterType;
 import com.terracore.disaster.Disasters;
 import com.terracore.engineering.EngineeringContent;
 import com.terracore.food.FoodStacks;
+import com.terracore.food.FoodTags;
 import com.terracore.season.SeasonPhase;
 import com.terracore.season.Seasons;
 import com.terracore.village.SeasonalTrades;
@@ -190,6 +191,10 @@ public final class VillageGameTests {
             for (MerchantOffer offer : winter) {
                 helper.assertTrue(offer.getResult().is(Items.EMERALD), "o inverno não paga em esmeraldas: " + offer.getResult());
                 ItemStack plain = new ItemStack(offer.getItemCostA().item(), 64);
+                if (plain.is(FoodTags.PRESERVES)) {
+                    helper.assertTrue(offer.satisfiedBy(plain, ItemStack.EMPTY), "recusou a conserva: " + plain);
+                    continue;
+                }
                 helper.assertFalse(offer.satisfiedBy(plain, ItemStack.EMPTY), "aceitou comida comum: " + plain);
                 ItemStack preserved = offer.getBaseCostA();
                 helper.assertTrue(preserved.has(FoodStacks.PRESERVATION.get()), "a comida pedida não é conservada: " + preserved);

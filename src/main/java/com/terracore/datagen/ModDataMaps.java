@@ -1,11 +1,14 @@
 package com.terracore.datagen;
 
 import com.terracore.agriculture.Soils;
+import com.terracore.core.ModEffects;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
 import com.terracore.food.FoodContent;
 import com.terracore.food.FoodStacks;
 import com.terracore.food.IceboxBlockEntity;
+import com.terracore.food.KitchenContent;
+import com.terracore.food.MealEffect;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
 import com.terracore.livestock.LivestockContent;
@@ -14,10 +17,12 @@ import com.terracore.shelter.Shelters;
 import com.terracore.shelter.ThermalBlock;
 import com.terracore.thermal.ClimateSuit;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -39,6 +44,7 @@ final class ModDataMaps extends DataMapProvider {
     protected void gather(HolderLookup.Provider registries) {
         this.gatherShelfLife();
         this.gatherHydration();
+        this.gatherMealEffects();
         this.gatherCoolants();
         this.gatherThermalBlocks();
         this.gatherInsulation();
@@ -61,17 +67,34 @@ final class ModDataMaps extends DataMapProvider {
         this.items(FoodStacks.SHELF_LIFE, 4, Items.MELON_SLICE, FloraContent.GOLDEN_CHANTERELLE_ITEM.get());
         this.items(FoodStacks.SHELF_LIFE, 6, FloraContent.MEDICINAL_HERB_ITEM.get());
         this.items(FoodStacks.SHELF_LIFE, 5, Items.BAKED_POTATO);
+        this.items(FoodStacks.SHELF_LIFE, 5, KitchenContent.ICED_BERRY_JUICE.get(), KitchenContent.ICED_HERBAL_TEA.get());
         this.items(FoodStacks.SHELF_LIFE, 10, Items.APPLE, Items.CHORUS_FRUIT);
         this.items(FoodStacks.SHELF_LIFE, 12, Items.CARROT, Items.BEETROOT);
         this.items(FoodStacks.SHELF_LIFE, 16, Items.POTATO);
     }
 
     private void gatherHydration() {
-        this.items(HealthContent.HYDRATION, 6, Items.POTION, Items.MILK_BUCKET, HealthContent.HERBAL_TEA.get(), HealthContent.BERRY_TEA.get());
+        this.items(HealthContent.HYDRATION, 6, Items.POTION, Items.MILK_BUCKET, HealthContent.HERBAL_TEA.get(), HealthContent.BERRY_TEA.get(),
+                KitchenContent.ICED_BERRY_JUICE.get(), KitchenContent.ICED_HERBAL_TEA.get());
         this.items(HealthContent.HYDRATION, 3, Tags.Items.FOODS_SOUP);
+        this.items(HealthContent.HYDRATION, 3, KitchenContent.CIDER.get(), KitchenContent.MEAD.get());
         this.items(HealthContent.HYDRATION, 2, Items.MELON_SLICE);
         this.items(HealthContent.HYDRATION, 1, Items.APPLE, Items.HONEY_BOTTLE);
         this.items(HealthContent.HYDRATION, 1, Tags.Items.FOODS_BERRY);
+    }
+
+    /** O ensopado aquece mais; o caldo, por mais tempo. */
+    private void gatherMealEffects() {
+        this.meal(KitchenContent.HEARTY_STEW.get(), ModEffects.INTERNAL_WARMTH, 2, 480);
+        this.meal(KitchenContent.VEGETABLE_SOUP.get(), ModEffects.INTERNAL_WARMTH, 1, 360);
+        this.meal(KitchenContent.BONE_BROTH.get(), ModEffects.INTERNAL_WARMTH, 1, 600);
+        this.meal(KitchenContent.MEAD.get(), ModEffects.INTERNAL_WARMTH, 1, 180);
+        this.meal(KitchenContent.ICED_BERRY_JUICE.get(), ModEffects.INTERNAL_COOLING, 2, 300);
+        this.meal(KitchenContent.ICED_HERBAL_TEA.get(), ModEffects.INTERNAL_COOLING, 1, 480);
+    }
+
+    private void meal(Item food, Holder<MobEffect> effect, int level, int seconds) {
+        this.builder(MealEffect.DATA_MAP).add(ModTags.key(food), new MealEffect(effect, level, seconds), false);
     }
 
     /** Em dias de frio. A proporção segue as receitas: nove gelos fazem um compactado. */

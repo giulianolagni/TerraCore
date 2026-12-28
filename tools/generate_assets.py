@@ -696,6 +696,75 @@ def thermal_barrel_top(t: Texture) -> None:
     t.fill(5, 7, 11, 9, "iron", lambda x, y: 3.4 - (y - 7) * 1.8 + t.noise(0.2))
 
 
+# Barril de fermentação: madeira escura de vinho, aros de cobre e um respiro na tampa.
+
+@block("fermentation_barrel_side")
+def fermentation_barrel_side(t: Texture) -> None:
+    barrel_staves(t, "darkwood")
+    t.band(2, "copper", rivets=8)
+    t.band(12, "copper", rivets=8)
+    t.fill(6, 6, 10, 10, "wood", lambda x, y: 2.6 + t.noise(0.3))
+    t.disc(7.5, 7.5, 1.2, "leather", 1.6)
+
+
+@block("fermentation_barrel_bottom")
+def fermentation_barrel_bottom(t: Texture) -> None:
+    t.planks(0, 0, 16, 16, "darkwood", tone=2.4)
+    t.frame(0, 0, 16, 16, "copper", 2.0)
+
+
+@block("fermentation_barrel_top")
+def fermentation_barrel_top(t: Texture) -> None:
+    t.planks(0, 0, 16, 16, "darkwood", tone=2.8, vertical=False)
+    t.frame(0, 0, 16, 16, "copper", 2.4)
+    t.frame(1, 1, 15, 15, "darkwood", 1.4)
+    t.disc(7.5, 7.5, 2.6, "leather", 2.4)
+    t.disc(7.5, 7.5, 1.2, "glass", 2.6)
+
+
+# Panela de ferro.
+
+@block("iron_pot_side")
+def iron_pot_side(t: Texture) -> None:
+    """Ferro fundido: fosco e manchado de fuligem para baixo."""
+    cloud = t.patches(4)
+    t.fill(0, 0, 16, 16, "charcoal", lambda x, y: 2.9 - y * 0.08 + cloud(x, y) * 0.5 + t.noise(0.3))
+    for x in range(16):
+        t.put(x, 6, "iron", 2.6 + t.noise(0.3))
+        t.put(x, 7, "charcoal", 1.2 + t.noise(0.2))
+
+
+@block("iron_pot_rim")
+def iron_pot_rim(t: Texture) -> None:
+    t.metal(0, 0, 16, 16, "iron", 1.8)
+
+
+@block("iron_pot_content")
+def iron_pot_content(t: Texture) -> None:
+    """Caldo com pedaços boiando."""
+    cloud = t.patches(4)
+    t.fill(0, 0, 16, 16, "maple", lambda x, y: 1.6 + cloud(x, y) * 0.6 + t.noise(0.25))
+    for x, y, ramp in ((4, 5, "leaf"), (9, 4, "bone"), (7, 9, "maple"), (11, 10, "leaf"), (5, 11, "bone"), (10, 7, "gold")):
+        t.put(x, y, ramp, 3)
+        t.put(x + 1, y, ramp, 2.5)
+
+
+# Saco de dormir.
+
+@block("sleeping_bag")
+def sleeping_bag(t: Texture) -> None:
+    """Pano acolchoado: gomos com a costura funda entre eles."""
+    cloud = t.patches(4)
+    t.fill(0, 0, 16, 16, "maple", lambda x, y: (0.6 if y % 4 == 3 else 1.7 + 0.5 * (y % 4 == 0)) + cloud(x, y) * 0.3 + t.noise(0.15))
+    t.fill(7, 0, 8, 16, "gold", lambda x, y: 3 if y % 2 else 1.6)
+
+
+@block("sleeping_bag_lining")
+def sleeping_bag_lining(t: Texture) -> None:
+    t.hair(0, 0, 16, 16, "fleece", 2.6)
+    t.frame(0, 0, 16, 16, "fleece", 2.0)
+
+
 # Cocho de feno.
 
 @block("hay_trough")
@@ -882,6 +951,20 @@ def weathervane_arrow(t: Texture) -> None:
     for y in range(4, 8, 2):
         t.fill(12, y, 20, y + 1, "copper", 1.2)
     t.fill(20, 2, 28, 6, "iron", lambda x, y: 2.6 + t.noise(0.4))
+
+
+@texture("entity/cargo_sled", 112, 64)
+def cargo_sled(t: Texture) -> None:
+    """A textura do trenó, com as caixas de CargoSledRenderer."""
+    t.metal(0, 0, 56, 27, "iron", 2.4)
+    t.planks(0, 27, 16, 38, "darkwood", tone=2.6)
+    t.planks(0, 32, 80, 57, "wood", size=4)
+    t.planks(12, 27, 16, 37, "darkwood", tone=2.8)
+    t.planks(58, 22, 92, 24, "darkwood", tone=3.0, vertical=False)
+    t.planks(58, 0, 102, 18, "wood", vertical=False, tone=2.0)
+    for x0, y0, x1, y1 in ((68, 0, 80, 10), (80, 0, 92, 10), (58, 10, 68, 18), (68, 10, 80, 18), (80, 10, 90, 18), (90, 10, 102, 18)):
+        t.frame(x0, y0, x1, y1, "darkwood", 1.8)
+    t.metal(58, 18, 64, 22, "iron", 2.8)
 
 
 SEASON_ICONS = {
@@ -1450,7 +1533,7 @@ sprite("item/dried_herbs", "a=blood1 b=blood2 c=herb0 d=petal2 e=herb1 f=herb2 g
     .....e...f......
     """)
 
-sprite("item/forest_stew", "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=leaf2 g=maple2 h=gold2 i=gold4 j=gold3 k=maple1", """
+STEW = """
     ................
     ................
     ......i..i......
@@ -1467,7 +1550,121 @@ sprite("item/forest_stew", "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=leaf2 g=ma
     ...addddccbba...
     ....aaccbbaa....
     ......aaaa......
+    """
+
+for stew, key in {
+    "forest_stew": "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=leaf2 g=maple2 h=gold2 i=gold4 j=gold3 k=maple1",
+    "hearty_stew": "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=leaf2 g=leather2 h=maple2 i=bone3 j=maple3 k=leather1",
+    "vegetable_soup": "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=gold3 g=maple3 h=maple2 i=bone3 j=leaf3 k=maple1",
+    "bone_broth": "a=wood0 b=wood1 c=wood2 d=wood3 e=wood4 f=leaf3 g=oil3 h=oil2 i=bone4 j=bone3 k=oil1",
+}.items():
+    sprite("item/" + stew, key, STEW)
+
+GLASS_KEY = "r=wood1 s=wood3 t=wood2 c=glass0 h=glass3 f=glass2 o=glass4"
+
+
+def liquid_key(ramp: str) -> str:
+    return " ".join(f"{letter}={ramp}{tone}" for tone, letter in enumerate("IJKL"))
+
+
+ICED_DRINK = """
+    ................
+    .........yy.....
+    ......c.y.c.....
+    ......chyfc.....
+    ......chyfc.....
+    .....cchyfcc....
+    ....chiiLiifc...
+    ...chiqiKiqifc..
+    ...coiiiKiiiIc..
+    ...coKKKyKKJIc..
+    ...chKiiKKJJIc..
+    ...chKiqiKJIIc..
+    ...cfKiiiJIIfc..
+    ....cfJIIIIfc...
+    .....ccccccc....
+    ................
+    """
+
+CORKED_BOTTLE = """
+    ......rssr......
+    ......rstr......
+    ......ccfc......
+    ......chfc......
+    ......chfc......
+    ......chfc......
+    .....cchfcc.....
+    ....chLLKKfc....
+    ....chLKKKJc....
+    ....coPPPPPc....
+    ....coPpppPc....
+    ....coPPPPPc....
+    ....chKKKJIc....
+    ....cfKJJIIc....
+    .....cccccc.....
+    ................
+    """
+
+JAR = """
+    ................
+    ....rrrrrrrr....
+    ...rsssssssttr..
+    ...rttttttttrr..
+    ....chhhhhffc...
+    ...coLLKKKJffc..
+    ...coLKKKJJIfc..
+    ...coKPKKKPIIc..
+    ...chKKKPJJIIc..
+    ...chPKKKJIPIc..
+    ...chKKPKKJIIc..
+    ...chKKKJPIIIc..
+    ...cfKJJJIIIfc..
+    ...cffIIIIffic..
+    ....ccccccccc...
+    ................
+    """
+
+for drink, liquid in {"iced_berry_juice": "berry", "iced_herbal_tea": "leaf"}.items():
+    sprite("item/" + drink, f"{GLASS_KEY} i=ice3 q=ice4 y=blood3 {liquid_key(liquid)}", ICED_DRINK)
+for drink, (liquid, mark) in {"cider": ("gold", "blood2"), "mead": ("oil", "gold2")}.items():
+    sprite("item/" + drink, f"{GLASS_KEY} P=paper3 p={mark} {liquid_key(liquid)}", CORKED_BOTTLE)
+for preserve, (content, pieces) in {"pickled_vegetables": ("leaf", "maple3"), "berry_jam": ("berry", "berry0"), "apple_jam": ("maple", "gold3")}.items():
+    sprite("item/" + preserve, f"{GLASS_KEY} i=glass1 P={pieces} {liquid_key(content)}", JAR)
+# O pote vazio é só o vidro, com a tampa.
+sprite("item/preserve_jar", f"{GLASS_KEY} i=glass1", JAR.translate(str.maketrans("IJKLP", ".....")))
+
+sprite("item/cargo_sled", "a=darkwood1 b=darkwood3 c=wood2 d=wood3 e=wood1 f=iron3 g=iron1 h=iron4", """
+    ................
+    ................
+    .............aa.
+    ..aaaaaaaa...ba.
+    ..adddddda...ba.
+    ..acccccca...ba.
+    ..aeehfeea...ba.
+    ..adddddda...ba.
+    ..acccccca..ba..
+    ..aeeeeeea..ba..
+    abbbbbbbbbbbba..
+    .aaaaaaaaaaaa...
+    ...a......a.....
+    gg.a......a...g.
+    .gffffffffffffg.
+    ..gggggggggggg..
     """)
+
+
+@texture("item/sleeping_bag")
+def sleeping_bag_item(t: Texture) -> None:
+    """Enrolado, com a ponta em espiral e duas correias."""
+    t.fill(4, 4, 14, 12, "maple", lambda x, y: 3.0 - (y - 4) * 0.3 + t.noise(0.2))
+    for x in (7, 11):
+        t.fill(x, 4, x + 1, 12, "leather", lambda x, y: 2.8 - (y - 4) * 0.25)
+        t.put(x, 7, "gold", 3)
+    t.disc(4, 7.5, 3.6, "fleece", 2.6, bulge=0.2)
+    for x, y in ((4, 5), (5, 6), (6, 7), (5, 9), (4, 10), (3, 9), (2, 8), (3, 7), (4, 7)):
+        t.put(x, y, "maple", 1.5)
+    t.outline("maple")
+
 
 sprite("item/medicinal_herb", HERB_KEY, """
     ................
@@ -1989,6 +2186,48 @@ EFFECTS["winter_guardian"] = ("a=gold0 b=gold1 c=gold2 d=gold3 e=gold4 f=fire1 g
         ..................
         """)
 
+# Um coração com uma chama dentro e uma gota com um floco de neve.
+EFFECTS["internal_warmth"] = ("a=blood0 b=blood2 c=blood3 f=fire1 g=fire2 h=fire3 i=fire4", """
+        ..................
+        ..................
+        ...aaaa....aaaa...
+        ..accbbaa.abbbba..
+        .acbbbbbfabbbbbba.
+        .acbbbbbffbbbbbba.
+        .abbbbbfgfbbbbbba.
+        .abbbbbfggfbfbbba.
+        ..abbbfghgfgfbba..
+        ..abbbfghhggfbba..
+        ...abfghiihgfba...
+        ....abfhiihfba....
+        .....abfhhfba.....
+        ......abffba......
+        .......abba.......
+        ........aa........
+        ..................
+        ..................
+        """)
+EFFECTS["internal_cooling"] = ("a=water0 b=water2 c=water3 d=water4 w=salt4", """
+        ..................
+        ........aa........
+        .......acba.......
+        .......acba.......
+        ......accbba......
+        .....accbbbba.....
+        ....accbwbbbba....
+        ....acwbwbwbba....
+        ...acbbwwwbbbba...
+        ...acwwwwwwwbba...
+        ...adbbwwwbbbba...
+        ...adbwbwbwbbba...
+        ...adbbbwbbbbba...
+        ....adbbbbbbba....
+        .....aabbbbaa.....
+        .......aaaa.......
+        ..................
+        ..................
+        """)
+
 for effect, (key, rows) in EFFECTS.items():
     sprite("mob_effect/" + effect, key, rows, 18)
 
@@ -2393,6 +2632,36 @@ def almanac_page(t: Texture) -> None:
 
 
 nine_slice("gui/sprites/almanac/page", 64, 64, 8)
+
+
+@texture("gui/container/preparation", 176, 166)
+def preparation_screen(t: Texture) -> None:
+    """Fundo da tela da panela e do barril, nas cores das telas do jogo. As posições são as de PreparationMenu."""
+    t.fill(0, 0, 176, 166, "charcoal", 0)
+    t.fill(1, 1, 175, 165, "salt", 4)
+    t.fill(3, 3, 175, 165, "stone", 1)
+    t.fill(3, 3, 173, 163, "stone", 4)
+    for x, y in ((0, 0), (1, 0), (0, 1), (175, 0), (174, 0), (175, 1), (0, 165), (1, 165), (0, 164), (175, 165), (174, 165), (175, 164)):
+        t.clear(x, y, x + 1, y + 1)
+
+    def slot(x: int, y: int, size: int = 18) -> None:
+        t.fill(x, y, x + size, y + size, "salt", 4)
+        t.fill(x, y, x + size - 1, y + size - 1, "charcoal", 2)
+        t.fill(x + 1, y + 1, x + size - 1, y + size - 1, "stone", 2.5)
+
+    for column in range(2):
+        for row in range(2):
+            slot(29 + column * 18, 16 + row * 18)
+    slot(79, 42)
+    slot(119, 21, 26)
+    for column in range(9):
+        for row in range(3):
+            slot(7 + column * 18, 83 + row * 18)
+        slot(7 + column * 18, 141)
+    # A sombra da seta que PreparationScreen preenche.
+    t.fill(76, 28, 90, 31, "stone", 2.5)
+    for step in range(8):
+        t.fill(90 + step, 22 + step, 91 + step, 37 - step, "stone", 2.5)
 
 
 def almanac_tab(ramp: str, tone: float) -> Painter:

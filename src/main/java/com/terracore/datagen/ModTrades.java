@@ -3,6 +3,7 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.ecology.FloraContent;
 import com.terracore.food.FoodStacks;
+import com.terracore.food.KitchenContent;
 import com.terracore.food.Preservation;
 import com.terracore.village.SeasonalTrades;
 import java.util.ArrayList;
@@ -64,7 +65,18 @@ final class ModTrades {
             entries.add(preserved("smoked_", food.item, SMOKED, food.count));
             entries.add(preserved("salted_smoked_", food.item, SALTED_AND_SMOKED, food.bestCount));
         }
+        entries.add(jarred(KitchenContent.PICKLED_VEGETABLES.get(), 3));
+        entries.add(jarred(KitchenContent.BERRY_JAM.get(), 4));
+        entries.add(jarred(KitchenContent.APPLE_JAM.get(), 4));
+        entries.add(jarred(KitchenContent.CIDER.get(), 4));
+        entries.add(jarred(KitchenContent.MEAD.get(), 2));
         return entries;
+    }
+
+    /** Conservas em potes e garrafas, por esmeralda. */
+    private static Entry jarred(Item item, int count) {
+        return new Entry(key("winter/" + name(item)), VillagerTrade.builder(new TradeCost(item, count), new ItemStackTemplate(Items.EMERALD),
+                PRESERVED_USES, 2, REPUTATION_DISCOUNT).build());
     }
 
     private static Entry preserved(String prefix, Item item, Preservation preservation, int count) {

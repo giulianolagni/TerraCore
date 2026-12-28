@@ -11,6 +11,7 @@ import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterTicker;
 import com.terracore.ecology.EcologyModule;
 import com.terracore.engineering.EngineeringModule;
+import com.terracore.expedition.ExpeditionModule;
 import com.terracore.food.FoodModule;
 import com.terracore.forge.ForgeModule;
 import com.terracore.health.VitalsTicker;
@@ -51,6 +52,7 @@ public final class TerraCore {
         EcologyModule.register(modBus);
         LivestockModule.register(modBus);
         VillageModule.register(modBus);
+        ExpeditionModule.register(modBus);
         InstrumentContent.register(modBus);
         AlmanacModule.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraCoreCommand::register);

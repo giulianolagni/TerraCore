@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 11):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 12):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -14,7 +14,8 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `climate` | Temperatura ambiente, vento, ciclo da precipitação | `core`, `season` |
 | `shelter` | Ambientes fechados, isolamento, fontes de calor | `core` |
 | `thermal` | Temperatura corporal do jogador | `climate`, `shelter` |
-| `food` | Deterioração, conservação, nutrição | `season`, `climate` |
+| `expedition` | Saco de dormir e trenó de carga | `core` |
+| `food` | Deterioração, conservação, nutrição, panela e fermentação | `season`, `climate` |
 | `agriculture` | Crescimento, estufas, solo, irrigação, geada | `season`, `climate`, `shelter` |
 | `forge` | Afiação, aquecimento e têmpera de ferramentas | `core` |
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
@@ -175,6 +176,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terracore:clothing/*` mais o componente do forro. Estar molhado esfria.
 - **Peles** dão 6 °C por peça contra o frio, o dobro do couro, e atrapalham no calor. **Linho** dá 3,5 °C por peça contra o calor.
 - **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terracore:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
+- **Comida quente e bebida gelada:** os efeitos `terracore:internal_warmth` e `terracore:internal_cooling`, de `core`, contam como 5 °C de roupa por nível, contra o frio ou contra o calor. `food` os aplica e `thermal` os lê, sem que um dependa do outro.
 - São três estágios de frio e três de calor. Só o último fere, e o tipo de dano é próprio.
 
 ### Abrigo e fumaça
@@ -195,6 +197,14 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - **Barril térmico:** o calor de fora não entra (acima de 12 °C, vale 12 °C) e o ritmo ainda cai para 60%, sem gelo nem combustível.
 - **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos.
 - O que vence vira `spoiled_food`. Pilhas de idade parecida são igualadas pela média, para continuarem empilháveis.
+
+### Panela e fermentação
+
+- `PreparationBlockEntity` serve à panela de ferro e ao barril de fermentação: 4 espaços de ingredientes, 1 de recipiente e 1 de saída. As receitas são do tipo `terracore:preparation`, com o método (`hot`, `cold` ou `fermenting`), até 6 ingredientes em qualquer ordem, o recipiente, o tempo e o resultado. Cada porção gasta um recipiente, e um ingrediente a mais invalida a receita.
+- **Panela de ferro:** cozinha sobre um bloco de `terracore:heats_pots` aceso (fogueiras e forno de tijolo) e prepara bebidas geladas fora do fogo. Com o chunk descarregado, o preparo para.
+- **Barril de fermentação:** leva de um a três dias, divididos por `fermentationSpeedMultiplier`. O tempo com o chunk descarregado é compensado quando ele volta.
+- **Conservas** (`terracore:preserves`): a validade é um ano do calendário, seja qual for a duração das estações, e não vem do data map. Porão, frio e gelo a estendem, como nas outras comidas; o calor a encurta.
+- **Efeito das refeições:** o data map `terracore:meal_effects` diz o efeito, o nível e a duração, escalada por `mealEffectDurationMultiplier`. Calor e frescor se anulam, e comida estragada não dá nenhum.
 
 ### Sede e nutrição
 
@@ -350,8 +360,15 @@ São partículas só do cliente (`client.Footprints`), nas tags `terracore:footp
 ## Vilas (implementado)
 
 - **Abrigo:** `terracore:take_shelter` é uma atividade do cérebro do aldeão. Entra no lugar da rotina em nevasca (onde há precipitação), em vendaval e, de dia, em onda de calor. Pânico, invasões e trocas valem mais. O aldeão vai para casa, para o local de trabalho ou para a cobertura mais próxima, nessa ordem, desde que haja caminho e teto. Na hora de dormir, quem tem cama vai para ela. No fim do perigo a rotina volta pelo horário do jogo.
-- **Trocas da estação:** os conjuntos `terracore:farmer/winter` e `terracore:farmer/spring` são do datapack. Quando um jogador vai negociar, o fazendeiro ganha 3 trocas do conjunto da estação, depois das do jogo. A cópia em `seasonal_offers` permite tirar só elas quando a estação muda. No inverno ele compra carne e peixe salgados ou defumados por menos unidades que o açougueiro e o pescador, e menos ainda se tiverem os dois tratamentos.
+- **Trocas da estação:** os conjuntos `terracore:farmer/winter` e `terracore:farmer/spring` são do datapack. Quando um jogador vai negociar, o fazendeiro ganha 3 trocas do conjunto da estação, depois das do jogo. A cópia em `seasonal_offers` permite tirar só elas quando a estação muda. No inverno ele compra carne e peixe salgados ou defumados por menos unidades que o açougueiro e o pescador, e menos ainda se tiverem os dois tratamentos. Também compra conservas, geleias, sidra e hidromel.
 - **Guardião do Inverno:** no inverno, se um radiador aquece ao mesmo tempo o aldeão e um sino, o aldeão desconta `winterGuardianDiscount` do preço base, somado aos descontos do jogo. O efeito `terracore:winter_guardian` só avisa o jogador que está na área.
+
+## Expedições (implementado)
+
+- **Saco de dormir:** é um `AbstractBedBlock` de um bloco só, sempre com `PART = HEAD`, para caber no meio da tenda. Segue a regra da cama de palha para poder dormir, mas nunca define o renascimento nem explode. Agachar e usar o devolve ao inventário.
+- **Trenó de carga:** estende o barco com baú do jogo, do qual aproveita inventário, direção, corda e flutuação. `getGroundFriction` devolve o atrito dos esquis (`SledMath`): gelo 0,975, neve 0,94 e o resto 0,75. O impulso vem do condutor, da ladeira e dos animais. Sobe degraus de um bloco e não afunda na neve fofa.
+- **Quem move:** como no barco, o cliente do condutor ou, sem condutor, o servidor.
+- **Animais:** os de `terracore:sled_pullers` (lobo, cavalo, burro e mula), domados e amarrados ao trenó pela guia do jogo. Um cavalo vale três lobos, e a força máxima é a de quatro. `PullSledGoal` os mantém à frente de um trenó conduzido; sem condutor, eles o arrastam pela corda.
 
 ## Ferimentos e resfriado (implementado)
 
@@ -450,8 +467,9 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | Módulo | Implementado | Planejado |
 |---|---|---|
 | `season` | — | Calendário de mão |
-| `food` | Barril de salga, defumador aprimorado, caixa de gelo, barril térmico, sal, comida estragada | Varal de secagem |
+| `food` | Barril de salga, defumador aprimorado, caixa de gelo, barril térmico, sal, comida estragada; panela de ferro, barril de fermentação, pote de conserva, pratos quentes, bebidas geladas e conservas | Varal de secagem |
 | `shelter` | Tenda portátil | — |
+| `expedition` | Saco de dormir, trenó de carga (entidade) | — |
 | `thermal` | Forros de lã (frio) e de cana (calor), por receita; roupas de pele e de linho, traje climatizado | — |
 | `engineering` | Fogueira reforçada, forno de tijolo, roda d'água, caldeira a vapor, tubo de calor, radiador | — |
 | `health` | Cantil de couro, filtro de carvão, tala, bandagem, chá de ervas, chá de frutas | — |
@@ -472,7 +490,8 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `terracore:thermal_block` | bloco | Graus somados ao ambiente, fumaça emitida (1 é uma fogueira) e alcance ao ar livre (5 por padrão, até 12) |
 | `terracore:suit_fuel` | item | Carga que o item dá ao traje climatizado |
 | `terracore:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
-| `terracore:shelf_life` | item | Validade em dias; sem valor, não estraga |
+| `terracore:shelf_life` | item | Validade em dias; sem valor, não estraga, salvo as conservas |
+| `terracore:meal_effects` | item | Efeito, nível e segundos que a comida ou bebida deixa |
 | `terracore:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
 | `terracore:trough_feed` | item | Porções que o item põe no cocho de feno |
 | `terracore:hydration` | item | Pontos de hidratação ao consumir |
@@ -482,7 +501,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village` |
+| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village`, `expedition` |
 | `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.

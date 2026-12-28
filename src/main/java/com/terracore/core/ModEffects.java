@@ -52,6 +52,9 @@ public final class ModEffects {
     /** Recompensa da dieta variada. O nível também define a resistência térmica e a regeneração. */
     public static final Holder<MobEffect> NOURISHED = register("nourished", MobEffectCategory.BENEFICIAL, 0x7BC65A,
             new Modifier(Attributes.MOVEMENT_SPEED, 0.03));
+    /** O calor de uma refeição quente e o frescor de uma bebida gelada. O módulo térmico converte o nível em graus. */
+    public static final Holder<MobEffect> INTERNAL_WARMTH = register("internal_warmth", MobEffectCategory.BENEFICIAL, 0xF08A3C);
+    public static final Holder<MobEffect> INTERNAL_COOLING = register("internal_cooling", MobEffectCategory.BENEFICIAL, 0x7FD6E8);
     /** Avisa que o jogador está em uma vila aquecida no inverno, onde os aldeões dão desconto. */
     public static final Holder<MobEffect> WINTER_GUARDIAN = register("winter_guardian", MobEffectCategory.BENEFICIAL, 0xF29A3F);
 

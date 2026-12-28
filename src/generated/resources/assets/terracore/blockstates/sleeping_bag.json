@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "terracore:block/sleeping_bag",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terracore:block/sleeping_bag"
+    },
+    "facing=south": {
+      "model": "terracore:block/sleeping_bag",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "terracore:block/sleeping_bag",
+      "y": 270
+    }
+  }
+}

@@ -4,6 +4,8 @@
     "#c:barrels",
     "#minecraft:shulker_boxes",
     "terracore:salting_barrel",
-    "terracore:improved_smoker"
+    "terracore:improved_smoker",
+    "terracore:iron_pot",
+    "terracore:fermentation_barrel"
   ]
 }

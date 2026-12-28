@@ -5,6 +5,8 @@
     "terracore:improved_smoker",
     "terracore:icebox",
     "terracore:thermal_barrel",
+    "terracore:iron_pot",
+    "terracore:fermentation_barrel",
     "terracore:forge",
     "terracore:sharpening_wheel",
     "terracore:oil_cauldron",
@@ -16,6 +18,7 @@
     "terracore:radiator",
     "terracore:weather_station",
     "terracore:lightning_condenser",
-    "terracore:hay_trough"
+    "terracore:hay_trough",
+    "terracore:sleeping_bag"
   ]
 }

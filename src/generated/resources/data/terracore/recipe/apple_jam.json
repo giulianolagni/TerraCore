@@ -1,0 +1,15 @@
+{
+  "type": "terracore:preparation",
+  "container": "terracore:preserve_jar",
+  "ingredients": [
+    "minecraft:apple",
+    "minecraft:apple",
+    "minecraft:apple",
+    "minecraft:sugar"
+  ],
+  "method": "hot",
+  "result": {
+    "id": "terracore:apple_jam"
+  },
+  "time": 400
+}

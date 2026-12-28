@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:barrel",
+    "C": "minecraft:copper_ingot",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "SCS",
+    "SBS",
+    "SCS"
+  ],
+  "result": {
+    "id": "terracore:fermentation_barrel"
+  }
+}

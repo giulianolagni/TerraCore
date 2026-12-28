@@ -75,7 +75,7 @@ public final class FoodContent {
         return List.of(SALTING_BARREL, IMPROVED_SMOKER, ICEBOX, THERMAL_BARREL);
     }
 
-    private static BlockBehaviour.Properties wooden() {
+    static BlockBehaviour.Properties wooden() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD).ignitedByLava();
     }
 

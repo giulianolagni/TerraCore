@@ -1,0 +1,16 @@
+{
+  "type": "terracore:preparation",
+  "container": "minecraft:glass_bottle",
+  "ingredients": [
+    "minecraft:apple",
+    "minecraft:apple",
+    "minecraft:apple",
+    "minecraft:sugar"
+  ],
+  "method": "fermenting",
+  "result": {
+    "count": 2,
+    "id": "terracore:cider"
+  },
+  "time": 48000
+}

@@ -8,7 +8,9 @@ import com.terracore.disaster.LightningCondenserBlock;
 import com.terracore.ecology.FloraContent;
 import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
+import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.instrument.InstrumentContent;
 import com.terracore.livestock.LivestockContent;
@@ -163,6 +165,7 @@ public final class TerraCoreDatagen {
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
             // O feno que sobrou é somado pelo próprio bloco.
             this.dropSelf(LivestockContent.HAY_TROUGH.get());
+            this.dropSelf(ExpeditionContent.SLEEPING_BAG.get());
             EngineeringContent.blocks().forEach(block -> this.dropSelf(block.get()));
             InstrumentContent.blocks().forEach(block -> this.dropSelf(block.get()));
             // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
@@ -190,6 +193,7 @@ public final class TerraCoreDatagen {
             blocks.add(DisasterContent.LIGHTNING_CONDENSER.get());
             blocks.add(DisasterContent.WEATHER_STATION.get());
             blocks.add(LivestockContent.HAY_TROUGH.get());
+            blocks.add(ExpeditionContent.SLEEPING_BAG.get());
             blocks.add(ShelterContent.PORTABLE_TENT.get());
             EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
             InstrumentContent.blocks().forEach(block -> blocks.add(block.get()));
@@ -198,7 +202,8 @@ public final class TerraCoreDatagen {
         }
 
         private static List<Block> nameable() {
-            return Stream.concat(FoodContent.blocks().stream().<Block>map(DeferredBlock::get), Stream.of(ForgeContent.FORGE.get())).toList();
+            return Stream.concat(Stream.of(FoodContent.blocks(), KitchenContent.blocks()).flatMap(List::stream).<Block>map(DeferredBlock::get),
+                    Stream.of(ForgeContent.FORGE.get())).toList();
         }
     }
 }

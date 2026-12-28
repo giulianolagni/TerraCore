@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.terracore.core.Humidity;
+import com.terracore.season.SeasonDate;
+import com.terracore.season.SeasonState;
 import java.util.Arrays;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
@@ -127,6 +129,27 @@ class SpoilageTest {
         var tag = SpoilageClock.CODEC.encodeStart(NbtOps.INSTANCE, clock).getOrThrow();
         SpoilageClock loaded = SpoilageClock.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         assertEquals(1244, loaded.advance(9010, 1));
+    }
+
+    /** O verão apressa e o inverno atrasa: feita em qualquer dia, a conserva dura perto de um ano. */
+    @ParameterizedTest
+    @CsvSource({"8", "20"})
+    void preservesLastAboutAYearWheneverTheyAreMade(int daysPerSeason) {
+        int year = SeasonDate.daysPerYear(daysPerSeason);
+        long shelfLife = SeasonDate.ticksPerYear(daysPerSeason);
+        for (int made = 0; made < year; made++) {
+            double age = 0;
+            int days = 0;
+            while (SpoilageMath.remaining((long) age, shelfLife) > 0) {
+                age += DAY * SpoilageMath.seasonFactor(SeasonState.of(new SeasonDate((made + days) * DAY, daysPerSeason), 1).warmth());
+                days++;
+                if (days == year / 2) {
+                    double left = SpoilageMath.remaining((long) age, shelfLife);
+                    assertTrue(left > 0.3 && left < 0.7, "meio ano depois do dia " + made + " resta " + left);
+                }
+            }
+            assertEquals(year, days, year * 0.05 + 1, "feita no dia " + made);
+        }
     }
 
     @Test

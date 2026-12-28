@@ -1,0 +1,15 @@
+{
+  "type": "terracore:preparation",
+  "container": "minecraft:bowl",
+  "ingredients": [
+    "minecraft:bone",
+    "#terracore:cooking/vegetables",
+    "#terracore:medicinal_herbs"
+  ],
+  "method": "hot",
+  "result": {
+    "count": 2,
+    "id": "terracore:bone_broth"
+  },
+  "time": 600
+}

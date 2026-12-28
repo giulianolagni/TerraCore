@@ -49,7 +49,7 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | `climate` | Air temperature in °C from biome, altitude, season, time and rain; humidity, precipitation and wind |
 | `shelter` | Enclosed rooms, insulation, heat sources and smoke; portable tent |
 | `thermal` | Body temperature, wet clothes, fur and linen clothing, climate suit |
-| `food` | Spoilage, cellars, salting, smoking, icebox, thermal barrel and varied-diet bonuses |
+| `food` | Spoilage, cellars, salting, smoking, icebox, thermal barrel and varied-diet bonuses; iron pot cooking, iced drinks, and preserves that keep for a year |
 | `agriculture` | Seasonal crops, frost, greenhouses, fertility, crop rotation and compost |
 | `forge` | Whetstone sharpening, forge heating, and water or oil tempering |
 | `disaster` | Monsoon, heat wave, gale and blizzard, with forecasts and equipment |
@@ -58,6 +58,7 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | `health` | Thirst, safe water, fractures, bleeding and colds |
 | `livestock` | Farm animals that stop producing in the winter cold, and the hay trough that keeps them fed in a barn |
 | `village` | Villagers that shelter from extreme weather, seasonal farmer trades and discounts in villages heated by a radiator |
+| `expedition` | Sleeping bag that never changes the respawn point, and a cargo sled pulled by tamed wolves or horses |
 
 ## Getting started
 

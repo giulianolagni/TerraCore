@@ -19,6 +19,11 @@
     "terracore:farmer/winter/salted_smoked_cod",
     "terracore:farmer/winter/salted_salmon",
     "terracore:farmer/winter/smoked_salmon",
-    "terracore:farmer/winter/salted_smoked_salmon"
+    "terracore:farmer/winter/salted_smoked_salmon",
+    "terracore:farmer/winter/pickled_vegetables",
+    "terracore:farmer/winter/berry_jam",
+    "terracore:farmer/winter/apple_jam",
+    "terracore:farmer/winter/cider",
+    "terracore:farmer/winter/mead"
   ]
 }

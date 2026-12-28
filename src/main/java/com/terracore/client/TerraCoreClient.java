@@ -35,6 +35,7 @@ public final class TerraCoreClient {
         AlmanacItem.setScreenOpener(AlmanacScreen::open);
         SeasonalColors.register(modBus);
         InstrumentRenderers.register(modBus);
+        ContentRenderers.register(modBus);
         TerraCoreDatagen.register(modBus);
         modBus.addListener(TerraCoreClient::registerPayloadHandlers);
         modBus.addListener(TerraCoreClient::registerHudLayers);

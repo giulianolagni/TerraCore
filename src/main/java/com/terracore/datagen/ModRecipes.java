@@ -6,7 +6,12 @@ import com.terracore.almanac.AlmanacModule;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
+import com.terracore.food.FoodTags;
+import com.terracore.food.KitchenContent;
+import com.terracore.food.PreparationMethod;
+import com.terracore.food.PreparationRecipe;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.CanteenItem;
 import com.terracore.health.FilterWaterRecipe;
@@ -43,7 +48,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-/** Receitas de fabricação, compostagem, fervura, filtragem e costura. */
+/** Receitas de fabricação, compostagem, fervura, filtragem, costura, panela e fermentação. */
 final class ModRecipes extends RecipeProvider {
     private static final Insulation WOOL_LINING = new Insulation(3, -1);
     private static final Insulation REED_LINING = new Insulation(0, 2.5F);
@@ -179,6 +184,9 @@ final class ModRecipes extends RecipeProvider {
                 .define('P', EngineeringContent.HEAT_PIPE).define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_heat_pipe", this.has(EngineeringContent.HEAT_PIPE.get())).save(this.output, id("radiator"));
 
+        this.kitchen();
+        this.expedition();
+
         this.shaped(RecipeCategory.TOOLS, HealthContent.SPLINT)
                 .pattern("SRS").pattern("S S")
                 .define('S', Items.STICK).define('R', Items.STRING)
@@ -217,6 +225,62 @@ final class ModRecipes extends RecipeProvider {
         }
         DataComponentPatch bottle = DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER)).build();
         this.boil("water_bottle", Items.POTION, bottle, boiledBottle());
+    }
+
+    private void kitchen() {
+        this.shaped(RecipeCategory.DECORATIONS, KitchenContent.IRON_POT)
+                .pattern("N N").pattern("I I").pattern("III")
+                .define('N', Items.IRON_NUGGET).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT)).save(this.output, id("iron_pot"));
+        this.shaped(RecipeCategory.DECORATIONS, KitchenContent.FERMENTATION_BARREL)
+                .pattern("SCS").pattern("SBS").pattern("SCS")
+                .define('S', ItemTags.WOODEN_SLABS).define('C', Items.COPPER_INGOT).define('B', Items.BARREL)
+                .unlockedBy("has_barrel", this.has(Items.BARREL)).save(this.output, id("fermentation_barrel"));
+        this.shaped(RecipeCategory.MISC, KitchenContent.PRESERVE_JAR, 4)
+                .pattern(" S ").pattern("G G").pattern("GGG")
+                .define('S', ItemTags.WOODEN_SLABS).define('G', Items.GLASS)
+                .unlockedBy("has_glass", this.has(Items.GLASS)).save(this.output, id("preserve_jar"));
+
+        Ingredient bowl = Ingredient.of(Items.BOWL);
+        Ingredient bottle = Ingredient.of(Items.GLASS_BOTTLE);
+        Ingredient jar = Ingredient.of(KitchenContent.PRESERVE_JAR.get());
+        Ingredient meat = this.tag(FoodTags.COOKING_MEAT);
+        Ingredient vegetable = this.tag(FoodTags.COOKING_VEGETABLES);
+        Ingredient grain = this.tag(FoodTags.COOKING_GRAINS);
+        Ingredient herbs = this.tag(FloraContent.HERBS);
+        Ingredient berry = this.tag(Tags.Items.FOODS_BERRY);
+        Ingredient apple = Ingredient.of(Items.APPLE);
+        Ingredient sugar = Ingredient.of(Items.SUGAR);
+        Ingredient cold = Ingredient.of(Items.ICE, Items.SNOWBALL);
+        Ingredient honey = Ingredient.of(Items.HONEY_BOTTLE);
+
+        this.prepare(PreparationMethod.HOT, 400, KitchenContent.HEARTY_STEW, 2, bowl, meat, vegetable, grain);
+        this.prepare(PreparationMethod.HOT, 300, KitchenContent.VEGETABLE_SOUP, 2, bowl, vegetable, vegetable, grain);
+        this.prepare(PreparationMethod.HOT, 600, KitchenContent.BONE_BROTH, 2, bowl, Ingredient.of(Items.BONE), vegetable, herbs);
+        this.prepare(PreparationMethod.HOT, 400, KitchenContent.BERRY_JAM, 1, jar, berry, berry, berry, sugar);
+        this.prepare(PreparationMethod.HOT, 400, KitchenContent.APPLE_JAM, 1, jar, apple, apple, apple, sugar);
+        this.prepare(PreparationMethod.COLD, 200, KitchenContent.ICED_BERRY_JUICE, 2, bottle, berry, berry, cold);
+        this.prepare(PreparationMethod.COLD, 200, KitchenContent.ICED_HERBAL_TEA, 2, bottle, herbs, sugar, cold);
+        // Um, dois e três dias.
+        this.prepare(PreparationMethod.FERMENTING, 24000, KitchenContent.PICKLED_VEGETABLES, 2, jar, vegetable, vegetable, vegetable, this.tag(FoodTags.SALT));
+        this.prepare(PreparationMethod.FERMENTING, 48000, KitchenContent.CIDER, 2, bottle, apple, apple, apple, sugar);
+        this.prepare(PreparationMethod.FERMENTING, 72000, KitchenContent.MEAD, 2, bottle, honey, honey);
+    }
+
+    private void prepare(PreparationMethod method, int ticks, DeferredItem<Item> result, int count, Ingredient container, Ingredient... ingredients) {
+        SpecialRecipeBuilder.special(() -> new PreparationRecipe(method, List.of(ingredients), container, ticks, new ItemStackTemplate(result.get(), count)))
+                .save(this.output, id(result.getId().getPath()));
+    }
+
+    private void expedition() {
+        this.shaped(RecipeCategory.TOOLS, ExpeditionContent.SLEEPING_BAG_ITEM)
+                .pattern("LLL").pattern("FFF")
+                .define('L', ClothingContent.LINEN_CLOTH).define('F', ClothingContent.FUR_PELT)
+                .unlockedBy("has_fur_pelt", this.has(ClothingContent.FUR_PELT.get())).save(this.output, id("sleeping_bag"));
+        this.shaped(RecipeCategory.TRANSPORTATION, ExpeditionContent.CARGO_SLED_ITEM)
+                .pattern("S C").pattern("PPP").pattern("I I")
+                .define('S', Items.STICK).define('C', Items.CHEST).define('P', ItemTags.PLANKS).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT)).save(this.output, id("cargo_sled"));
     }
 
     private static DataComponentPatch boiledBottle() {

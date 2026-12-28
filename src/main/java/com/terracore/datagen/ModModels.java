@@ -14,8 +14,11 @@ import com.terracore.engineering.HeatPipeBlock;
 import com.terracore.engineering.RadiatorBlock;
 import com.terracore.engineering.ReinforcedCampfireBlock;
 import com.terracore.engineering.WaterWheelBlock;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
 import com.terracore.food.IceboxBlock;
+import com.terracore.food.IronPotBlock;
+import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeBlock;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
@@ -93,6 +96,12 @@ final class ModModels extends ModelProvider {
         blocks.createTrivialBlock(FoodContent.THERMAL_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
         createTent(blocks, ShelterContent.PORTABLE_TENT.get());
         createHayTrough(blocks, LivestockContent.HAY_TROUGH.get());
+        createIronPot(blocks, KitchenContent.IRON_POT.get());
+        blocks.createTrivialBlock(KitchenContent.FERMENTATION_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
+        flat(items, KitchenContent.PRESERVE_JAR);
+        Stream.of(KitchenContent.hotDishes(), KitchenContent.icedDrinks(), KitchenContent.preserves()).flatMap(List::stream).forEach(food -> flat(items, food));
+        createSleepingBag(blocks, ExpeditionContent.SLEEPING_BAG.get());
+        flat(items, ExpeditionContent.CARGO_SLED_ITEM);
         flat(items, ClothingContent.FUR_PELT);
         flat(items, ClothingContent.LINEN_CLOTH);
         flat(items, HealthContent.SPLINT);
@@ -295,6 +304,18 @@ final class ModModels extends ModelProvider {
         }
         blocks.blockStateOutput.accept(parts);
         blocks.registerSimpleItemModel(trough, TerraCore.id("block/hay_trough"));
+    }
+
+    /** A trempe desce até o chão ao redor da fogueira. */
+    private static void createIronPot(BlockModelGenerators blocks, Block pot) {
+        blocks.blockStateOutput.accept(MultiPartGenerator.multiPart(pot).with(model("iron_pot"))
+                .with(new ConditionBuilder().term(IronPotBlock.TRIVET, true), model("iron_pot_trivet")));
+        blocks.registerSimpleItemModel(pot, TerraCore.id("block/iron_pot"));
+    }
+
+    private static void createSleepingBag(BlockModelGenerators blocks, Block bag) {
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(bag, model("sleeping_bag")).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(bag.asItem());
     }
 
     private static void createHeatPipe(BlockModelGenerators blocks, Block pipe) {

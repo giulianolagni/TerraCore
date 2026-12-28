@@ -32,6 +32,7 @@ public final class FoodModule {
     public static void register(IEventBus modBus) {
         FoodStacks.COMPONENTS.register(modBus);
         FoodContent.register(modBus);
+        KitchenContent.register(modBus);
         Diet.ATTACHMENT_TYPES.register(modBus);
         modBus.addListener(FoodModule::registerDataMaps);
         modBus.addListener(FoodModule::registerPayloads);
@@ -52,6 +53,7 @@ public final class FoodModule {
     private static void registerDataMaps(RegisterDataMapTypesEvent event) {
         event.register(FoodStacks.SHELF_LIFE);
         event.register(IceboxBlockEntity.COOLANT);
+        event.register(MealEffect.DATA_MAP);
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {

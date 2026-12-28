@@ -2,6 +2,8 @@
   "values": [
     "#c:foods/bread",
     "#c:foods/cookie",
-    "#c:foods/pie"
+    "#c:foods/pie",
+    "terracore:hearty_stew",
+    "terracore:vegetable_soup"
   ]
 }

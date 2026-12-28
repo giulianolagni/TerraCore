@@ -62,6 +62,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `EntityRenderersEvent.RegisterRenderers` is gone. Use `DependentDeferredRegister.createBlockEntityRenderers(MOD_ID)` and `registerRenderer(holder, provider)`, where the block entity type is a `DeferredHolder`. Model layers still use `EntityRenderersEvent.RegisterLayerDefinitions`.
 - `BlockEntityRenderer<T, S>` works in two steps: `extractRenderState` copies what it needs into a `BlockEntityRenderState`, and `submit` sends the model to a `SubmitNodeCollector`. See `WeathervaneRenderer`.
 - `SoundDefinitionsProvider` takes only the `PackOutput`.
+- Entity renderers and menu screens are registered the same way, through their client registries: see `ContentRenderers`. An `EntityRenderer<T, S>` also splits into `extractRenderState` and `submit`: see `CargoSledRenderer`.
 - A looping `AbstractTickableSoundInstance` with `delay = 0` repeats without a gap only if its file is not streamed. Override `canStartSilent()` to start at volume 0.
 - In tests, `JOrbisAudioStream` decodes `.ogg` files without an audio device.
 
@@ -86,6 +87,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - Tanks and inventories for pipes: `FluidStacksResourceHandler` and `ItemStacksResourceHandler`, in `Capabilities.Fluid.BLOCK` and `Item.BLOCK`, with `Transaction`. Bucket in hand: `FluidUtil.interactWithFluidHandler`.
 - A `DeferredRegister` filled by static fields must be attached to the bus by its own class. A method reference (`Class::method`) does not initialize the class, and registration then fails after `RegisterEvent`.
 - `new ItemStack(deferredItem)` is ambiguous: pass `deferredItem.get()`.
+- Blocks have no `codec()` or `MapCodec` anymore: a subclass needs only its constructor.
 - `BlockBehaviour.Properties.ofFullCopy` also copies the original's loot table and name, if it set them.
 - Fluids: a single `Fluid` instance represents both source and flow.
 - Renderers, menu screens and particles have their own client registries (`BuiltInClientRegistries`).
@@ -105,6 +107,11 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - Syncing is built in: `.sync(streamCodec)`, `.sync(predicate, streamCodec)` or `.sync(AttachmentSyncHandler)`.
 - They work on `Level`, `ChunkAccess`, `Entity` and `BlockEntity`. For `ItemStack`, use data components.
 - `setData` marks the chunk as changed. If you mutate the object returned by `getData`, mark it yourself.
+
+## Recipes
+
+- `SpecialRecipeBuilder.special(() -> recipe).save(output, id)` writes any `Recipe`, including custom types. A custom type returns `isSpecial() = true` and `PlacementInfo.NOT_PLACEABLE` to stay out of the recipe book.
+- `RecipeManager.createCheck(type)` caches the last match for a block entity.
 
 ## Networking
 
@@ -138,6 +145,9 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `Block#getSignal` → `ownSignal(state, level, pos)`, without a direction. `getAnalogOutputSignal` gained one.
 - `EquipmentClientInfo` has a separate layer for babies (`humanoid_baby`, 64×64 texture). `addHumanoidLayers` and `addMainHumanoidLayer` include it.
 - Return an item to a player with `getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`, which drops it if it does not fit.
+- Beds extend `AbstractBedBlock`, and a `BedRule` says when a player can sleep and whether the bed sets the respawn point. The rule comes from an environment attribute of the dimension; override `getBedRule` to change it. A one-block bed keeps `PART = HEAD`.
+- Boats: `AbstractBoat#getGroundFriction` is the fraction of speed kept each tick, and zero means airborne. A `BoatItem` finds its entity through `Item.Properties#spawns`.
+- A player who sneaks and uses a `Leashable` entity ties to it every mob on their leads. `Leashable.leashableLeashedTo(entity)` lists them.
 - A registered `PoiType` maps the block's states by itself.
 - `copyOnDeath()` on an attachment also applies when a mob converts, such as a villager to a zombie villager and back.
 - Animals driven by a `Brain` still tick `goalSelector`, but `MoveToTargetSink` owns their navigation: a goal must set the `WALK_TARGET` memory instead of calling `moveTo`.

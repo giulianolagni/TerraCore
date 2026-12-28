@@ -12,9 +12,13 @@ import com.terracore.disaster.Wildfire;
 import com.terracore.ecology.EcologyModule;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.CargoSled;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
 import com.terracore.food.FoodStorage;
 import com.terracore.food.FoodTags;
+import com.terracore.food.IronPotBlock;
+import com.terracore.food.KitchenContent;
 import com.terracore.food.NutritionGroup;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
@@ -41,6 +45,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.item.Item;
@@ -83,14 +88,16 @@ final class ModTags {
         protected void addTags(HolderLookup.Provider registries) {
             this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get(),
                     FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get(), InstrumentContent.WALL_CALENDAR.get(), InstrumentContent.WALL_THERMOMETER.get(),
-                    LivestockContent.HAY_TROUGH.get()));
+                    LivestockContent.HAY_TROUGH.get(), KitchenContent.FERMENTATION_BARREL.get()));
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
                     ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get(),
                     DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get(),
                     EngineeringContent.REINFORCED_CAMPFIRE.get(), EngineeringContent.BRICK_OVEN.get(), EngineeringContent.STEAM_BOILER.get(),
-                    EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get(), InstrumentContent.WEATHERVANE.get()));
+                    EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get(), InstrumentContent.WEATHERVANE.get(),
+                    KitchenContent.IRON_POT.get()));
             // Permite acendê-la com pederneira e flechas em chamas.
             this.tag(BlockTags.CAMPFIRES).addAll(keys(EngineeringContent.REINFORCED_CAMPFIRE.get()));
+            this.tag(IronPotBlock.HEATS_POTS).addTag(BlockTags.CAMPFIRES).addAll(keys(EngineeringContent.BRICK_OVEN.get()));
             // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco. As plantas e os
             // instrumentos não tapam nada.
             this.tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addAll(BuiltInRegistries.BLOCK.listElements().map(Holder.Reference::key)
@@ -98,7 +105,8 @@ final class ModTags {
                             && InstrumentContent.blocks().stream().noneMatch(instrument -> instrument.is(block))));
             this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
-                    .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
+                    .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get(), KitchenContent.IRON_POT.get(),
+                            KitchenContent.FERMENTATION_BARREL.get()));
             this.tag(Shelters.AIRTIGHT).addTag(Tags.BlockItems.GLASS_PANES.block()).addTag(Tags.BlockItems.CHESTS.block())
                     .addAll(keys(Blocks.FARMLAND, Blocks.DIRT_PATH, Blocks.SOUL_SAND, Blocks.MUD, Blocks.HONEY_BLOCK));
             this.addCrops();
@@ -152,18 +160,30 @@ final class ModTags {
                     .addTag(Tags.Items.FOODS_COOKED_MEAT).addTag(Tags.Items.FOODS_COOKED_FISH);
             this.tag(FoodTags.SMOKING_FUEL).addTag(ItemTags.COALS).addTag(ItemTags.LOGS_THAT_BURN).addTag(ItemTags.PLANKS);
 
+            this.tag(FoodTags.SERVING_CONTAINERS).addAll(keys(Items.BOWL, Items.GLASS_BOTTLE, KitchenContent.PRESERVE_JAR.get()));
+            this.tag(FoodTags.PRESERVES).addAll(foods(KitchenContent.preserves()));
+            this.tag(FoodTags.COOKING_MEAT).addTag(Tags.Items.FOODS_RAW_MEAT).addTag(Tags.Items.FOODS_COOKED_MEAT)
+                    .addTag(Tags.Items.FOODS_RAW_FISH).addTag(Tags.Items.FOODS_COOKED_FISH);
+            this.tag(FoodTags.COOKING_VEGETABLES).addTag(Tags.Items.FOODS_VEGETABLE).addAll(keys(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM,
+                    Items.DRIED_KELP, FloraContent.GOLDEN_CHANTERELLE_ITEM.get()));
+            this.tag(FoodTags.COOKING_GRAINS).addTag(Tags.Items.FOODS_BREAD).addAll(keys(Items.WHEAT));
+
             // As tags comuns de frutinhas e sopas já trazem validade, hidratação e grupo da dieta.
             this.tag(Tags.Items.FOODS_BERRY).addAll(keys(FloraContent.WILD_RASPBERRY_ITEM.get()));
-            this.tag(Tags.Items.FOODS_SOUP).addAll(keys(FloraContent.FOREST_STEW.get()));
+            this.tag(Tags.Items.FOODS_SOUP).addAll(keys(FloraContent.FOREST_STEW.get())).addAll(foods(KitchenContent.hotDishes()));
             this.tag(FloraContent.HERBS).addAll(keys(FloraContent.MEDICINAL_HERB_ITEM.get(), FloraContent.DRIED_HERBS.get()));
 
             this.tag(NutritionGroup.PROTEIN.tag()).addTag(Tags.Items.FOODS_RAW_MEAT).addTag(Tags.Items.FOODS_COOKED_MEAT)
-                    .addTag(Tags.Items.FOODS_RAW_FISH).addTag(Tags.Items.FOODS_COOKED_FISH).addAll(keys(Items.RABBIT_STEW));
+                    .addTag(Tags.Items.FOODS_RAW_FISH).addTag(Tags.Items.FOODS_COOKED_FISH).addAll(keys(Items.RABBIT_STEW,
+                            KitchenContent.HEARTY_STEW.get(), KitchenContent.BONE_BROTH.get()));
             this.tag(NutritionGroup.VEGETABLE.tag()).addTag(Tags.Items.FOODS_VEGETABLE).addTag(Tags.Items.FOODS_SOUP)
-                    .addAll(keys(Items.BAKED_POTATO, Items.DRIED_KELP, FloraContent.MEDICINAL_HERB_ITEM.get(), FloraContent.GOLDEN_CHANTERELLE_ITEM.get()));
-            this.tag(NutritionGroup.GRAIN.tag()).addTag(Tags.Items.FOODS_BREAD).addTag(Tags.Items.FOODS_COOKIE).addTag(Tags.Items.FOODS_PIE);
+                    .addAll(keys(Items.BAKED_POTATO, Items.DRIED_KELP, FloraContent.MEDICINAL_HERB_ITEM.get(), FloraContent.GOLDEN_CHANTERELLE_ITEM.get(),
+                            KitchenContent.PICKLED_VEGETABLES.get()));
+            this.tag(NutritionGroup.GRAIN.tag()).addTag(Tags.Items.FOODS_BREAD).addTag(Tags.Items.FOODS_COOKIE).addTag(Tags.Items.FOODS_PIE)
+                    .addAll(keys(KitchenContent.HEARTY_STEW.get(), KitchenContent.VEGETABLE_SOUP.get()));
             this.tag(NutritionGroup.FRUIT.tag()).addTag(Tags.Items.FOODS_FRUIT).addTag(Tags.Items.FOODS_BERRY).addTag(Tags.Items.FOODS_CANDY)
-                    .addTag(Tags.Items.FOODS_PIE).addAll(keys(Items.HONEY_BOTTLE, HealthContent.BERRY_TEA.get()));
+                    .addTag(Tags.Items.FOODS_PIE).addAll(keys(Items.HONEY_BOTTLE, HealthContent.BERRY_TEA.get(), KitchenContent.ICED_BERRY_JUICE.get(),
+                            KitchenContent.BERRY_JAM.get(), KitchenContent.APPLE_JAM.get(), KitchenContent.CIDER.get(), KitchenContent.MEAD.get()));
 
             this.tag(Clothing.WARM).addAll(keys(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS,
                     DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
@@ -209,6 +229,10 @@ final class ModTags {
             }
         }
 
+        private static Stream<ResourceKey<Item>> foods(List<DeferredItem<Item>> foods) {
+            return foods.stream().map(food -> key(food.get()));
+        }
+
         private static Stream<ResourceKey<Item>> pieces(List<DeferredItem<? extends Item>> set) {
             return set.stream().map(piece -> key(piece.get()));
         }
@@ -236,6 +260,9 @@ final class ModTags {
             this.tag(EcologyModule.WINTER_PREY).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.PIG));
             this.tag(Injuries.CUTTING_ATTACKERS).addAll(List.of(EntityTypeIds.WOLF, EntityTypeIds.POLAR_BEAR, EntityTypeIds.HOGLIN, EntityTypeIds.ZOGLIN,
                     EntityTypeIds.RAVAGER, EntityTypeIds.PHANTOM));
+            this.tag(CargoSled.PULLERS).addAll(List.of(EntityTypeIds.WOLF, EntityTypeIds.HORSE, EntityTypeIds.DONKEY, EntityTypeIds.MULE));
+            // Os esquis não afundam na neve fofa.
+            this.tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(ExpeditionContent.CARGO_SLED.key());
         }
     }
 

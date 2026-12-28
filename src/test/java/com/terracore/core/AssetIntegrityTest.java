@@ -13,6 +13,7 @@ import com.terracore.almanac.AlmanacTopic;
 import com.terracore.disaster.DisasterType;
 import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.food.FoodContent;
+import com.terracore.food.PreparationStatus;
 import com.terracore.season.Season;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.TentBlock;
@@ -282,6 +283,14 @@ class AssetIntegrityTest {
                 name -> assertTrue(pack.exists("assets/terracore/textures/particle/" + name + ".png"), name));
         forEach(List.of("frost_vignette", "heat_vignette"), name -> assertSize("misc/" + name, 256, 144));
         assertSize("entity/weathervane", 32, 16);
+        assertSize("entity/cargo_sled", 112, 64);
+        assertSize("gui/container/preparation", 176, 166);
+    }
+
+    @Test
+    void entitiesAndPreparationsAreNamed() {
+        forEach(ours(BuiltInRegistries.ENTITY_TYPE), type -> assertTranslated(type.getDescriptionId()));
+        forEach(List.of(PreparationStatus.values()), status -> assertTranslated(status.translationKey()));
     }
 
     @Test
@@ -358,7 +367,8 @@ class AssetIntegrityTest {
         forEach(List.of("almanac", "barometer", "weather_station", "lightning_condenser", "snow_boots", "skis",
                 "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
                 "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs",
-                "weathervane", "wall_calendar", "wall_thermometer", "hay_trough"),
+                "weathervane", "wall_calendar", "wall_thermometer", "hay_trough", "iron_pot", "fermentation_barrel", "preserve_jar",
+                "sleeping_bag", "cargo_sled"),
                 item -> assertTranslated("terracore.tooltip." + item));
     }
 

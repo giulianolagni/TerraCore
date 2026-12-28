@@ -6,7 +6,9 @@ import com.terracore.config.section.ConfigSection;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
+import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
 import com.terracore.instrument.InstrumentContent;
@@ -36,6 +38,9 @@ public enum AlmanacTopic {
             section("winter", sprite("season_winter")),
             section("crops", item(() -> Items.WHEAT)),
             section("food", item(FoodContent.ICEBOX)),
+            section("pot", item(KitchenContent.IRON_POT_ITEM)),
+            section("cold_drinks", item(KitchenContent.ICED_BERRY_JUICE)),
+            section("preserves", item(KitchenContent.FERMENTATION_BARREL_ITEM)),
             section("wildlife", item(() -> Items.LEATHER)),
             section("livestock", item(LivestockContent.HAY_TROUGH)),
             section("village", item(() -> Items.EMERALD))),
@@ -46,6 +51,8 @@ public enum AlmanacTopic {
             section("clothing", item(ClothingContent.FUR_SET.get(1))),
             section("wet", sprite("wet")),
             section("tent", item(ShelterContent.PORTABLE_TENT_ITEM)),
+            section("sleeping_bag", item(ExpeditionContent.SLEEPING_BAG_ITEM)),
+            section("sled", item(ExpeditionContent.CARGO_SLED_ITEM)),
             section("greenhouse", sprite("greenhouse"))),
     FORGE(item(ForgeContent.FORGE), config -> config.forge,
             section("sharpening", item(ForgeContent.SHARPENING_WHEEL)),

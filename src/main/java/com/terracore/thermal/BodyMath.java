@@ -33,6 +33,9 @@ public final class BodyMath {
     private static final double SECONDS_TO_CHANGE = 240;
     private static final double SECONDS_TO_RECOVER = 80;
 
+    /** Graus que cada nível de uma refeição quente ou bebida gelada protege, como uma peça de roupa por dentro. */
+    static final float DEGREES_PER_MEAL_LEVEL = 5;
+
     private static final double WET_CHILL = 10;
     private static final double RAIN_WETNESS_PER_SECOND = 0.04;
     private static final double SWIM_WETNESS_PER_SECOND = 0.5;
@@ -58,6 +61,11 @@ public final class BodyMath {
      */
     public static double humidHeat(double celsius, double humidity) {
         return celsius + Math.max(0, celsius - HUMID_HEAT_START) * HUMID_HEAT * Math.max(0, Humidity.deviation(humidity));
+    }
+
+    /** Proteção de quem comeu algo quente ou bebeu algo gelado, conforme o nível de cada efeito. */
+    static Insulation mealInsulation(int warmth, int cooling) {
+        return new Insulation(DEGREES_PER_MEAL_LEVEL * warmth, DEGREES_PER_MEAL_LEVEL * cooling);
     }
 
     /**
