@@ -47,7 +47,7 @@ public final class LightningCondenserBlock extends LightningRodBlock {
 
     /**
      * Onde o raio cai, com os condensadores levados em conta. Dentro do alcance, um condensador vence os para-raios
-     * comuns. Só os chunks carregados são consultados.
+     * comuns. Só valem os que estão em chunks ativos: nos demais o raio ficaria parado, sem carregar nada.
      *
      * @param vanilla o bloco acima do para-raios que o jogo escolheu
      */
@@ -59,6 +59,7 @@ public final class LightningCondenserBlock extends LightningRodBlock {
                 .flatMap(chunk -> level.getPoiManager().getInChunk(type -> type.is(DisasterContent.CONDENSER_POI), chunk, PoiManager.Occupancy.ANY))
                 .map(PoiRecord::getPos)
                 .filter(pos -> pos.distSqr(center) <= (double) radius * radius
+                        && level.isPositionEntityTicking(pos)
                         && pos.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 1)
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(center)))
                 .map(BlockPos::above);

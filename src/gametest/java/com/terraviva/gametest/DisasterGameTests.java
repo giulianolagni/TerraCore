@@ -433,7 +433,7 @@ public final class DisasterGameTests {
                         entities[0] = drop(helper, new Vec3(4.5, 1, 4.5));
                         entities[1] = drop(helper, new Vec3(4.5, 1, 1.5));
                         entities[2] = shootUp(helper, new Vec3(4.5, 3, 4.5));
-                        entities[3] = helper.spawn(EntityTypes.PIG, CENTER);
+                        entities[3] = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTER);
                         entities[4] = drop(helper, new Vec3(1, 1, 4.5));
                         entities[5] = drop(helper, new Vec3(8, 1, 4.5));
                     })

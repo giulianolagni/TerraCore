@@ -226,7 +226,7 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 - **Estação meteorológica:** a céu aberto, emite de 1 a 14 enquanto o evento se aproxima e 15 durante ele. O comparador lê o tipo, de 1 a 4. Um clique mostra a previsão.
 - **Barômetro:** mostra a pressão e a tendência, com metade da antecedência da estação e sem dizer o evento.
-- **Condensador de raios:** para-raios com alcance de 192 blocos que tem preferência sobre os comuns. Guarda até 5 cargas, cada uma vale um sorteio de `terraviva:harvest/lightning_condenser`. Procura só nos chunks carregados.
+- **Condensador de raios:** para-raios com alcance de 192 blocos que tem preferência sobre os comuns. Guarda até 5 cargas, cada uma vale um sorteio de `terraviva:harvest/lightning_condenser`. Só valem os que estão em chunks ativos.
 - **Botas de neve e esquis:** +25% e +60% de velocidade na tag `terraviva:snowy_ground`, sem afundar na neve fofa. Os esquis perdem 30% nos outros pisos.
 
 ### Cliente
