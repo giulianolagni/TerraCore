@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 7):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 8, versão 1.0.0):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 

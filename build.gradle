@@ -20,6 +20,8 @@ repositories {
 sourceSets {
     main.resources {
         srcDir 'src/generated/resources'
+        // Controle interno do datagen, que não pertence ao jar.
+        exclude '.cache/**'
     }
     // GameTests ficam em um mod separado, que só existe em desenvolvimento e nunca entra no jar final.
     gametest {
@@ -59,6 +61,8 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            // Separado do cliente: mundo e config próprios.
+            gameDirectory = project.file('run/server')
         }
         gameTestServer {
             type = 'gameTestServer'

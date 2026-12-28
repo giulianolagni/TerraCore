@@ -55,6 +55,13 @@ Se a pasta não existir mais, o JDK foi atualizado: procure `jdk-25*` em `C:\Pro
 | `runClient` / `runServer` | Abre o jogo / servidor dedicado |
 | `runData` | Datagen, com saída em `src/generated/resources` |
 
+### Smoke test do servidor
+
+- `runServer` usa `run/server`, que precisa de um `eula.txt` com `eula=true`.
+- O stdin não chega ao servidor pelo Gradle: envie comandos por RCON (`enable-rcon`, com `server-ip=127.0.0.1`).
+- A whitelist vem ligada. Para o `runClient` entrar, use `white-list=false` e `online-mode=false`, só em servidor local.
+- O servidor não carrega modelos nem client-items: confira esses erros no log do `runClient`.
+
 ### Texturas
 
 Nunca edite os PNG à mão: mude `tools/generate_assets.py` e rode-o. Ele precisa do Pillow, que fica em um ambiente virtual ignorado pelo Git.
