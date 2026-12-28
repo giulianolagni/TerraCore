@@ -1,13 +1,15 @@
 package com.terraviva.forge;
 
+import com.terraviva.config.ClientConfig;
 import com.terraviva.config.ServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +40,7 @@ public final class ForgeBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private static final int STROKE_TICKS = 10;
+    private static final int CRACKLE_INTERVAL = 8;
 
     ForgeBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -112,18 +115,25 @@ public final class ForgeBlock extends BaseEntityBlock {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    /** Só é chamado no cliente, e por isso segue a config visual do jogador. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(LIT)) {
+        var visual = ClientConfig.INSTANCE.visual;
+        if (!state.getValue(LIT) || !visual.isEnabled()) {
             return;
         }
-        double x = pos.getX() + 0.5;
-        double z = pos.getZ() + 0.5;
-        if (random.nextInt(8) == 0) {
-            level.playLocalSound(x, pos.getY(), z, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1, 0.9F, false);
+        float volume = (float) visual.ambientSoundMultiplier.getAsDouble();
+        if (volume > 0 && random.nextInt(CRACKLE_INTERVAL) == 0) {
+            level.playLocalSound(pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, volume, 0.9F, false);
         }
-        double spread = 0.5;
-        level.addParticle(ParticleTypes.SMALL_FLAME, x + (random.nextDouble() - 0.5) * spread, pos.getY() + 1.02, z + (random.nextDouble() - 0.5) * spread, 0, 0.01, 0);
-        level.addParticle(ParticleTypes.SMOKE, x + (random.nextDouble() - 0.5) * spread, pos.getY() + 1.1, z + (random.nextDouble() - 0.5) * spread, 0, 0.03, 0);
+        int particles = (int) (visual.particleDensityMultiplier.getAsDouble() + random.nextDouble());
+        for (int i = 0; i < particles; i++) {
+            addEmber(level, pos, random, ParticleTypes.SMALL_FLAME, 0.01);
+            addEmber(level, pos, random, ParticleTypes.SMOKE, 0.03);
+        }
+    }
+
+    private static void addEmber(Level level, BlockPos pos, RandomSource random, ParticleOptions particle, double rise) {
+        level.addParticle(particle, pos.getX() + 0.25 + random.nextDouble() * 0.5, pos.getY() + 1.05, pos.getZ() + 0.25 + random.nextDouble() * 0.5, 0, rise, 0);
     }
 }

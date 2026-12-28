@@ -178,7 +178,7 @@ Só no inverno, abaixo de -3 °C, em plantas sobre terra arada com o céu acima.
 
 ### Estufa
 
-Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em que pelo menos metade do teto é da tag `terraviva:greenhouse_glazing` sob o céu. Nela é sempre época e não geia. Funciona com o módulo `shelter` desligado. Cada varredura vale por 10 segundos e serve a todas as plantas do cômodo.
+Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em que pelo menos metade do teto é da tag `terraviva:greenhouse_glazing` sob o céu. Nela é sempre época e não geia. Funciona com o módulo `shelter` desligado. Cada varredura vale por 10 segundos e serve a todas as plantas do cômodo. A tag também entra em `minecraft:cannot_support_snow_layer`: a neve bloqueia a luz e, acumulada no teto, anularia a estufa no inverno.
 
 ### Solo
 

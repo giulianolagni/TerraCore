@@ -30,6 +30,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -176,16 +177,22 @@ final class ItemTooltips {
             lines.add(Component.translatable("terraviva.tooltip.tempering", tempering.getTranslatedName(),
                     Math.round(ToolCare.durabilityBonus(stack) * 100)).withStyle(ChatFormatting.BLUE));
         }
-        double mining = ToolCare.miningBonus(stack);
-        if (mining > 0) {
-            lines.add(Component.translatable("terraviva.tooltip.tool_care", Math.round(ToolCare.damageBonus(stack) * 100), Math.round(mining * 100))
-                    .withStyle(ChatFormatting.BLUE));
+        if (stack.getAttributeModifiers().modifiers().stream().anyMatch(entry -> entry.attribute().is(Attributes.ATTACK_DAMAGE))) {
+            addBonus(lines, "terraviva.tooltip.damage_bonus", ToolCare.damageBonus(stack));
         }
+        addBonus(lines, "terraviva.tooltip.mining_bonus", ToolCare.miningBonus(stack));
         if (stack.has(ForgeContent.METAL_HEAT.get())) {
             float celsius = MetalHeat.celsius(stack, now);
             if (celsius >= ForgeMath.COLD_CELSIUS) {
                 lines.add(HotMetal.describe(celsius));
             }
+        }
+    }
+
+    private static void addBonus(List<Component> lines, String key, double bonus) {
+        long percent = Math.round(bonus * 100);
+        if (percent > 0) {
+            lines.add(Component.translatable(key, percent).withStyle(ChatFormatting.BLUE));
         }
     }
 

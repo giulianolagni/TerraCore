@@ -325,6 +325,7 @@
   "terraviva.tempering.too_cold": "Esfriou sem temperar: precisa de %s °C",
   "terraviva.tooltip.sharpness": "Fio: %s%%",
   "terraviva.tooltip.tempering": "Temperado em %s: +%s%% de durabilidade",
-  "terraviva.tooltip.tool_care": "+%s%% de dano, +%s%% de velocidade de mineração",
+  "terraviva.tooltip.damage_bonus": "+%s%% de dano de ataque",
+  "terraviva.tooltip.mining_bonus": "+%s%% de velocidade de mineração",
   "terraviva.tooltip.quenching_oil": "Despeje em um caldeirão para temperar metal quente"
 }

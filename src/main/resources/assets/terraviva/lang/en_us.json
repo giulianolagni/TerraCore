@@ -325,6 +325,7 @@
   "terraviva.tempering.too_cold": "It cooled without tempering: it needs %s °C",
   "terraviva.tooltip.sharpness": "Edge: %s%%",
   "terraviva.tooltip.tempering": "Tempered in %s: +%s%% durability",
-  "terraviva.tooltip.tool_care": "+%s%% damage, +%s%% mining speed",
+  "terraviva.tooltip.damage_bonus": "+%s%% attack damage",
+  "terraviva.tooltip.mining_bonus": "+%s%% mining speed",
   "terraviva.tooltip.quenching_oil": "Pour into a cauldron to quench hot metal"
 }

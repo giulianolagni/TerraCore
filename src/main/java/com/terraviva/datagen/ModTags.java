@@ -69,6 +69,8 @@ final class ModTags {
             // O vidro fumê bloqueia a luz, e por isso fica de fora.
             this.tag(Greenhouses.GLAZING).addTag(Tags.BlockItems.GLASS_BLOCKS_CHEAP.block()).addTag(Tags.BlockItems.GLASS_BLOCKS_COLORLESS.block())
                     .addTag(Tags.BlockItems.GLASS_PANES.block());
+            // A neve tapa a luz: acumulada no teto, faria a estufa falhar justamente no inverno.
+            this.tag(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).addTag(Greenhouses.GLAZING);
         }
 
         /** Cacau e fungo do Nether não estão em nenhuma estação, e por isso crescem o ano todo. */

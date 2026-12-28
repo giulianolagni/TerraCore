@@ -292,6 +292,24 @@ public final class SurfaceGameTests {
     }
 
     /** Planície com duas camadas de solo: a de baixo sustenta a água, a de cima é a superfície testada. */
+    @GameTest(skyAccess = true, batch = "surface_greenhouse_roof")
+    @EmptyTemplate("9x5x9")
+    @TestHolder(description = "A neve do inverno cobre o chão, mas não o teto de vidro, que escureceria as estufas")
+    static void snowSlidesOffGreenhouseRoofs(DynamicTest test) {
+        test.onGameTest(helper -> {
+            TestBiomes.set(helper, Biomes.SNOWY_PLAINS);
+            fillGround(helper, Blocks.DIRT);
+            for (Block roof : List.of(Blocks.GLASS, Blocks.STAINED_GLASS.white())) {
+                helper.setBlock(CENTER, roof);
+                visit(helper, CENTER, SeasonPhase.MID_WINTER, true, MANY);
+                helper.assertBlockPresent(Blocks.AIR, CENTER.above());
+            }
+            visit(helper, CENTER.east(2), SeasonPhase.MID_WINTER, true, MANY);
+            helper.assertBlockPresent(Blocks.SNOW, CENTER.east(2).above());
+            helper.succeed();
+        });
+    }
+
     @GameTest(skyAccess = true, batch = "surface_irrigation")
     @EmptyTemplate("9x5x9")
     @TestHolder(description = "Com a irrigação ampliada na config, a poça que alcança uma horta distante não evapora")
