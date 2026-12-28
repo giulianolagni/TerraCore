@@ -1,0 +1,9 @@
+STATUS: PASS
+COMMIT: 4e6ac05
+BUILD_TESTS: clean build verde; JUnit 325/325; GameTests 111/111; smoke test sem erros do mod no runServer (2 boots) e no jar em servidor NeoForge real, com cliente conectado
+JAR_PATH: C:\Users\giuli\Documents\projetos\giulianolagni\terraviva\terraviva-mod\build\libs\terraviva-neoforge-26.4.1-1.0.0.jar
+ITENS_ENTREGUES: versão 1.0.0 com a tag v1.0.0 e README completo
+Correção: o jar levava a pasta .cache do datagen; agora não leva, e não contém classes de gametest
+season get, forecast e disaster list conferidos no console (jar) e por RCON (runServer, cujo stdin não passa pelo Gradle)
+runServer isolado em run/server; passos do smoke test no CLAUDE.md
+ERROS_OU_PENDENCIAS: nenhum erro do mod. Restam avisos do jogo, do NeoForge (netty no DebugFile, igual sem o mod) e do ambiente; climate.humidityMultiplier e precipitationFrequencyMultiplier ainda sem efeito
