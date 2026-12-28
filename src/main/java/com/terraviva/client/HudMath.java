@@ -7,6 +7,8 @@ final class HudMath {
     static final int ICON = 16;
     /** Linhas transparentes acima e abaixo da gota, dentro do ícone. */
     private static final int DROP_MARGIN = 1;
+    /** Do centro da tela até o fim da barra de itens, com o espaço da mão secundária. */
+    private static final int HOTBAR_HALF_WIDTH = 91 + 29;
     private static final int ALERT_PERIOD_MILLIS = 1600;
     private static final double ALERT_MIN_ALPHA = 0.45;
 
@@ -18,6 +20,18 @@ final class HudMath {
         int x = anchor.isRight() ? screenWidth - offsetX - width : offsetX;
         int y = anchor.isBottom() ? screenHeight - offsetY - height : offsetY;
         return new Position(Math.clamp(x, 0, Math.max(0, screenWidth - width)), Math.clamp(y, 0, Math.max(0, screenHeight - height)));
+    }
+
+    /**
+     * Margem vertical de um painel que não pode cobrir a barra de itens. Nos cantos de baixo, um painel que chega até ela
+     * sobe para cima das barras de vida e fome; um estreito fica no canto. As medidas são em pixels da interface.
+     *
+     * @param reach      distância da borda lateral da tela ao fim do painel
+     * @param barsHeight altura ocupada pelas barras do jogo, a partir de baixo
+     */
+    static int clearOfHotbar(HudAnchor anchor, int screenWidth, int reach, int offsetY, int barsHeight) {
+        boolean overlaps = anchor.isBottom() && reach > screenWidth / 2 - HOTBAR_HALF_WIDTH;
+        return overlaps ? Math.max(offsetY, barsHeight) : offsetY;
     }
 
     /** Termômetro que representa a temperatura do ar. */

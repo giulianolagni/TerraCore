@@ -74,7 +74,7 @@ final class StatusHud {
             HudAnchor anchor = config.anchor.get();
             int offsetY = config.offsetY.getAsInt() + (anchor == HudAnchor.TOP_RIGHT ? effectIconsHeight(player) : 0);
             panel.draw(graphics, anchor, config.offsetX.getAsInt(), offsetY, (float) config.scale.getAsDouble(), opacity,
-                    config.showBackground.getAsBoolean());
+                    config.showBackground.getAsBoolean(), Math.max(minecraft.gui.hud.leftHeight, minecraft.gui.hud.rightHeight));
         }
     }
 

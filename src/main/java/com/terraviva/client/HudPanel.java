@@ -45,13 +45,20 @@ final class HudPanel {
         return this.rows.isEmpty();
     }
 
-    /** Desenha o painel. Nas âncoras à direita, os ícones ficam à direita do texto. */
-    void draw(GuiGraphicsExtractor graphics, HudAnchor anchor, int offsetX, int offsetY, float scale, double opacity, boolean background) {
+    /**
+     * Desenha o painel. Nas âncoras à direita, os ícones ficam à direita do texto.
+     *
+     * @param barsHeight altura das barras do jogo no meio da tela, que o painel não cobre
+     */
+    void draw(GuiGraphicsExtractor graphics, HudAnchor anchor, int offsetX, int offsetY, float scale, double opacity, boolean background,
+              int barsHeight) {
         int padding = background ? PADDING : 0;
         int width = this.rows.stream().mapToInt(this::rowWidth).max().orElse(0) + 2 * padding;
         int height = this.rows.size() * (ROW_HEIGHT + ROW_GAP) - ROW_GAP + 2 * padding;
+        int reach = offsetX + (int) Math.ceil(width * scale);
+        int clearOffsetY = HudMath.clearOfHotbar(anchor, graphics.guiWidth(), reach, offsetY, barsHeight);
         var position = HudMath.place(anchor, (int) (graphics.guiWidth() / scale), (int) (graphics.guiHeight() / scale), width, height,
-                (int) (offsetX / scale), (int) (offsetY / scale));
+                (int) (offsetX / scale), (int) (clearOffsetY / scale));
 
         graphics.pose().pushMatrix();
         graphics.pose().scale(scale);

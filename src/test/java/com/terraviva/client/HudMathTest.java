@@ -26,6 +26,15 @@ class HudMathTest {
     }
 
     @Test
+    void widePanelsRiseAboveTheHotbar() {
+        assertEquals(4, HudMath.clearOfHotbar(HudAnchor.BOTTOM_LEFT, 426, 90, 4, 49), "um painel estreito fica no canto");
+        assertEquals(49, HudMath.clearOfHotbar(HudAnchor.BOTTOM_LEFT, 426, 120, 4, 49));
+        assertEquals(49, HudMath.clearOfHotbar(HudAnchor.BOTTOM_RIGHT, 426, 170, 4, 49));
+        assertEquals(80, HudMath.clearOfHotbar(HudAnchor.BOTTOM_RIGHT, 426, 170, 80, 49), "a margem da config já bastava");
+        assertEquals(4, HudMath.clearOfHotbar(HudAnchor.TOP_LEFT, 426, 170, 4, 49));
+    }
+
+    @Test
     void thermometerRisesWithTheAir() {
         assertEquals("freezing", HudMath.thermometer(-12));
         assertEquals("freezing", HudMath.thermometer(0));

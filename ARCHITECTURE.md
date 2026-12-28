@@ -334,7 +334,7 @@ São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footp
 | Abrigo ventilado, vedado ou estufa; umidade; fumaça; ferimentos | Só o que vale no momento. Fumaça perigosa e ferimentos pulsam |
 | Desastre | Pulsa enquanto se aproxima e fica fixo durante o evento |
 
-- A posição vem de `anchor`, `offsetX`, `offsetY` e `scale`. O painel nunca sai da tela, e no canto superior direito desce para não cobrir os ícones de efeito do jogo.
+- A posição vem de `anchor`, `offsetX`, `offsetY` e `scale`. O painel nunca sai da tela, não cobre os ícones de efeito do jogo, no canto superior direito, e nos cantos de baixo sobe quando alcançaria a barra de itens.
 - `hydrationStyle` troca a gota do painel pelas dez gotas acima da fome (`HydrationBar`). `showNutrition` vem desligado.
 - Os ferimentos são lidos dos efeitos do próprio jogador, sem pacote novo.
 
