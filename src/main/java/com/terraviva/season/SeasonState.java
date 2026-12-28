@@ -31,6 +31,11 @@ public record SeasonState(boolean active, SeasonDate date, float temperatureOffs
         return this.date.phase();
     }
 
+    /** Posição no ciclo de calor do ano, de -1 (meio do inverno) a 1 (meio do verão). */
+    public double warmth() {
+        return SolarCycle.declination(this.date.yearProgress());
+    }
+
     /** Se o módulo está ligado e a estação atual é a informada. */
     public boolean is(Season season) {
         return this.active && this.phase().season() == season;

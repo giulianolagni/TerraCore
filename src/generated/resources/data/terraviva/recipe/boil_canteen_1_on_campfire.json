@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "group": "boil_water",
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "components": {
+      "terraviva:water_content": {
+        "sips": 1
+      }
+    },
+    "items": "terraviva:leather_canteen"
+  },
+  "result": {
+    "components": {
+      "terraviva:water_content": {
+        "purified": true,
+        "sips": 1
+      }
+    },
+    "id": "terraviva:leather_canteen"
+  }
+}

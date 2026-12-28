@@ -1,0 +1,27 @@
+{
+  "values": {
+    "#c:glass_blocks": 0.2,
+    "#c:glass_panes": 0.15,
+    "#minecraft:copper": 0.1,
+    "#minecraft:dirt": 0.6,
+    "#minecraft:logs": 0.65,
+    "#minecraft:planks": 0.55,
+    "#minecraft:terracotta": 0.45,
+    "#minecraft:wooden_doors": 0.45,
+    "#minecraft:wooden_slabs": 0.5,
+    "#minecraft:wooden_stairs": 0.5,
+    "#minecraft:wooden_trapdoors": 0.45,
+    "#minecraft:wool": 0.9,
+    "minecraft:bookshelf": 0.6,
+    "minecraft:gold_block": 0.1,
+    "minecraft:grass_block": 0.6,
+    "minecraft:hay_block": 0.85,
+    "minecraft:iron_block": 0.1,
+    "minecraft:iron_door": 0.1,
+    "minecraft:iron_trapdoor": 0.1,
+    "minecraft:mud_bricks": 0.6,
+    "minecraft:packed_mud": 0.6,
+    "minecraft:snow_block": 0.6,
+    "minecraft:snow_bricks": 0.6
+  }
+}

@@ -13,6 +13,7 @@ public final class HudConfig extends ConfigSection {
     public final ModConfigSpec.BooleanValue showSeason;
     public final ModConfigSpec.BooleanValue showAmbientTemperature;
     public final ModConfigSpec.BooleanValue showBodyStatus;
+    public final ModConfigSpec.BooleanValue showNutrition;
     public final ModConfigSpec.BooleanValue showDisasterWarnings;
 
     public HudConfig(ModConfigSpec.Builder builder) {
@@ -31,8 +32,10 @@ public final class HudConfig extends ConfigSection {
                 .define("showSeason", true);
         this.showAmbientTemperature = option(builder, "showAmbientTemperature", "Whether to show the ambient temperature.")
                 .define("showAmbientTemperature", true);
-        this.showBodyStatus = option(builder, "showBodyStatus", "Whether to show body temperature, thirst and health conditions.")
+        this.showBodyStatus = option(builder, "showBodyStatus", "Whether to show body temperature, shelter, smoke and thirst.")
                 .define("showBodyStatus", true);
+        this.showNutrition = option(builder, "showNutrition", "Whether to show the nutrition groups.")
+                .define("showNutrition", true);
         this.showDisasterWarnings = option(builder, "showDisasterWarnings", "Whether to show disaster warnings.")
                 .define("showDisasterWarnings", true);
         builder.pop();

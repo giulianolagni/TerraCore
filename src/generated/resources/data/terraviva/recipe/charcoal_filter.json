@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:charcoal",
+    "minecraft:charcoal",
+    "minecraft:sand",
+    "minecraft:gravel",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "terraviva:charcoal_filter"
+  }
+}

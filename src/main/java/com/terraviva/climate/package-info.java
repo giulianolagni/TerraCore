@@ -1,5 +1,5 @@
 /**
- * Temperatura ambiente, umidade, vento e precipitação por posição, derivados de bioma, altitude e estação.
+ * Temperatura do ar por posição, derivada de bioma, altitude, estação, horário e precipitação.
  */
 @NullMarked
 package com.terraviva.climate;

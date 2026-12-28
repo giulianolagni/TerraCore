@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terraviva:block/icebox_bottom",
+    "side": "terraviva:block/icebox_side",
+    "top": "terraviva:block/icebox_top"
+  }
+}

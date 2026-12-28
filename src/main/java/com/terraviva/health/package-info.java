@@ -1,5 +1,5 @@
 /**
- * Sede, doenças, ferimentos e recuperação do jogador.
+ * Sede e água não tratada. Também atualiza as necessidades do jogador e as envia ao cliente.
  */
 @NullMarked
 package com.terraviva.health;

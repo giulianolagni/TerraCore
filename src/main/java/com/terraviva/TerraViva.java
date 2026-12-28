@@ -3,7 +3,12 @@ package com.terraviva;
 import com.terraviva.command.TerraVivaCommand;
 import com.terraviva.config.ClientConfig;
 import com.terraviva.config.ServerConfig;
+import com.terraviva.core.ModEffects;
+import com.terraviva.food.FoodModule;
+import com.terraviva.health.VitalsTicker;
 import com.terraviva.season.SeasonTicker;
+import com.terraviva.shelter.Shelters;
+import com.terraviva.thermal.BodyTemperature;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -20,7 +25,12 @@ public final class TerraViva {
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
+        ModEffects.register(modBus);
         SeasonTicker.register(modBus);
+        Shelters.register(modBus);
+        BodyTemperature.register(modBus);
+        FoodModule.register(modBus);
+        VitalsTicker.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraVivaCommand::register);
     }
 

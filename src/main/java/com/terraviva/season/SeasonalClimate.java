@@ -33,14 +33,18 @@ public final class SeasonalClimate {
                 && !biome.is(Tags.Biomes.IS_CAVE);
     }
 
+    /** Temperatura da posição, com a altitude e a estação. */
+    public static float temperature(Level level, Biome biome, BlockPos pos, SeasonState state) {
+        return applySeason(((BiomeInvoker) (Object) biome).terraviva$getTemperature(pos, level.getSeaLevel()), state);
+    }
+
     /**
-     * Temperatura da posição, com a altitude e a estação.
+     * Soma a variação da estação a uma temperatura natural.
      *
      * <p>O começo da primavera é tão frio quanto o do inverno, porque a curva do ano é simétrica. Para que a primavera
      * seja sempre de degelo, nela a estação não leva abaixo do congelamento um lugar que não é frio por natureza.
      */
-    public static float temperature(Level level, Biome biome, BlockPos pos, SeasonState state) {
-        float natural = ((BiomeInvoker) (Object) biome).terraviva$getTemperature(pos, level.getSeaLevel());
+    public static float applySeason(float natural, SeasonState state) {
         float seasonal = natural + state.temperatureOffset();
         return state.is(Season.SPRING) && natural >= FREEZING ? Math.max(seasonal, FREEZING) : seasonal;
     }

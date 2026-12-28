@@ -2,26 +2,27 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 1):** o módulo `season` está completo: calendário, duração do dia, efeitos no mundo, cores, comandos e HUD da estação. Os demais módulos têm só a config. As tabelas marcadas como *planejado* são o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 2):** estão completos os módulos `season`, `shelter`, `thermal` e `food`; de `climate`, a temperatura do ar; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Registros, attachments, rede e contratos compartilhados | — |
+| `core` | Efeitos de estado, dano, versão da rede e contratos compartilhados | — |
 | `config` | Specs do servidor e do cliente | `season` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, umidade, vento, precipitação | `season` |
 | `shelter` | Ambientes fechados, isolamento, fontes de calor | `core` |
 | `thermal` | Temperatura corporal do jogador | `climate`, `shelter` |
-| `food` | Deterioração, conservação, nutrição | `climate` |
+| `food` | Deterioração, conservação, nutrição | `season`, `climate` |
 | `agriculture` | Crescimento, solo, irrigação, geada | `season`, `climate` |
 | `forge` | Aquecimento e têmpera de metais | `core` |
 | `disaster` | Agenda e execução de desastres | `season`, `climate` |
 | `ecology` | Populações, migração, vegetação | `season`, `climate` |
-| `health` | Sede, doenças, ferimentos | `thermal`, `food` |
+| `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
 | `command` | Comandos `/terraviva` | todos |
+| `datagen` | Receitas, loot, tags, data maps e modelos (só em `runData`) | todos |
 
 Regras:
 
@@ -39,42 +40,42 @@ Regras:
 | Uma regra ajustável | Config |
 | Um valor por bloco, item ou bioma que datapacks devem poder mudar | Data map do NeoForge |
 
-## DataComponents (planejado)
+## DataComponents
 
-São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados em `core` por `DeferredRegister.createDataComponents`.
+São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados pelo próprio módulo com `DeferredRegister.createDataComponents`.
 
-| Id | Conteúdo | Módulo |
-|---|---|---|
-| `terraviva:freshness` | Instante de criação e deterioração acumulada | `food` |
-| `terraviva:preservation` | Métodos aplicados: salgado, defumado, seco | `food` |
-| `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` |
-| `terraviva:forge_quality` | Qualidade e bônus do item forjado | `forge` |
-| `terraviva:insulation` | Isolamento contra frio e calor | `thermal` |
-| `terraviva:water_content` | Volume e pureza da água em recipientes | `health` |
+| Id | Conteúdo | Módulo | Estado |
+|---|---|---|---|
+| `terraviva:freshness` | Instante de origem, idade acumulada e ritmo | `food` | implementado |
+| `terraviva:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
+| `terraviva:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
+| `terraviva:water_content` | Goles e pureza da água | `health` | implementado |
+| `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` | planejado |
+| `terraviva:forge_quality` | Qualidade e bônus do item forjado | `forge` | planejado |
 
-- **O estado é calculado sob demanda.** `freshness` e `metal_heat` guardam um instante e derivam o valor atual ao ler. Atualizar o componente a cada tick causaria tráfego de rede e animação do item na mão.
-- **O instante é arredondado.** Pilhas com componentes diferentes não se juntam; arredondar a criação para blocos de algumas horas do jogo mantém os alimentos empilháveis.
+- **O estado é calculado sob demanda.** `freshness` guarda um instante e deriva o valor atual ao ler; `metal_heat` fará o mesmo. Atualizar o componente a cada tick causaria tráfego de rede e animação do item na mão.
+- **O instante é arredondado.** Pilhas com componentes diferentes não se juntam; a origem cai em uma grade de 1000 ticks, sempre para mais velho, para que alimentos parecidos continuem empilháveis.
 
-## Data Attachments (planejado)
+## Data Attachments
 
-Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `serialize(MapCodec)`; "sincronizado" usa `sync(...)`.
+Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `serialize(MapCodec)`.
 
-| Alvo | Id | Conteúdo | Persistente | Sincronizado |
+| Alvo | Id | Conteúdo | Persistente | Estado |
 |---|---|---|---|---|
-| Chunk | `terraviva:seasonal_mud` (**implementado**) | Lama da primavera e o bloco original de cada posição | sim | não |
-| Chunk | `terraviva:soil` | Nutrientes e umidade por posição de cultivo | sim | não |
-| Chunk | `terraviva:ecology` | População e vegetação da região | sim | não |
-| Chunk | `terraviva:climate_cache` | Temperatura e umidade base calculadas | não | não |
-| Level | `terraviva:weather` | Vento, frente de precipitação, anomalia térmica | sim | todos na dimensão |
-| Level | `terraviva:disasters` | Desastres ativos e próximo agendamento | sim | não |
-| Jogador | `terraviva:body_temperature` | Temperatura corporal e umidade das roupas | sim | só o próprio jogador |
-| Jogador | `terraviva:vitals` | Sede, doenças e ferimentos | sim | só o próprio jogador |
-| Jogador | `terraviva:nutrition` | Histórico recente da dieta | sim, com `copyOnDeath` | só o próprio jogador |
-| Jogador | `terraviva:shelter` | Resultado da última varredura do ambiente | não | só o próprio jogador |
+| Chunk | `terraviva:seasonal_mud` | Lama da primavera e o bloco original de cada posição | sim | implementado |
+| Jogador | `terraviva:body_temperature` | Temperatura corporal, umidade das roupas e estágio | sim | implementado |
+| Jogador | `terraviva:hydration` | Hidratação, de 0 a 20 | sim | implementado |
+| Jogador | `terraviva:nutrition` | Reserva de cada grupo de alimentos | sim, com `copyOnDeath` | implementado |
+| Jogador | `terraviva:shelter` | Última varredura do ambiente e exposição à fumaça | não | implementado |
+| Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
+| Chunk | `terraviva:soil` | Nutrientes e umidade por posição de cultivo | sim | planejado |
+| Chunk | `terraviva:ecology` | População e vegetação da região | sim | planejado |
+| Level | `terraviva:weather` | Vento, frente de precipitação, anomalia térmica | sim | planejado |
+| Level | `terraviva:disasters` | Desastres ativos e próximo agendamento | sim | planejado |
 
-- `body_temperature` e `vitals` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
-- Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado e dispara a sincronização.
-- Para enviar só ao dono, o predicado de `sync` é `(holder, player) -> holder == player`.
+- `body_temperature` e `hydration` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
+- Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
+- O estado do jogador não usa `sync(...)`: ele muda em frações a cada segundo. `VitalsPayload` reúne tudo arredondado e só é enviado quando algum valor visível muda.
 
 ## Estações (implementado)
 
@@ -112,20 +113,59 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 |---|---|
 | `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação esfriou o bioma: na lógica, no desenho e nos caldeirões |
 | `BiomeInvoker` | Lê a temperatura corrigida pela altitude, que é privada |
+| `CompoundContainerAccessor` | Lê as duas metades de um baú duplo, que são privadas, para achar o lugar de cada uma |
 
 ### Cliente
 
 - `SeasonalColors` registra `ColorResolver` próprios para grama, folhas e bétula. Abeto, selva, acácia e mangue não mudam. A cor avança em 96 passos por ano, e os chunks são redesenhados aos poucos.
 - `AutumnLeaves` solta folhas e alterna calmaria e rajadas de vento.
-- `SeasonHud` mostra a estação e a data.
+- `StatusHud` mostra a estação, a data e o estado do corpo; `HydrationBar`, as gotas acima da fome.
+
+## Corpo, abrigo e alimentos (implementado)
+
+`VitalsTicker` (`health`) atualiza cada jogador na ordem das dependências: ar → abrigo → corpo → fumaça → sede → dieta. As regras comuns dos efeitos nocivos, como ignorar criativo e espectador, ficam em `core.Hardship`.
+
+### Temperatura do ar
+
+`Climate.airTemperature` devolve graus Celsius: bioma, altitude, estação, horário, precipitação e sol. Embaixo da terra ela tende a 12 °C. Cavernas com bioma próprio (`c:is_cave`), o Nether e o End não têm estação nem horário. `Climate.typicalTemperature` é a versão sem estação, horário e clima, para o que é calculado raramente.
+
+### Temperatura corporal
+
+- O corpo caminha devagar até um equilíbrio (`BodyMath`). Entre 10 °C e 30 °C não há efeito, e a recuperação é três vezes mais rápida que a piora.
+- A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terraviva:clothing/*` mais o componente do forro. Estar molhado esfria.
+- São três estágios de frio e três de calor. Só o último fere, e o tipo de dano é próprio.
+
+### Abrigo e fumaça
+
+- `RoomScan` faz uma busca em largura pelo ar, barrada pelas faces cheias da forma de colisão. A tag `terraviva:airtight` cobre blocos que vedam sem encher a face, como vidraças.
+- Uma célula que vê o céu é uma abertura, e a busca não continua por ela. Um poço vertical conta como chaminé; as demais aberturas, como vão. Acima de 4 chaminés ou 2 vãos, ou do volume máximo, é ar livre.
+- O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está a até 5 blocos.
+- A fumaça sai por uma chaminé ou por qualquer abertura 2 blocos acima do fogo; com só uma abertura baixa, fica 30%. A exposição sobe aos poucos, causa tosse a partir de 40% e só fere em 100%.
+- Um cômodo varrido serve a todos que estão nele até vencer `scanIntervalTicks`.
+
+### Deterioração
+
+- `SpoilageClock` (`SavedData` `terraviva:spoilage_clock`) é um relógio mundial que já embute a estação e a config: anda a 1,5 no meio do verão e a 0,5 no do inverno. Por isso a comida em chunks descarregados envelhece sem ser visitada.
+- Cada pilha guarda o próprio ritmo, que depende do lugar (clima típico e porão) e da conservação. Ele é atualizado no inventário a cada 5 segundos e, nos baús, ao abrir e fechar.
+- **Porão:** um recipiente da tag `terraviva:food_storage` a pelo menos `cellarMinDepth` blocos da superfície e sem luz do céu.
+- **Barril de salga** e **defumador** aplicam `preservation` aos itens de `terraviva:saltable` e `terraviva:smokable`. Os dois métodos se somam.
+- **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos.
+- O que vence vira `spoiled_food`. Pilhas de idade parecida são igualadas pela média, para continuarem empilháveis.
+
+### Sede e nutrição
+
+- Em repouso e clima ameno, a hidratação dura cerca de um dia; correr, o calor e o mal-estar a gastam mais depressa. Só a desidratação total fere.
+- Água crua tem 30% de chance de mal-estar. Ferver o cantil ou a garrafa (fornalha, defumador, fogueira) ou usar o filtro de carvão a torna segura.
+- Quatro grupos (`terraviva:nutrition/*`) têm uma reserva de 0 a 100. Com dois grupos a partir de 30 há mais velocidade; com três, também resistência térmica; com quatro, também regeneração leve. Dieta pobre não tem punição.
 
 ## Rede
-
-O estado do jogador e da dimensão viaja pela sincronização dos attachments. Pacotes próprios cobrem só o que não é um attachment:
 
 | Payload | Direção | Quando |
 |---|---|---|
 | `terraviva:season_sync` (**implementado**) | servidor → cliente | Login e mudança de dia, fase ou config da estação |
+| `terraviva:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, fumaça, sede ou nutrição do próprio jogador |
+| `terraviva:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
+| `terraviva:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
 | `terraviva:disaster_warning` | servidor → cliente | Início do aviso |
 | `terraviva:disaster_effect` | servidor → cliente | Tremor, som e partículas para jogadores próximos |
 | `terraviva:forge_strike` | cliente → servidor | Golpe do martelo na bigorna |
@@ -134,24 +174,32 @@ O estado do jogador e da dimensão viaja pela sincronização dos attachments. P
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
 - O servidor valida todo pacote recebido: distância, item na mão, taxa de envio e módulo ativado.
 
-## Blocos, itens e entidades (planejado)
+## Blocos, itens e entidades
 
 Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os liga ao barramento no seu método `register`, chamado pelo construtor de `TerraViva`. Assim `core` não depende dos módulos.
 
-| Módulo | Blocos | Itens | Entidades |
-|---|---|---|---|
-| `season` | Calendário de parede | Calendário | — |
-| `climate` | Estação meteorológica | Termômetro | — |
-| `food` | Defumador, varal de secagem, câmara fria | Sal, alimentos conservados | — |
-| `agriculture` | Composteira de solo, aspersor | Fertilizantes, medidor de solo | — |
-| `forge` | Forja, bigorna de forja, tanque de têmpera | Martelo, tenaz, peças de metal | — |
-| `disaster` | — | — | Tornado |
-| `thermal` | — | Roupas de frio e de calor | — |
-| `health` | Filtro de água | Cantil, bandagens, remédios | — |
+| Módulo | Implementado | Planejado |
+|---|---|---|
+| `season` | — | Calendário de parede e de mão |
+| `climate` | — | Estação meteorológica, termômetro |
+| `food` | Barril de salga, defumador aprimorado, caixa de gelo, sal, comida estragada | Varal de secagem |
+| `thermal` | Forros de lã (frio) e de cana (calor), por receita | Roupas próprias |
+| `health` | Cantil de couro, filtro de carvão | Bandagens, remédios |
+| `agriculture` | — | Composteira de solo, aspersor, fertilizantes, medidor de solo |
+| `forge` | — | Forja, bigorna de forja, tanque de têmpera, martelo, tenaz, peças de metal |
+| `disaster` | — | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
-- Isolamento de materiais, calor emitido, validade e estação de cultivo ficam em data maps. Assim datapacks dão suporte a outros mods sem código.
-- Receitas, loot, tags e modelos são gerados por `runData` em `src/generated/resources`.
+- Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo seguirá o mesmo caminho.
+- Receitas, loot, tags, data maps, tipos de dano e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
+
+| Data map | Chave | Valor |
+|---|---|---|
+| `terraviva:thermal_block` | bloco | Graus somados ao ambiente e fumaça emitida (1 é uma fogueira) |
+| `terraviva:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
+| `terraviva:shelf_life` | item | Validade em dias; sem valor, não estraga |
+| `terraviva:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
+| `terraviva:hydration` | item | Pontos de hidratação ao consumir |
 
 ## Configuração (implementado)
 
@@ -163,7 +211,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje as opções de `season`, `hud` (posição e `showSeason`) e `visual` (exceto `cameraShakeMultiplier`). As demais esperam o módulo correspondente.
+- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier`, `windStrengthMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; `hud.showDisasterWarnings`; e as seções `agriculture`, `forge`, `disaster` e `ecology`.
 - A tela de config do NeoForge está registrada em `TerraVivaClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.

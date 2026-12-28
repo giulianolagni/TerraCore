@@ -3,6 +3,7 @@
   "package": "com.terraviva.mixin",
   "mixins": [
     "BiomeInvoker",
+    "CompoundContainerAccessor",
     "LevelMixin",
     "ServerLevelMixin"
   ],

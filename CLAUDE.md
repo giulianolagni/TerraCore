@@ -115,6 +115,9 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `ChunkPos` é um record: use `x()` e `z()`.
 - Os `EntityType` vanilla ficam em `EntityTypes`. Há chaves prontas em `BlockIds`, `ItemIds` e `EntityTypeIds`.
 - `Level#random` é protegido: use `level.getRandom()`.
+- `Mth.clamp` não existe: use `Math.clamp`.
+- Itens e blocos coloridos ou de cobre são coleções: `Items.WOOL.white()`, `Blocks.COPPER_BLOCK.weathering().unaffected()`.
+- Tags comuns a blocos e itens (`CHESTS`, `BARRELS`, `GLASS_PANES`) ficam em `Tags.BlockItems.X`, com `.block()` e `.item()`.
 
 ### Config
 - `ModConfig.Type` tem `LOCAL`, `CLIENT`, `SYNCED` e `STARTUP`. **`SERVER` virou `SYNCED` e `COMMON` virou `LOCAL`.**
@@ -124,20 +127,23 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 ### GUI e HUD
 - `GuiGraphics` → `GuiGraphicsExtractor`. `render*`/`draw*` viraram `extract*`: `Screen#extractRenderState(GuiGraphicsExtractor)`, sem mouse nem partial tick nos parâmetros. Use `graphics.mouseX()`, `mouseY()` e `partialTicks()`.
 - `drawString` → `text`, `drawCenteredString` → `centeredText`, `renderOutline` → `outline`, `hLine` → `horizontalLine`, `renderItem` → `item`.
-- `blit` e `blitSprite` recebem um `GuiPipeline` (ex.: `GuiPipeline.TEXTURED`). `pose()` é uma `Matrix3x2fStack` 2D.
+- `blit` e `blitSprite` recebem um `GuiPipeline` (ex.: `GuiPipeline.TEXTURED`), de `net.minecraft.client.gui`. `pose()` é uma `Matrix3x2fStack` 2D.
 - HUD: `RegisterHudLayersEvent`, `HudLayer#render(GuiGraphicsExtractor)` e `VanillaHudLayers`. **Os antigos `RegisterGuiLayersEvent`, `LayeredDraw.Layer` e `VanillaGuiLayers` não existem.**
-- `Minecraft#screen` → `minecraft.gui.screen()`. O HUD vanilla fica em `minecraft.gui.hud`.
+- `Minecraft#screen` → `minecraft.gui.screen()`. O HUD vanilla fica em `minecraft.gui.hud`; some a altura da sua barra em `rightHeight` ou `leftHeight`.
 
 ### Itens e DataComponents
 - `ItemStackTemplate` é a versão imutável de `ItemStack`, usada em receitas, loot e codecs. Converta com `create()` e `ItemStackTemplate.fromNonEmptyStack(stack)`. As duas implementam `ItemInstance`.
 - Componentes são ligados ao `Holder` no carregamento dos dados. Para valores que dependem de registros de datapack, use `Item.Properties#delayedComponent` ou `delayedHolderComponent`.
 - Registro: `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID)` com `registerComponentType(nome, builder -> ...)`.
 - `Item#appendHoverText` recebe também `TooltipDisplay` e um `Consumer<Component>` no lugar da lista.
-- Combustível, compostagem e comida de aldeão são componentes: `COOKING_FUEL`, `COMPOSTABLE`, `VILLAGER_FOOD`.
+- Combustível, compostagem e comida de aldeão são componentes: `COOKING_FUEL`, `COMPOSTABLE`, `VILLAGER_FOOD`. A duração do combustível é lida com `ResolvableInt.getFromItem(..., CookingFuel::burnTime)`.
 
 ### Registros
 - `DeferredRegister.Blocks#registerBlock` e `Items#registerItem` definem o id nas `Properties`. Ao registrar com `register`, chame `setId` por conta própria.
 - `SoundType` → `BlockSoundSet`, registro de datapack: `Block.Properties#sound(ResourceKey<BlockSoundSet>)`.
+- `BlockEntityType` é criado com `new BlockEntityType<>(fábrica, Set.of(bloco))`, sem builder.
+- Data map: `stack.typeHolder().getData(tipo)`.
+- Caldeirão: `RegisterCauldronInteractionEvent.Interaction`, com o id `minecraft:water`.
 - Fluidos: uma única instância de `Fluid` representa fonte e fluxo.
 - Renderers, telas de menu e partículas têm registros próprios do cliente (`BuiltInClientRegistries`).
 
@@ -178,6 +184,10 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - Tipos de condição e função de loot são registros de `MapCodec`, sem `LootItemFunctionType`.
 - No JSON de loot, o pool usa `condition` (objeto único), não `conditions` (lista).
 
+### Datagen
+- Receitas, loot e registros de datapack são gerados em `GatherDataRegistryEntriesEvent`; tags, data maps e modelos, em `GatherDataEvent.Client`. Veja `TerraVivaDatagen`.
+- Rode `runData` depois de mudar algo em `datagen` e versione `src/generated/resources`.
+
 ### GameTests
 - A anotação `@GameTest` do Minecraft acabou. Os testes são registros (`TEST_FUNCTION`, `TEST_INSTANCE`, `TEST_ENVIRONMENT`).
 - Usamos as anotações do testframework do NeoForge, `net.neoforged.testframework.gametest.GameTest`. Veja "Testes".
@@ -197,6 +207,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - **O mundo dos GameTests é um deserto** (temperatura 2,0, sem chuva). Testes de clima devem trocar o bioma com `TestBiomes.set`, ou passam sem provar nada.
 - O céu do teste é fechado por padrão: use `@GameTest(skyAccess = true)` no que depende dele.
 - `ExtendedGameTestHelper#blocksBetween` recebe tamanhos, não a posição final, e devolve posições **absolutas**. Para posições relativas, use `BlockPos.betweenClosedStream`.
+- `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
+- Jogadores de teste vêm de `TestPlayers`. Para simular o fim de uma refeição, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Um teste que muda o calendário ou outro estado global roda em um `batch` próprio e o restaura com `helper.addEndListener`.
 - Um teste que altera a config deve restaurar o valor em um `finally`: os testes do mesmo lote compartilham o servidor.
 

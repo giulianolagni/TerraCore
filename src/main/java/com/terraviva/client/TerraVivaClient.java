@@ -1,6 +1,10 @@
 package com.terraviva.client;
 
 import com.terraviva.TerraViva;
+import com.terraviva.datagen.TerraVivaDatagen;
+import com.terraviva.food.SpoilageClock;
+import com.terraviva.food.SpoilageClockPayload;
+import com.terraviva.health.VitalsPayload;
 import com.terraviva.season.SeasonState;
 import com.terraviva.season.SeasonSyncPayload;
 import com.terraviva.season.Seasons;
@@ -25,18 +29,26 @@ public final class TerraVivaClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         SeasonalColors.register(modBus);
+        TerraVivaDatagen.register(modBus);
         modBus.addListener(TerraVivaClient::registerPayloadHandlers);
         modBus.addListener(TerraVivaClient::registerHudLayers);
         NeoForge.EVENT_BUS.addListener(TerraVivaClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(TerraVivaClient::onLogout);
+        NeoForge.EVENT_BUS.addListener(ItemTooltips::onTooltip);
+        NeoForge.EVENT_BUS.addListener(Shivering::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(HandDrinking::onRightClickEmpty);
+        NeoForge.EVENT_BUS.addListener(HandDrinking::onRightClickBlock);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(SeasonSyncPayload.TYPE, (payload, context) -> Seasons.setClientState(payload.state()));
+        event.register(VitalsPayload.TYPE, (payload, context) -> ClientVitals.set(payload));
+        event.register(SpoilageClockPayload.TYPE, (payload, context) -> SpoilageClock.setClientNow(payload.now()));
     }
 
     private static void registerHudLayers(RegisterHudLayersEvent event) {
-        event.registerBelow(VanillaHudLayers.CHAT, TerraViva.id("season"), SeasonHud::render);
+        event.registerBelow(VanillaHudLayers.CHAT, TerraViva.id("status"), StatusHud::render);
+        event.registerAbove(VanillaHudLayers.FOOD_LEVEL, TerraViva.id("hydration"), HydrationBar::render);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -49,6 +61,8 @@ public final class TerraVivaClient {
 
     private static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         Seasons.setClientState(SeasonState.INACTIVE);
+        ClientVitals.set(null);
+        SpoilageClock.setClientNow(0);
         SeasonalColors.clear();
         AutumnLeaves.clear();
     }

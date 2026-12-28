@@ -15,7 +15,7 @@ public final class VisualConfig extends ConfigSection {
                 .defineInRange("seasonalTintMultiplier", 1.0, 0.0, 2.0);
         this.particleDensityMultiplier = option(builder, "particleDensityMultiplier", "Scales the amount of TerraViva particles. 1.0 = default.")
                 .defineInRange("particleDensityMultiplier", 1.0, 0.0, 4.0);
-        this.cameraShakeMultiplier = option(builder, "cameraShakeMultiplier", "Scales camera shake during disasters. 0 disables it. 1.0 = default.")
+        this.cameraShakeMultiplier = option(builder, "cameraShakeMultiplier", "Scales camera shake from shivering and disasters. 0 disables it. 1.0 = default.")
                 .defineInRange("cameraShakeMultiplier", 1.0, 0.0, 2.0);
         this.ambientSoundMultiplier = option(builder, "ambientSoundMultiplier", "Scales the volume of TerraViva ambient sounds. 1.0 = default.")
                 .defineInRange("ambientSoundMultiplier", 1.0, 0.0, 2.0);

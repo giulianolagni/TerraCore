@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#c:glass_panes",
+    "#c:chests",
+    "minecraft:farmland",
+    "minecraft:dirt_path",
+    "minecraft:soul_sand",
+    "minecraft:mud",
+    "minecraft:honey_block"
+  ]
+}

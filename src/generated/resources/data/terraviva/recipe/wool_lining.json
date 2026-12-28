@@ -1,0 +1,8 @@
+{
+  "type": "terraviva:line_clothing",
+  "insulation": {
+    "cold": 3.0,
+    "heat": -1.0
+  },
+  "lining": "#minecraft:wool"
+}

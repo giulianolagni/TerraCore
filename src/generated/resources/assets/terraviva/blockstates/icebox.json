@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cold=false": {
+      "model": "terraviva:block/icebox"
+    },
+    "cold=true": {
+      "model": "terraviva:block/icebox_cold"
+    }
+  }
+}

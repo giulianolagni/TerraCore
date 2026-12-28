@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:campfire",
+    "L": "#minecraft:logs",
+    "S": "minecraft:smoker"
+  },
+  "pattern": [
+    "CCC",
+    "LSL",
+    "LFL"
+  ],
+  "result": {
+    "id": "terraviva:improved_smoker"
+  }
+}
