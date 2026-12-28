@@ -9,6 +9,7 @@ import com.terracore.engineering.EngineeringContent;
 import com.terracore.food.FoodContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import java.util.List;
@@ -60,6 +61,7 @@ public enum AlmanacTopic {
     DISASTERS(item(DisasterContent.WEATHER_STATION), config -> config.disaster,
             section("forecast", item(DisasterContent.BAROMETER)),
             section("station", item(DisasterContent.WEATHER_STATION)),
+            section("instruments", item(InstrumentContent.WEATHERVANE)),
             section("monsoon", sprite("monsoon")),
             section("heat_wave", sprite("heat_wave")),
             section("gale", sprite("gale")),

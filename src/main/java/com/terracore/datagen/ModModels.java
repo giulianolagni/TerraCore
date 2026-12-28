@@ -19,6 +19,10 @@ import com.terracore.food.IceboxBlock;
 import com.terracore.forge.ForgeBlock;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
+import com.terracore.instrument.InstrumentContent;
+import com.terracore.instrument.ThermometerMath;
+import com.terracore.instrument.WallCalendarBlock;
+import com.terracore.instrument.WallThermometerBlock;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.TentBlock;
 import com.terracore.thermal.ClothingContent;
@@ -46,6 +50,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Modelos de blocos e itens. */
@@ -74,6 +79,9 @@ final class ModModels extends ModelProvider {
         flat(items, DisasterContent.BAROMETER);
         flat(items, DisasterContent.SNOW_BOOTS);
         flat(items, DisasterContent.SKIS);
+        createWeathervane(blocks, InstrumentContent.WEATHERVANE.get());
+        createWallCalendar(blocks, InstrumentContent.WALL_CALENDAR.get());
+        createWallThermometer(blocks, InstrumentContent.WALL_THERMOMETER.get());
         createReinforcedCampfire(blocks, EngineeringContent.REINFORCED_CAMPFIRE.get());
         createBrickOven(blocks, EngineeringContent.BRICK_OVEN.get());
         createWaterWheel(blocks, EngineeringContent.WATER_WHEEL.get());
@@ -117,6 +125,59 @@ final class ModModels extends ModelProvider {
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(condenser)
                 .with(PropertyDispatch.initial(LightningCondenserBlock.CHARGE).generate(charge -> charge == 0 ? empty : charged))
                 .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
+    }
+
+    /** Só o mastro: a seta gira e é desenhada pelo renderizador da entidade de bloco. O norte do mastro não depende de como ele foi posto. */
+    private static void createWeathervane(BlockModelGenerators blocks, Block vane) {
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(vane, model("weathervane")));
+        blocks.registerSimpleFlatItemModel(vane.asItem());
+    }
+
+    /** Uma folha por fase do ano, mais a em branco. */
+    private static void createWallCalendar(BlockModelGenerators blocks, Block calendar) {
+        ModelTemplate template = new ModelTemplate(Optional.of(TerraCore.id("block/template_wall_calendar")), Optional.empty(), TextureSlot.FRONT, TextureSlot.SIDE);
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(calendar)
+                .with(PropertyDispatch.initial(WallCalendarBlock.PAGE).generate(page -> BlockModelGenerators.plainVariant(
+                        template.createWithSuffix(calendar, "_page_" + page, new TextureMapping()
+                                .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(calendar, "_page_" + page))
+                                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(calendar, "_side")), blocks.modelOutput))))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(calendar.asItem());
+    }
+
+    /** A coluna cresce com a leitura e muda de cor do frio para o calor. */
+    private static void createWallThermometer(BlockModelGenerators blocks, Block thermometer) {
+        TextureSlot fluid = TextureSlot.create("fluid");
+        TextureMapping textures = new TextureMapping().put(TextureSlot.FRONT, TextureMapping.getBlockTexture(thermometer))
+                .put(fluid, TextureMapping.getBlockTexture(thermometer, "_fluid"))
+                .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(thermometer));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(thermometer)
+                .with(PropertyDispatch.initial(WallThermometerBlock.READING).generate(reading -> BlockModelGenerators.plainVariant(
+                        thermometerModel(fluid, reading).createWithSuffix(thermometer, "_" + reading, textures, blocks.modelOutput))))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(thermometer.asItem());
+    }
+
+    private static ModelTemplate thermometerModel(TextureSlot fluid, int reading) {
+        float top = 4.5F + 9.5F * reading / ThermometerMath.MAX_READING;
+        // A textura do líquido tem cinco faixas de cor, uma ao lado da outra.
+        int strip = 3 * thermometerColor(reading);
+        return ExtendedModelTemplateBuilder.builder().parent(Identifier.withDefaultNamespace("block/block"))
+                .requiredTextureSlot(TextureSlot.FRONT).requiredTextureSlot(fluid).requiredTextureSlot(TextureSlot.PARTICLE)
+                .element(board -> board.from(5, 1, 15).to(11, 15, 16).textureAll(TextureSlot.FRONT)
+                        .face(Direction.NORTH, face -> face.uvs(5, 1, 11, 15)))
+                .element(column -> column.from(7, 2, 14.9F).to(9, top, 15)
+                        .face(Direction.NORTH, face -> face.uvs(strip, 16 - top, strip + 2, 14).texture(fluid)))
+                .build();
+    }
+
+    /** Congelante até -4 °C, frio até 8 °C, ameno até 24 °C, morno até 32 °C e quente acima disso. */
+    private static int thermometerColor(int reading) {
+        int color = 0;
+        for (int last : new int[]{4, 7, 11, 13}) {
+            color += reading > last ? 1 : 0;
+        }
+        return color;
     }
 
     /** Acesa, mostra as brasas na frente e no topo. */

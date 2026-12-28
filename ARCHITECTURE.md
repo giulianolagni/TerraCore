@@ -2,13 +2,13 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 9):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 10):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar e contratos compartilhados | `config` |
+| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar, sons e contratos compartilhados | `config` |
 | `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, vento, ciclo da precipitação | `core`, `season` |
@@ -20,6 +20,7 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
 | `engineering` | Fogueira reforçada, forno, roda d'água, caldeira, tubos e radiadores | `season`, `climate`, `shelter`, `thermal` |
 | `ecology` | Pressão de caça, comportamento da fauna, plantas silvestres | `season`, `climate`, `agriculture` |
+| `instrument` | Catavento, calendário e termômetro de parede | `season`, `climate`, `shelter`, `thermal`, `disaster` |
 | `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
@@ -263,7 +264,7 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 ### Cliente
 
-`DisasterEffects` aproxima a neblina atmosférica do jogo pelos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. Ela só reduz distâncias, some em lugares fechados e não age na água, na lava nem com Cegueira. O mesmo arquivo cuida das partículas e do balanço da câmera, e `WindSound`, do som.
+`DisasterEffects` aproxima a neblina atmosférica do jogo pelos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. Ela só reduz distâncias, some em lugares fechados e não age na água, na lava nem com Cegueira. O mesmo arquivo cuida das partículas e do balanço da câmera. O uivo do vento é um dos [sons do ambiente](#ambiente-implementado).
 
 ## Engenharia térmica (implementado)
 
@@ -343,6 +344,38 @@ São partículas só do cliente (`client.Footprints`), nas tags `terracore:footp
 - A tala e a bandagem não são gastas em quem não precisa. Os chás aquecem o corpo em 1 °C e zeram a exposição ao frio; o de ervas também cura o mal-estar. Só água fervida serve para fazê-los.
 - Os multiplicadores são `injurySeverityMultiplier` (fratura e sangramento), `diseaseChanceMultiplier` (resfriado) e `recoveryRateMultiplier`, e cada mal tem o próprio interruptor.
 
+## Ambiente (implementado)
+
+Tudo aqui acontece só no cliente, sem pacotes novos nem mixins, e tem opção em `visual`.
+
+### Sons
+
+| Som (`terracore:ambient.*`) | Quando toca |
+|---|---|
+| `summer_cicadas` | Verão, de dia, com calor |
+| `summer_crickets` | Verão, à noite |
+| `spring_birds` | Primavera, de dia |
+| `winter_ice` | Inverno, abaixo de 0 °C |
+| `howling_wind` | Sempre que há vento, no volume da velocidade dele |
+
+- `Ambience` mede o lugar a cada 10 ticks, `AmbienceMath` decide os volumes e `AmbientLoop` se aproxima deles aos poucos. A chuva e o vento calam os bichos. Os biomas vêm das tags `terracore:ambience/insects` e `terracore:ambience/birds`.
+- **Abafamento** (`shelter.SoundMuffling`): em um cômodo fechado, segundo o último `VitalsPayload`, ouve-se 15% do som de fora, ou 40% se há uma abertura. Sem cômodo, contam a luz do céu e a profundidade: em uma caverna funda não se ouve nada. `shelterMuffling` escala o efeito.
+- Os `.ogg` são sintetizados por `tools/generate_sounds.py`, sem gravações de terceiros, e se repetem sem emenda. Não os edite: mude o script e rode-o. `sounds.json` sai do `runData`.
+
+### Efeitos visuais
+
+- **Respiração** (`BreathVapor`): abaixo de 2 °C, jogadores e animais a até 16 blocos soltam vapor a cada 3 segundos. Dentro de casa, o próprio jogador usa a temperatura que o servidor informa. A tag `terracore:no_breath_vapor` isenta entidades.
+- **Vaga-lumes** (`Fireflies`): nas noites secas de verão acima de 12 °C, nos biomas de `terracore:ambience/fireflies`, com a partícula do próprio jogo.
+- **Bordas da tela** (`TemperatureVignette`): gelo com o corpo abaixo de 36 °C e um calor que pulsa acima de 38 °C. É uma camada do HUD, e nunca chega a cobrir a tela.
+
+## Instrumentos (implementado)
+
+Só mostram o que os outros módulos calculam. Não tapam a chuva nem o vento: ficam fora da tag que define o mapa de altura.
+
+- **Catavento:** a seta aponta para o lado de onde o vento vem. `VaneMotion` é uma mola amortecida cujo balanço cresce com a velocidade. Roda só no cliente, porque o vento é o mesmo nos dois lados. Na calmaria a seta guarda a última direção, e debaixo de um teto fica parada.
+- **Calendário de parede:** a propriedade `page` vai de 1 a 12, uma por fase, e é 0, em branco, onde não há estações. Um clique mostra a data, a próxima estação e a mesma previsão da estação meteorológica.
+- **Termômetro de parede:** mede como o corpo sente o lugar, com paredes, fogo e zonas aquecidas, no intervalo de `climate.updateIntervalTicks`. A propriedade `reading` tem 16 marcas de 4 °C, de -20 °C a 40 °C, e é o próprio sinal do comparador. Uma folga evita que o sinal oscile. Usa o cache e o orçamento de varreduras de `shelter`.
+
 ## Interface (implementado)
 
 ### HUD
@@ -393,8 +426,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Módulo | Implementado | Planejado |
 |---|---|---|
-| `season` | — | Calendário de parede e de mão |
-| `climate` | — | Termômetro |
+| `season` | — | Calendário de mão |
 | `food` | Barril de salga, defumador aprimorado, caixa de gelo, barril térmico, sal, comida estragada | Varal de secagem |
 | `shelter` | Tenda portátil | — |
 | `thermal` | Forros de lã (frio) e de cana (calor), por receita; roupas de pele e de linho, traje climatizado | — |
@@ -404,6 +436,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `agriculture` | Composto orgânico | Aspersor |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
 | `almanac` | Almanaque do Sobrevivente | — |
+| `instrument` | Catavento, calendário de parede, termômetro de parede | — |
 | `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
@@ -448,6 +481,7 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 | JUnit | `src/test` | Fórmulas, codecs e config |
 | `LanguageFilesTest` | `src/test` | Os dois idiomas têm as mesmas chaves e estão traduzidos, e o código não tem texto fixo |
 | `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo |
+| `SoundIntegrityTest` | `src/test` | Cada som tem definição, legenda nos dois idiomas e um `.ogg` que o jogo decodifica e repete sem estalo |
 | JUnit com servidor | `src/test`, com `EphemeralTestServerProvider` | Carregamento de config, datapacks e registros |
 | GameTest | `src/gametest`, mod `terracore_gametest` | Comportamento no mundo: blocos, entidades, ticks |
 

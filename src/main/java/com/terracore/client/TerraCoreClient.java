@@ -34,6 +34,7 @@ public final class TerraCoreClient {
 
         AlmanacItem.setScreenOpener(AlmanacScreen::open);
         SeasonalColors.register(modBus);
+        InstrumentRenderers.register(modBus);
         TerraCoreDatagen.register(modBus);
         modBus.addListener(TerraCoreClient::registerPayloadHandlers);
         modBus.addListener(TerraCoreClient::registerHudLayers);
@@ -56,6 +57,7 @@ public final class TerraCoreClient {
     }
 
     private static void registerHudLayers(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.CAMERA_OVERLAYS, TerraCore.id("temperature_vignette"), TemperatureVignette::render);
         event.registerBelow(VanillaHudLayers.CHAT, TerraCore.id("status"), StatusHud::render);
         event.registerAbove(VanillaHudLayers.FOOD_LEVEL, TerraCore.id("hydration"), HydrationBar::render);
     }
@@ -68,6 +70,10 @@ public final class TerraCoreClient {
             AutumnLeaves.tick(minecraft.level);
             Footprints.tick(minecraft.level);
             DisasterEffects.tick(minecraft.level);
+            Ambience.tick(minecraft.level);
+            BreathVapor.tick(minecraft.level);
+            Fireflies.tick(minecraft.level);
+            TemperatureVignette.tick();
         }
     }
 
@@ -80,5 +86,7 @@ public final class TerraCoreClient {
         Footprints.clear();
         Disasters.setClientState(DisasterState.NONE);
         DisasterEffects.clear();
+        Ambience.clear();
+        TemperatureVignette.clear();
     }
 }

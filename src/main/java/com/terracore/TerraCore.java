@@ -7,12 +7,14 @@ import com.terracore.command.TerraCoreCommand;
 import com.terracore.config.ClientConfig;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.ModEffects;
+import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterTicker;
 import com.terracore.ecology.EcologyModule;
 import com.terracore.engineering.EngineeringModule;
 import com.terracore.food.FoodModule;
 import com.terracore.forge.ForgeModule;
 import com.terracore.health.VitalsTicker;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.season.SeasonTicker;
 import com.terracore.shelter.Shelters;
 import com.terracore.thermal.BodyTemperature;
@@ -33,6 +35,7 @@ public final class TerraCore {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
         ModEffects.register(modBus);
+        ModSounds.register(modBus);
         SeasonTicker.register(modBus);
         PrecipitationCycle.register();
         Shelters.register(modBus);
@@ -44,6 +47,7 @@ public final class TerraCore {
         VitalsTicker.register(modBus);
         DisasterTicker.register(modBus);
         EcologyModule.register(modBus);
+        InstrumentContent.register(modBus);
         AlmanacModule.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraCoreCommand::register);
     }

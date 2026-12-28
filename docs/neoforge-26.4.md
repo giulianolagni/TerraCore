@@ -54,6 +54,17 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - Custom button: `AbstractButton#extractContents` and `onPress(InputWithModifiers)`. Scrolling text: `AbstractTextAreaWidget`, with `getInnerHeight()` and `extractContents`, already clipped and offset.
 - Part of a sprite: `blitSprite(pipeline, id, spriteWidth, spriteHeight, texX, texY, x, y, width, height, color)`. Opacity is a trailing `float` in the simple overload, or `ARGB.white(alpha)`.
 
+- Full-screen overlay below the HUD: register the layer above `VanillaHudLayers.CAMERA_OVERLAYS` and draw it with `graphics.blit(pipeline, texture, 0, 0, 0, 0, width, height, width, height, ARGB.white(alpha))`.
+- In the config screen, an `IntValue` whose range spans less than 256 is a slider; a `DoubleValue` is a text box.
+
+## Block entity renderers and sounds
+
+- `EntityRenderersEvent.RegisterRenderers` is gone. Use `DependentDeferredRegister.createBlockEntityRenderers(MOD_ID)` and `registerRenderer(holder, provider)`, where the block entity type is a `DeferredHolder`. Model layers still use `EntityRenderersEvent.RegisterLayerDefinitions`.
+- `BlockEntityRenderer<T, S>` works in two steps: `extractRenderState` copies what it needs into a `BlockEntityRenderState`, and `submit` sends the model to a `SubmitNodeCollector`. See `WeathervaneRenderer`.
+- `SoundDefinitionsProvider` takes only the `PackOutput`.
+- A looping `AbstractTickableSoundInstance` with `delay = 0` repeats without a gap only if its file is not streamed. Override `canStartSilent()` to start at volume 0.
+- In tests, `JOrbisAudioStream` decodes `.ogg` files without an audio device.
+
 ## Items and data components
 
 - `ItemStackTemplate` is the immutable `ItemStack` used in recipes, loot and codecs. Convert with `create()` and `ItemStackTemplate.fromNonEmptyStack(stack)`. Both implement `ItemInstance`.
@@ -176,6 +187,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `ExtendedGameTestHelper#blocksBetween` takes sizes, not the end position, and returns absolute positions. For relative ones, use `BlockPos.betweenClosedStream`.
 - `helper.useBlock(pos, player, stack, direction)` skips the block's `useItemOn`. Use `player.setItemInHand` and `helper.useBlock(pos, player)`.
 - Test players come from `TestPlayers`. In long outdoor tests a survival player dies of cold, heat or thirst: use creative if the player only needs to be present.
+- A packet sent to a test player appears in `getOutboundPackets` one tick later: wait with `thenIdle` before reading it.
 - A test player takes no damage until `player.connection.markClientLoaded()`. Between two hits, reset `damageCooldownTime`.
 - To simulate finishing a meal, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Trigger random ticks with `state.randomTick(level, pos, random)` instead of waiting. Light is computed on another thread while the test server runs flat out: wait for it with `thenWaitUntil`, not a fixed number of ticks.

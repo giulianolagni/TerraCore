@@ -10,6 +10,7 @@
     "terracore:brick_oven",
     "terracore:steam_boiler",
     "terracore:heat_pipe",
-    "terracore:radiator"
+    "terracore:radiator",
+    "terracore:weathervane"
   ]
 }

@@ -25,7 +25,7 @@ import net.minecraft.world.level.material.FogType;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jspecify.annotations.Nullable;
 
-/** O que se vê e ouve durante um desastre: neblina, partículas ao vento, som e balanço da câmera. */
+/** O que se vê durante um desastre: neblina, partículas ao vento e balanço da câmera. */
 final class DisasterEffects {
     private static final double FOG_CHANGE_PER_TICK = 0.08;
     private static final float START_FRACTION = 0.1F;
@@ -41,14 +41,12 @@ final class DisasterEffects {
     private static double lastFogDensity;
     /** Quanto a câmera está ao ar livre, suavizado. */
     private static double exposure;
-    private static @Nullable WindSound sound;
 
     private DisasterEffects() {
     }
 
     static void tick(ClientLevel level) {
-        Minecraft minecraft = Minecraft.getInstance();
-        BlockPos camera = minecraft.gameRenderer.mainCamera().blockPosition();
+        BlockPos camera = Minecraft.getInstance().gameRenderer.mainCamera().blockPosition();
         double outdoors = FogMath.outdoors(level.getBrightness(LightLayer.SKY, camera));
         exposure += (outdoors - exposure) * FOG_CHANGE_PER_TICK;
 
@@ -66,10 +64,6 @@ final class DisasterEffects {
         }
         Wind wind = ExtremeWeather.wind(level);
         active.ifPresent(event -> spawnParticles(level, camera, event.type(), wind));
-        if (wind.speed() > 0 && (sound == null || sound.isStopped())) {
-            sound = new WindSound();
-            minecraft.getSoundManager().play(sound);
-        }
     }
 
     static void clear() {
@@ -77,11 +71,6 @@ final class DisasterEffects {
         fogDensity = 0;
         lastFogDensity = 0;
         exposure = 0;
-        sound = null;
-    }
-
-    static double exposure() {
-        return exposure;
     }
 
     private static double fogDensity(float partialTick) {
@@ -153,11 +142,7 @@ final class DisasterEffects {
         if (particle == null) {
             return;
         }
-        double density = switch (Minecraft.getInstance().options.particles().get()) {
-            case ALL -> 1;
-            case DECREASED -> 0.5;
-            case MINIMAL -> 0;
-        } * ClientConfig.INSTANCE.visual.particleDensityMultiplier.getAsDouble();
+        double density = Particles.density();
         RandomSource random = level.getRandom();
         int count = (int) (PARTICLES * density * Math.min(1, wind.speed()));
         for (int i = 0; i < count; i++) {

@@ -97,6 +97,24 @@ public final class Shelters {
         return state;
     }
 
+    /**
+     * Ambiente de um ponto fixo, como o de um instrumento, com o mesmo cache e o mesmo orçamento dos jogadores. É nulo
+     * quando não sobra orçamento neste tick.
+     */
+    public static @Nullable ShelterState at(ServerLevel level, BlockPos pos) {
+        var config = ServerConfig.INSTANCE.shelter;
+        if (!config.isEnabled()) {
+            return ShelterState.NONE;
+        }
+        long now = level.getGameTime();
+        int interval = config.scanIntervalTicks.getAsInt();
+        @Nullable CachedRoom room = findRoom(level, pos, now, interval);
+        if (room != null) {
+            return room.state;
+        }
+        return takeBudget(level.getServer().getTickCount(), config.maxScansPerTick.getAsInt()) ? scanAndCache(level, pos, now, interval) : null;
+    }
+
     /** Varre o ambiente agora, sem usar o cache nem o orçamento por tick. */
     public static ShelterState scan(ServerLevel level, BlockPos pos) {
         return ServerConfig.INSTANCE.shelter.isEnabled() ? toState(level, pos, scanRoom(level, pos)) : ShelterState.NONE;

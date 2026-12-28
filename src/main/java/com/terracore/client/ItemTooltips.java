@@ -24,6 +24,7 @@ import com.terracore.forge.ToolCare;
 import com.terracore.health.CanteenItem;
 import com.terracore.health.HealthContent;
 import com.terracore.health.WaterContent;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.season.Season;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClimateSuit;
@@ -99,6 +100,7 @@ final class ItemTooltips {
         if (ServerConfig.INSTANCE.engineering.isEnabled()) {
             EngineeringContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
         }
+        InstrumentContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
         if (stack.is(AlmanacModule.ALMANAC)) {
             addUsage(lines, AlmanacModule.ALMANAC.getId());
         }

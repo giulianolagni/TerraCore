@@ -278,8 +278,10 @@ class AssetIntegrityTest {
         forEach(List.of("droplet_empty", "droplet_half", "droplet_full"), name -> assertSize("gui/sprites/hud/" + name, 9, 9));
         forEach(List.of("page", "tab", "tab_highlighted", "tab_selected"),
                 name -> assertTrue(pack.exists("assets/terracore/textures/gui/sprites/almanac/" + name + ".png"), name));
-        forEach(List.of("footprint_boot", "footprint_paw"),
+        forEach(List.of("footprint_boot", "footprint_paw", "breath"),
                 name -> assertTrue(pack.exists("assets/terracore/textures/particle/" + name + ".png"), name));
+        forEach(List.of("frost_vignette", "heat_vignette"), name -> assertSize("misc/" + name, 256, 144));
+        assertSize("entity/weathervane", 32, 16);
     }
 
     @Test
@@ -355,7 +357,8 @@ class AssetIntegrityTest {
     void equipmentHasTooltips() {
         forEach(List.of("almanac", "barometer", "weather_station", "lightning_condenser", "snow_boots", "skis",
                 "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
-                "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs"),
+                "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs",
+                "weathervane", "wall_calendar", "wall_thermometer"),
                 item -> assertTranslated("terracore.tooltip." + item));
     }
 

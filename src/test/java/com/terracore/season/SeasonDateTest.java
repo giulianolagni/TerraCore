@@ -33,6 +33,15 @@ class SeasonDateTest {
     }
 
     @Test
+    void countsTheDaysUntilTheNextSeason() {
+        assertEquals(24, new SeasonDate(0, 24).daysUntilNextSeason());
+        assertEquals(1, new SeasonDate(24L * DAY - 1, 24).daysUntilNextSeason());
+        assertEquals(24, new SeasonDate(24L * DAY, 24).daysUntilNextSeason());
+        assertEquals(1, new SeasonDate(5L * DAY, 1).daysUntilNextSeason());
+        assertEquals(Season.SPRING, Season.WINTER.next());
+    }
+
+    @Test
     void phaseChangesExactlyAtTheBoundary() {
         // Com 24 dias por estação, cada fase dura 8 dias.
         assertEquals(SeasonPhase.EARLY_SPRING, new SeasonDate(8L * DAY - 1, 24).phase());

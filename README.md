@@ -2,7 +2,7 @@
 
 A realism and seasons mod for **Minecraft Java Edition 26.4.1** on **NeoForge**.
 
-The year has four seasons that change the climate, day length, crops and wildlife. Players manage body temperature, thirst and injuries, preserve food, build shelters that hold heat, and prepare for monsoons, heat waves, gales and blizzards.
+The year has four seasons that change the climate, day length, crops and wildlife. Players manage body temperature, thirst and injuries, preserve food, build shelters that hold heat, and prepare for monsoons, heat waves, gales and blizzards. Seasonal sounds, visible breath, fireflies and working instruments, such as a weathervane and a wall thermometer, show the weather around them.
 
 Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
 

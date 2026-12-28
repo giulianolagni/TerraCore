@@ -851,6 +851,174 @@ block("weather_station_side")(station_side(False))
 block("weather_station_side_on")(station_side(True))
 block("weather_station_top")(lambda t: (t.metal(0, 0, 16, 16, "copper", 2.5), [t.rivet(x, y, "copper") for x, y in ((4, 4), (10, 4), (4, 10), (10, 10))]))
 
+# Instrumentos ---------------------------------------------------------------------------------------------------------
+
+block("weathervane")(lambda t: t.metal(0, 0, 16, 16, "copper", 2.3))
+
+
+@texture("entity/weathervane", 32, 16)
+def weathervane_arrow(t: Texture) -> None:
+    """A textura da seta, com as caixas de WeathervaneRenderer. A cauda leva riscos, como penas."""
+    t.metal(0, 0, 32, 16, "copper", 2.7)
+    for y in range(4, 8, 2):
+        t.fill(12, y, 20, y + 1, "copper", 1.2)
+    t.fill(20, 2, 28, 6, "iron", lambda x, y: 2.6 + t.noise(0.4))
+
+
+SEASON_ICONS = {
+    # Flor, sol, folha e floco de neve
+    "spring": ("blossom", "a=blossom1 b=blossom2 c=gold2 d=leaf2", """
+        ..bb.b..
+        .bbabbb.
+        .babcab.
+        ..bccb..
+        .bbabbb.
+        ..b.bbd.
+        ...d.d..
+        """),
+    "summer": ("gold", "a=gold1 b=gold2 c=gold3", """
+        ...a....
+        .a.bb.a.
+        ..bccb..
+        .abccba.
+        ..bccb..
+        .a.bb.a.
+        ....a...
+        """),
+    "autumn": ("maple", "a=maple0 b=maple1 c=maple2 d=maple3", """
+        ...cc...
+        .c.cc.c.
+        .ccdacc.
+        .cbdabc.
+        ..cbac..
+        ...ab...
+        ....a...
+        """),
+    "winter": ("frost", "a=frost2 b=frost3", """
+        ...ab...
+        .b.ab.b.
+        ..babb..
+        .aabbaa.
+        ..bbab..
+        .b.ba.b.
+        ...ba...
+        """),
+}
+
+
+def calendar_sheet(t: Texture, binding: str) -> None:
+    """Folha de papel presa por uma faixa colorida com dois furos."""
+    t.fill(0, 0, 16, 16, "paper", lambda x, y: 3 + t.noise(0.3))
+    t.frame(2, 1, 14, 15, "paper", 2.2)
+    t.fill(2, 1, 14, 4, binding, lambda x, y: 2.4 - 0.5 * (y - 1) + t.noise(0.2))
+    for x in (4, 11):
+        t.put(x, 2, "iron", 4)
+        t.put(x, 3, "iron", 1)
+
+
+def calendar_page(season: str, part: int) -> Painter:
+    """O desenho da estação e, embaixo, um ponto cheio para cada parte já alcançada dela."""
+
+    def paint(t: Texture) -> None:
+        binding, key, rows = SEASON_ICONS[season]
+        calendar_sheet(t, binding)
+        t.grid(key, rows, 4, 5)
+        for index in range(3):
+            x = 4 + index * 3
+            t.fill(x, 12, x + 2, 14, binding if index <= part else "paper", 1.6 if index <= part else 1.4)
+
+    return paint
+
+
+@block("wall_calendar_page_0")
+def calendar_blank(t: Texture) -> None:
+    calendar_sheet(t, "leather")
+    for y in (6, 8, 10, 12):
+        t.fill(4, y, 12, y + 1, "paper", 1.6)
+
+
+for month in range(12):
+    block(f"wall_calendar_page_{month + 1}")(calendar_page(tuple(SEASON_ICONS)[month // 3], month % 3))
+block("wall_calendar_side")(lambda t: t.fill(0, 0, 16, 16, "paper", lambda x, y: (2.4 if y % 2 else 1.6) + t.noise(0.3)))
+
+
+@block("wall_thermometer")
+def wall_thermometer(t: Texture) -> None:
+    """Tábua com o tubo de vidro no meio (colunas 7 e 8) e as marcas da escala dos dois lados."""
+    t.planks(0, 0, 16, 16, "wood", size=16, tone=2.6)
+    t.frame(5, 1, 11, 15, "darkwood", 2.4)
+    t.fill(7, 2, 9, 14, "glass", lambda x, y: 3 if x == 7 else 2)
+    for y in range(3, 12, 2):
+        t.put(6, y, "paper", 4 if y % 4 == 3 else 3)
+        t.put(9, y, "paper", 4 if y % 4 == 3 else 3)
+    for x, y in ((6, 12), (9, 12), (6, 13), (9, 13)):
+        t.put(x, y, "copper", 3)
+
+
+@block("wall_thermometer_fluid")
+def wall_thermometer_fluid(t: Texture) -> None:
+    """Cinco faixas de três pixels, do congelante ao quente. O modelo recorta a faixa da leitura."""
+    for index, (ramp, tone) in enumerate((("frost", 2), ("water", 3), ("leaf", 2.5), ("gold", 2), ("blood", 2))):
+        t.fill(index * 3, 0, index * 3 + 3, 16, ramp, lambda x, y: tone + (0.8 if x % 3 == 0 else 0))
+    t.fill(15, 0, 16, 16, "blood", 2)
+
+
+sprite("item/weathervane", "a=copper0 b=copper1 c=copper2 d=copper3 e=copper4", """
+    ................
+    ..........aa....
+    aaaa......ada...
+    aeedaaaaaaaeda..
+    .adeedddddddeda.
+    ..adcccccccccdca
+    .accbbbbbbbbcca.
+    acbbaaacbaaaca..
+    aaaa..acba.aa...
+    ......acba......
+    ...aaaacbaaaa...
+    ...aeddcbcccba..
+    ...aaaacbaaaa...
+    ......acba......
+    ....aaacbaaa....
+    ....aeddccba....
+    """)
+sprite("item/wall_calendar", "a=darkwood0 r=blood1 s=blood2 t=blood3 i=iron4 p=paper3 q=paper4 l=paper1 k=paper0 g=gold2 h=gold3 m=leaf2", """
+    .......a........
+    ......a.a.......
+    .....a...a......
+    ..aaaaaaaaaaaa..
+    ..attittttitta..
+    ..assississsra..
+    ..arrrrrrrrrra..
+    ..aqqqqggqqqpa..
+    ..aqqghhhhgqpa..
+    ..aqqghhhhgqpa..
+    ..aqqqqggqqqpa..
+    ..aqqqqqqqqppa..
+    ..aqmmqmmqllpa..
+    ..aqmmqmmqllka..
+    ..appppppppkka..
+    ..aaaaaaaaaaa...
+    """)
+sprite("item/wall_thermometer", "a=darkwood0 b=darkwood3 c=wood3 d=wood2 g=glass3 h=glass2 r=blood2 s=blood3 t=blood1 m=paper4 k=copper3", """
+    .....aaaaaa.....
+    ....abccccda....
+    ....acaaaada....
+    ....acaghada....
+    ....amaghama....
+    ....acaghada....
+    ....acaghada....
+    ....amasrama....
+    ....acasrada....
+    ....acasrada....
+    ....amasrama....
+    ....acasrada....
+    ....aasrrtaa....
+    ....kasrrtak....
+    ....adattada....
+    .....aaaaaa.....
+    """)
+
+
 
 # Plantas silvestres, do broto à planta madura.
 
@@ -2274,6 +2442,73 @@ texture("particle/footprint_paw")(footprint("""
     ................
     ................
     """))
+
+
+@texture("particle/breath")
+def breath(t: Texture) -> None:
+    """Nuvem branca de bordas suaves, com o miolo um pouco irregular."""
+    cloud = t.patches(4)
+    for y in range(16):
+        for x in range(16):
+            distance = math.hypot(x - 7.5, y - 7.5) / 7.5 + cloud(x, y) * 0.18
+            alpha = round(235 * max(0.0, 1 - distance) ** 1.2)
+            if alpha > 8:
+                t.put(x, y, "salt", 4 if distance < 0.6 else 3)
+                t.fade(x, y, alpha)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Bordas da tela, esticadas pelo jogo para cobrir a janela
+# ---------------------------------------------------------------------------------------------------------------------
+
+def edge_closeness(t: Texture, x: int, y: int) -> float:
+    """0 no centro e 1 nos cantos, subindo só perto das bordas."""
+    dx, dy = abs((x + 0.5) / t.width * 2 - 1), abs((y + 0.5) / t.height * 2 - 1)
+    return min(1.0, (dx ** 5 + dy ** 5) ** 0.9)
+
+
+@texture("misc/frost_vignette", 256, 144)
+def frost_vignette(t: Texture) -> None:
+    """Cristais que avançam das bordas: agulhas retas que se ramificam sobre uma névoa azulada."""
+    needles = [[0.0] * t.width for _ in range(t.height)]
+    for _ in range(230):
+        side = t.random.randrange(4)
+        along = t.random.random()
+        x, y = ((along * t.width, 0.0), (along * t.width, t.height - 1.0), (0.0, along * t.height), (t.width - 1.0, along * t.height))[side]
+        angle = (math.pi / 2, -math.pi / 2, 0.0, math.pi)[side] + t.noise(0.9)
+        length = t.random.uniform(8, 30)
+        for step in range(int(length)):
+            strength = 1 - step / length
+            offsets = [(0.0, 0.0)]
+            if step % 5 == 4:
+                offsets += [(math.cos(angle + turn) * reach, math.sin(angle + turn) * reach) for turn in (-1.05, 1.05) for reach in (1, 2, 3)]
+            for ox, oy in offsets:
+                px, py = int(x + ox), int(y + oy)
+                if 0 <= px < t.width and 0 <= py < t.height:
+                    needles[py][px] = max(needles[py][px], strength)
+            x += math.cos(angle)
+            y += math.sin(angle)
+    cloud = t.patches(16)
+    for y in range(t.height):
+        for x in range(t.width):
+            haze = edge_closeness(t, x, y) * (0.75 + 0.25 * cloud(x, y))
+            alpha = round(255 * min(1.0, 0.7 * haze + 0.55 * needles[y][x] * min(1.0, 0.35 + haze * 2)))
+            if alpha > 3:
+                t.put(x, y, "ice", 1.5 + 2.5 * needles[y][x] + haze)
+                t.fade(x, y, alpha)
+
+
+@texture("misc/heat_vignette", 256, 144)
+def heat_vignette(t: Texture) -> None:
+    """Brilho quente e liso, em ondas largas como ar que treme."""
+    cloud = t.patches(32)
+    for y in range(t.height):
+        for x in range(t.width):
+            glow = edge_closeness(t, x, y) * (0.8 + 0.2 * cloud(x, y))
+            alpha = round(230 * min(1.0, glow))
+            if alpha > 3:
+                t.put(x, y, "fire", 1.5)
+                t.fade(x, y, alpha)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -12,6 +12,7 @@ import com.terracore.health.CanteenItem;
 import com.terracore.health.FilterWaterRecipe;
 import com.terracore.health.HealthContent;
 import com.terracore.health.WaterContent;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import com.terracore.thermal.Insulation;
@@ -102,6 +103,18 @@ final class ModRecipes extends RecipeProvider {
                 .pattern(" F ").pattern("RBR").pattern("CCC")
                 .define('F', Items.FEATHER).define('R', Items.REDSTONE).define('B', DisasterContent.BAROMETER).define('C', Items.COPPER_INGOT)
                 .unlockedBy("has_barometer", this.has(DisasterContent.BAROMETER.get())).save(this.output, id("weather_station"));
+        this.shaped(RecipeCategory.DECORATIONS, InstrumentContent.WEATHERVANE)
+                .pattern("CCF").pattern(" S ").pattern(" C ")
+                .define('C', Items.COPPER_INGOT).define('F', Items.FEATHER).define('S', Items.STICK)
+                .unlockedBy("has_copper", this.has(Items.COPPER_INGOT)).save(this.output, id("weathervane"));
+        this.shaped(RecipeCategory.DECORATIONS, InstrumentContent.WALL_CALENDAR)
+                .pattern("SRS").pattern("PIP").pattern("PPP")
+                .define('S', Items.STICK).define('R', Items.STRING).define('P', Items.PAPER).define('I', Items.INK_SAC)
+                .unlockedBy("has_paper", this.has(Items.PAPER)).save(this.output, id("wall_calendar"));
+        this.shaped(RecipeCategory.REDSTONE, InstrumentContent.WALL_THERMOMETER)
+                .pattern("PGP").pattern("PRP").pattern("PCP")
+                .define('P', ItemTags.PLANKS).define('G', Items.GLASS_PANE).define('R', Items.REDSTONE).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_redstone", this.has(Items.REDSTONE)).save(this.output, id("wall_thermometer"));
         this.shaped(RecipeCategory.REDSTONE, DisasterContent.LIGHTNING_CONDENSER)
                 .pattern(" L ").pattern("AGA").pattern("CDC")
                 .define('L', BlockItemTags.LIGHTNING_RODS.item()).define('A', Items.AMETHYST_SHARD).define('G', Items.GLASS)

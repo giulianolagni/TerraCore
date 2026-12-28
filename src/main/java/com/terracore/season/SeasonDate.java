@@ -45,6 +45,11 @@ public record SeasonDate(long ticks, int daysPerSeason) {
         return (int) (this.yearTicks() / TICKS_PER_DAY) + 1;
     }
 
+    /** Dias até a estação seguinte começar, de 1 ao tamanho da estação. */
+    public int daysUntilNextSeason() {
+        return this.daysPerSeason - (this.dayOfYear() - 1) % this.daysPerSeason;
+    }
+
     /** Fração do ano já decorrida, em [0, 1). Zero é o início da primavera. */
     public double yearProgress() {
         return (double) this.yearTicks() / this.ticksPerYear();

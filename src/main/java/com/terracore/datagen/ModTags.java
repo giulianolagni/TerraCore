@@ -19,6 +19,7 @@ import com.terracore.food.NutritionGroup;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
 import com.terracore.health.Injuries;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.season.Season;
 import com.terracore.shelter.Shelters;
 import com.terracore.thermal.ClimateSuit;
@@ -79,17 +80,19 @@ final class ModTags {
         @Override
         protected void addTags(HolderLookup.Provider registries) {
             this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get(),
-                    FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get()));
+                    FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get(), InstrumentContent.WALL_CALENDAR.get(), InstrumentContent.WALL_THERMOMETER.get()));
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
                     ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get(),
                     DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get(),
                     EngineeringContent.REINFORCED_CAMPFIRE.get(), EngineeringContent.BRICK_OVEN.get(), EngineeringContent.STEAM_BOILER.get(),
-                    EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get()));
+                    EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get(), InstrumentContent.WEATHERVANE.get()));
             // Permite acendê-la com pederneira e flechas em chamas.
             this.tag(BlockTags.CAMPFIRES).addAll(keys(EngineeringContent.REINFORCED_CAMPFIRE.get()));
-            // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco. As plantas não tapam nada.
+            // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco. As plantas e os
+            // instrumentos não tapam nada.
             this.tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addAll(BuiltInRegistries.BLOCK.listElements().map(Holder.Reference::key)
-                    .filter(block -> block.identifier().getNamespace().equals(TerraCore.MOD_ID) && !plants().toList().contains(block)));
+                    .filter(block -> block.identifier().getNamespace().equals(TerraCore.MOD_ID) && !plants().toList().contains(block)
+                            && InstrumentContent.blocks().stream().noneMatch(instrument -> instrument.is(block))));
             this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
                     .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
@@ -222,13 +225,16 @@ final class ModTags {
                     EntityTypeIds.FISHING_BOBBER));
             this.tag(EcologyModule.SEEKS_SHELTER).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.MOOSHROOM, EntityTypeIds.PIG, EntityTypeIds.SHEEP,
                     EntityTypeIds.CHICKEN, EntityTypeIds.RABBIT, EntityTypeIds.HORSE, EntityTypeIds.DONKEY, EntityTypeIds.MULE, EntityTypeIds.LLAMA));
+            this.tag(EcologyModule.NO_BREATH_VAPOR).addAll(List.of(EntityTypeIds.TURTLE, EntityTypeIds.FROG, EntityTypeIds.AXOLOTL, EntityTypeIds.BEE,
+                    EntityTypeIds.STRIDER, EntityTypeIds.HAPPY_GHAST, EntityTypeIds.NAUTILUS, EntityTypeIds.ZOMBIE_NAUTILUS, EntityTypeIds.SKELETON_HORSE,
+                    EntityTypeIds.ZOMBIE_HORSE, EntityTypeIds.CAMEL_HUSK));
             this.tag(EcologyModule.WINTER_PREY).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.PIG));
             this.tag(Injuries.CUTTING_ATTACKERS).addAll(List.of(EntityTypeIds.WOLF, EntityTypeIds.POLAR_BEAR, EntityTypeIds.HOGLIN, EntityTypeIds.ZOGLIN,
                     EntityTypeIds.RAVAGER, EntityTypeIds.PHANTOM));
         }
     }
 
-    /** Onde cada planta silvestre nasce com o terreno. */
+    /** Onde cada planta silvestre nasce com o terreno, e onde cantam e voam os bichos que só se ouvem ou se veem de longe. */
     static final class BiomeTagData extends BiomeTagsProvider {
         BiomeTagData(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
             super(output, registries);
@@ -242,6 +248,11 @@ final class ModTags {
                     Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.WINDSWEPT_FOREST));
             this.tag(FloraContent.biomesOf(FloraContent.GOLDEN_CHANTERELLE)).addAll(List.of(Biomes.DARK_FOREST, Biomes.PALE_GARDEN,
                     Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.FOREST));
+            this.tag(EcologyModule.CHIRPING_INSECTS).addTag(BiomeTags.IS_FOREST).addTag(BiomeTags.IS_JUNGLE).addTag(BiomeTags.IS_SAVANNA)
+                    .addTag(BiomeTags.IS_RIVER).addTag(Tags.Biomes.IS_PLAINS).addTag(Tags.Biomes.IS_SWAMP);
+            this.tag(EcologyModule.SONGBIRDS).addTag(BiomeTags.IS_FOREST).addTag(BiomeTags.IS_TAIGA).addTag(BiomeTags.IS_JUNGLE)
+                    .addTag(BiomeTags.IS_RIVER).addTag(Tags.Biomes.IS_PLAINS).addTag(Tags.Biomes.IS_SWAMP).addAll(List.of(Biomes.MEADOW, Biomes.CHERRY_GROVE));
+            this.tag(EcologyModule.FIREFLIES).addTag(BiomeTags.IS_FOREST).addTag(Tags.Biomes.IS_SWAMP);
         }
     }
 

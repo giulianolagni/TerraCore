@@ -1,0 +1,32 @@
+{
+  "ambient.howling_wind": {
+    "sounds": [
+      "terracore:ambient/howling_wind"
+    ],
+    "subtitle": "subtitles.terracore.ambient.howling_wind"
+  },
+  "ambient.spring_birds": {
+    "sounds": [
+      "terracore:ambient/spring_birds"
+    ],
+    "subtitle": "subtitles.terracore.ambient.spring_birds"
+  },
+  "ambient.summer_cicadas": {
+    "sounds": [
+      "terracore:ambient/summer_cicadas"
+    ],
+    "subtitle": "subtitles.terracore.ambient.summer_cicadas"
+  },
+  "ambient.summer_crickets": {
+    "sounds": [
+      "terracore:ambient/summer_crickets"
+    ],
+    "subtitle": "subtitles.terracore.ambient.summer_crickets"
+  },
+  "ambient.winter_ice": {
+    "sounds": [
+      "terracore:ambient/winter_ice"
+    ],
+    "subtitle": "subtitles.terracore.ambient.winter_ice"
+  }
+}

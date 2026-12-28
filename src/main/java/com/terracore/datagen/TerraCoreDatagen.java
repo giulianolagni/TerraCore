@@ -1,6 +1,8 @@
 package com.terracore.datagen;
 
+import com.terracore.TerraCore;
 import com.terracore.core.Hardship;
+import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.disaster.LightningCondenserBlock;
 import com.terracore.ecology.FloraContent;
@@ -8,6 +10,7 @@ import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.engineering.EngineeringContent;
 import com.terracore.food.FoodContent;
 import com.terracore.forge.ForgeContent;
+import com.terracore.instrument.InstrumentContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import java.util.ArrayList;
@@ -41,6 +44,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.data.SoundDefinition;
+import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -80,6 +85,7 @@ public final class TerraCoreDatagen {
         event.addProvider(ModDataMaps::new);
         event.addProvider(ModModels::new);
         event.addProvider(WearableAssets::new);
+        event.addProvider(AmbientSounds::new);
     }
 
     /** O que cada carga do condensador e cada planta silvestre rendem com um clique. */
@@ -124,6 +130,22 @@ public final class TerraCoreDatagen {
         }
     }
 
+    /** Cada som do ambiente é um arquivo só, com a própria legenda. */
+    private static final class AmbientSounds extends SoundDefinitionsProvider {
+        AmbientSounds(PackOutput output) {
+            super(output);
+        }
+
+        @Override
+        public void registerSounds() {
+            ModSounds.all().forEach(sound -> {
+                String name = sound.getId().getPath();
+                this.add(sound.get(), SoundDefinition.definition().subtitle("subtitles.terracore." + name)
+                        .with(SoundDefinition.Sound.sound(TerraCore.id(name.replace('.', '/')), SoundDefinition.SoundType.SOUND)));
+            });
+        }
+    }
+
     /** Os blocos soltam a si mesmos, e os que têm inventário ou estado mantêm o nome dado na bigorna. */
     private static final class ModBlockLoot extends BlockLootSubProvider {
         ModBlockLoot(LootTableSubProvider.Context context) {
@@ -137,6 +159,7 @@ public final class TerraCoreDatagen {
             this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
             EngineeringContent.blocks().forEach(block -> this.dropSelf(block.get()));
+            InstrumentContent.blocks().forEach(block -> this.dropSelf(block.get()));
             // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
             this.add(ShelterContent.PORTABLE_TENT.get(), noDrop());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
@@ -163,6 +186,7 @@ public final class TerraCoreDatagen {
             blocks.add(DisasterContent.WEATHER_STATION.get());
             blocks.add(ShelterContent.PORTABLE_TENT.get());
             EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
+            InstrumentContent.blocks().forEach(block -> blocks.add(block.get()));
             FloraContent.plants().forEach(plant -> blocks.add(plant.get()));
             return blocks;
         }
