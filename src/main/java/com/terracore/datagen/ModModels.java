@@ -23,6 +23,8 @@ import com.terracore.instrument.InstrumentContent;
 import com.terracore.instrument.ThermometerMath;
 import com.terracore.instrument.WallCalendarBlock;
 import com.terracore.instrument.WallThermometerBlock;
+import com.terracore.livestock.HayTroughBlock;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.TentBlock;
 import com.terracore.thermal.ClothingContent;
@@ -90,6 +92,7 @@ final class ModModels extends ModelProvider {
         createRadiator(blocks, EngineeringContent.RADIATOR.get());
         blocks.createTrivialBlock(FoodContent.THERMAL_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
         createTent(blocks, ShelterContent.PORTABLE_TENT.get());
+        createHayTrough(blocks, LivestockContent.HAY_TROUGH.get());
         flat(items, ClothingContent.FUR_PELT);
         flat(items, ClothingContent.LINEN_CLOTH);
         flat(items, HealthContent.SPLINT);
@@ -277,6 +280,21 @@ final class ModModels extends ModelProvider {
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(wheel)
                 .with(PropertyDispatch.initial(WaterWheelBlock.FROZEN, WaterWheelBlock.FLOW).generate((ice, flow) -> ice ? frozen : flow > 0 ? turning : still))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+    }
+
+    /** A caixa de madeira com uma camada de feno por estágio, desenhadas ao longo do eixo X. */
+    private static void createHayTrough(BlockModelGenerators blocks, Block trough) {
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(trough);
+        for (Direction.Axis axis : HayTroughBlock.AXIS.getPossibleValues()) {
+            Direction front = axis == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+            parts.with(new ConditionBuilder().term(HayTroughBlock.AXIS, axis), facing(model("hay_trough"), front));
+            for (int hay = 1; hay <= HayTroughBlock.CAPACITY; hay++) {
+                parts.with(new ConditionBuilder().term(HayTroughBlock.AXIS, axis).term(HayTroughBlock.HAY, hay),
+                        facing(model("hay_trough_hay_" + HayTroughBlock.fillStage(hay)), front));
+            }
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleItemModel(trough, TerraCore.id("block/hay_trough"));
     }
 
     private static void createHeatPipe(BlockModelGenerators blocks, Block pipe) {

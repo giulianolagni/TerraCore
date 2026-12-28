@@ -139,6 +139,16 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `EquipmentClientInfo` has a separate layer for babies (`humanoid_baby`, 64×64 texture). `addHumanoidLayers` and `addMainHumanoidLayer` include it.
 - Return an item to a player with `getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`, which drops it if it does not fit.
 - A registered `PoiType` maps the block's states by itself.
+- `copyOnDeath()` on an attachment also applies when a mob converts, such as a villager to a zombie villager and back.
+- Animals driven by a `Brain` still tick `goalSelector`, but `MoveToTargetSink` owns their navigation: a goal must set the `WALK_TARGET` memory instead of calling `moveTo`.
+
+## Villagers
+
+- Trades are datapack registries: `Registries.VILLAGER_TRADE` holds each `VillagerTrade`, and `Registries.TRADE_SET` says how many to draw. Generate them in `GatherDataRegistryEntriesEvent`. See `ModTrades`.
+- `ItemCost#equals` compares an `ItemStack` by identity, so two equal trades differ after a reload. Compare `item`, `count` and `components`.
+- `Villager#registerBrainGoals` runs from both `makeBrain` and `refreshBrain`: it is the one place to add an activity with `Brain#addActivity`. `makeBrain` runs in the entity constructor, on both sides, so it must not read the config.
+- A custom activity stays active until something changes it: only vanilla packages include `UpdateActivityFromSchedule`.
+- `InsideBrownianWalk` checks the sky at the floor block, which is always dark, so it also walks villagers outside.
 
 ## World generation and biomes
 

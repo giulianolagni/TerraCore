@@ -2,6 +2,7 @@
   "required": true,
   "package": "com.terracore.mixin",
   "mixins": [
+    "AbstractVillagerInvoker",
     "BiomeInvoker",
     "CompoundContainerAccessor",
     "FarmlandBlockMixin",
@@ -9,7 +10,9 @@
     "LevelMixin",
     "PitcherCropBlockMixin",
     "ServerLevelInvoker",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "SheepMixin",
+    "VillagerMixin"
   ],
   "client": [
     "client.ClientLevelMixin"

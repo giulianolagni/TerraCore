@@ -1,0 +1,13 @@
+{
+  "amount": 3,
+  "random_sequence": "terracore:trade_set/farmer/spring",
+  "trades": [
+    "terracore:farmer/spring/torchflower_seeds",
+    "terracore:farmer/spring/pitcher_pod",
+    "terracore:farmer/spring/cherry_sapling",
+    "terracore:farmer/spring/pale_oak_sapling",
+    "terracore:farmer/spring/medicinal_herb",
+    "terracore:farmer/spring/wild_raspberry",
+    "terracore:farmer/spring/golden_chanterelle"
+  ]
+}

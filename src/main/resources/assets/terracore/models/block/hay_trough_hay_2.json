@@ -1,0 +1,37 @@
+{
+  "textures": {
+    "particle": "#hay",
+    "hay": "terracore:block/hay_trough_hay"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        5,
+        4
+      ],
+      "to": [
+        14,
+        8.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hay"
+        },
+        "south": {
+          "texture": "#hay"
+        },
+        "west": {
+          "texture": "#hay"
+        },
+        "east": {
+          "texture": "#hay"
+        },
+        "up": {
+          "texture": "#hay"
+        }
+      }
+    }
+  ]
+}

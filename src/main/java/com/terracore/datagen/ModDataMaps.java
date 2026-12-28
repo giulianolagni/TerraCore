@@ -8,6 +8,7 @@ import com.terracore.food.FoodStacks;
 import com.terracore.food.IceboxBlockEntity;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.Shelters;
 import com.terracore.shelter.ThermalBlock;
@@ -43,6 +44,7 @@ final class ModDataMaps extends DataMapProvider {
         this.gatherInsulation();
         this.gatherSoilDemand();
         this.gatherSuitFuel();
+        this.gatherTroughFeed();
     }
 
     /** Em dias. Alimentos dourados, mel, alga seca e baiacu, um ingrediente de poção, não estragam. */
@@ -137,6 +139,11 @@ final class ModDataMaps extends DataMapProvider {
         this.suitFuel(16000, Items.MAGMA_CREAM);
         this.suitFuel(24000, Items.BLAZE_ROD);
         this.suitFuel(ClimateSuit.CAPACITY, Items.COAL_BLOCK);
+    }
+
+    /** Em porções. Um fardo vale os nove trigos da receita. */
+    private void gatherTroughFeed() {
+        this.builder(LivestockContent.FEED).add(ModTags.key(Items.WHEAT), 1, false).add(ModTags.key(Items.HAY_BLOCK), 9, false);
     }
 
     private void suitFuel(int charge, Item... items) {

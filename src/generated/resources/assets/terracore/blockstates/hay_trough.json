@@ -1,0 +1,363 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough"
+      },
+      "when": {
+        "axis": "x"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "10"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "11"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "12"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "13"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "14"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "15"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "16"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "17"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3"
+      },
+      "when": {
+        "axis": "x",
+        "hay": "18"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough",
+        "y": 90
+      },
+      "when": {
+        "axis": "z"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "10"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "11"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "12"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "13"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "14"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "15"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "16"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "17"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/hay_trough_hay_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "hay": "18"
+      }
+    }
+  ]
+}

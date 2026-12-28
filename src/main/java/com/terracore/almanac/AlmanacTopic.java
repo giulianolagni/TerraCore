@@ -10,6 +10,7 @@ import com.terracore.food.FoodContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
 import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import java.util.List;
@@ -35,7 +36,9 @@ public enum AlmanacTopic {
             section("winter", sprite("season_winter")),
             section("crops", item(() -> Items.WHEAT)),
             section("food", item(FoodContent.ICEBOX)),
-            section("wildlife", item(() -> Items.LEATHER))),
+            section("wildlife", item(() -> Items.LEATHER)),
+            section("livestock", item(LivestockContent.HAY_TROUGH)),
+            section("village", item(() -> Items.EMERALD))),
     SHELTER(item(ShelterContent.PORTABLE_TENT_ITEM), config -> config.shelter,
             section("body", sprite("thermometer_cold")),
             section("room", sprite("shelter_vented")),

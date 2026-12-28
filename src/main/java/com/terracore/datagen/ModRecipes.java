@@ -13,6 +13,7 @@ import com.terracore.health.FilterWaterRecipe;
 import com.terracore.health.HealthContent;
 import com.terracore.health.WaterContent;
 import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import com.terracore.thermal.Insulation;
@@ -120,6 +121,10 @@ final class ModRecipes extends RecipeProvider {
                 .define('L', BlockItemTags.LIGHTNING_RODS.item()).define('A', Items.AMETHYST_SHARD).define('G', Items.GLASS)
                 .define('C', Items.COPPER_INGOT).define('D', Items.DIAMOND)
                 .unlockedBy("has_lightning_rod", this.has(BlockItemTags.LIGHTNING_RODS.item())).save(this.output, id("lightning_condenser"));
+        this.shaped(RecipeCategory.DECORATIONS, LivestockContent.HAY_TROUGH)
+                .pattern("S S").pattern("SWS").pattern("L L")
+                .define('S', ItemTags.WOODEN_SLABS).define('W', Items.WHEAT).define('L', Items.STICK)
+                .unlockedBy("has_wheat", this.has(Items.WHEAT)).save(this.output, id("hay_trough"));
         this.shaped(RecipeCategory.COMBAT, DisasterContent.SNOW_BOOTS)
                 .pattern("W W").pattern("LBL").pattern("SSS")
                 .define('W', ItemTags.WOOL).define('L', Items.LEATHER).define('B', Items.LEATHER_BOOTS).define('S', Items.STRING)

@@ -56,7 +56,7 @@ public final class EcologyGameTests {
     private EcologyGameTests() {
     }
 
-    private static <T extends Mob> T spawn(ExtendedGameTestHelper helper, EntityType<T> type, BlockPos pos, EntitySpawnReason reason) {
+    static <T extends Mob> T spawn(ExtendedGameTestHelper helper, EntityType<T> type, BlockPos pos, EntitySpawnReason reason) {
         ServerLevel level = helper.getLevel();
         T mob = type.create(level, reason);
         mob.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(pos)));

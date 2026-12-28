@@ -56,6 +56,8 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | `engineering` | Reinforced campfire, brick oven, water wheel, steam boiler, heat pipes and radiators |
 | `ecology` | Hunting pressure, animals that seek shelter, wolf packs and wild plants |
 | `health` | Thirst, safe water, fractures, bleeding and colds |
+| `livestock` | Farm animals that stop producing in the winter cold, and the hay trough that keeps them fed in a barn |
+| `village` | Villagers that shelter from extreme weather, seasonal farmer trades and discounts in villages heated by a radiator |
 
 ## Getting started
 

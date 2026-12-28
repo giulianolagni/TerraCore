@@ -11,6 +11,7 @@ import com.terracore.engineering.EngineeringContent;
 import com.terracore.food.FoodContent;
 import com.terracore.forge.ForgeContent;
 import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import java.util.ArrayList;
@@ -71,6 +72,8 @@ public final class TerraCoreDatagen {
                         context.register(key, new DamageType("terracore." + key.identifier().getPath(), 0));
                     }
                 })
+                .add(Registries.VILLAGER_TRADE, ModTrades::trades)
+                .add(Registries.TRADE_SET, ModTrades::tradeSets)
                 .add(Registries.FEATURE, ModWorldgen::features)
                 .add(Registries.PLACED_FEATURE, ModWorldgen::placedFeatures)
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModWorldgen::biomeModifiers);
@@ -158,6 +161,8 @@ public final class TerraCoreDatagen {
             this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
             this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
+            // O feno que sobrou é somado pelo próprio bloco.
+            this.dropSelf(LivestockContent.HAY_TROUGH.get());
             EngineeringContent.blocks().forEach(block -> this.dropSelf(block.get()));
             InstrumentContent.blocks().forEach(block -> this.dropSelf(block.get()));
             // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
@@ -184,6 +189,7 @@ public final class TerraCoreDatagen {
             blocks.add(ForgeContent.OIL_CAULDRON.get());
             blocks.add(DisasterContent.LIGHTNING_CONDENSER.get());
             blocks.add(DisasterContent.WEATHER_STATION.get());
+            blocks.add(LivestockContent.HAY_TROUGH.get());
             blocks.add(ShelterContent.PORTABLE_TENT.get());
             EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
             InstrumentContent.blocks().forEach(block -> blocks.add(block.get()));

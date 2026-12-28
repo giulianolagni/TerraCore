@@ -10,9 +10,11 @@ import com.terracore.config.section.FoodConfig;
 import com.terracore.config.section.ForgeConfig;
 import com.terracore.config.section.GeneralConfig;
 import com.terracore.config.section.HealthConfig;
+import com.terracore.config.section.LivestockConfig;
 import com.terracore.config.section.SeasonConfig;
 import com.terracore.config.section.ShelterConfig;
 import com.terracore.config.section.ThermalConfig;
+import com.terracore.config.section.VillageConfig;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -44,6 +46,8 @@ public final class ServerConfig {
     public final EngineeringConfig engineering;
     public final EcologyConfig ecology;
     public final HealthConfig health;
+    public final LivestockConfig livestock;
+    public final VillageConfig village;
 
     private final List<ConfigSection> sections;
 
@@ -60,8 +64,10 @@ public final class ServerConfig {
         this.engineering = new EngineeringConfig(builder);
         this.ecology = new EcologyConfig(builder);
         this.health = new HealthConfig(builder);
+        this.livestock = new LivestockConfig(builder);
+        this.village = new VillageConfig(builder);
         this.sections = List.of(this.season, this.climate, this.shelter, this.food, this.agriculture,
-                this.forge, this.disaster, this.thermal, this.engineering, this.ecology, this.health);
+                this.forge, this.disaster, this.thermal, this.engineering, this.ecology, this.health, this.livestock, this.village);
     }
 
     /** Seções dos módulos. {@link #server} não é um deles. */

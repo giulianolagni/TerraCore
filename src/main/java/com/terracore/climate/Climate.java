@@ -3,6 +3,7 @@ package com.terracore.climate;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.HeatZones;
 import com.terracore.mixin.BiomeInvoker;
+import com.terracore.season.Season;
 import com.terracore.season.SeasonState;
 import com.terracore.season.SeasonalClimate;
 import com.terracore.season.Seasons;
@@ -16,6 +17,8 @@ import net.neoforged.neoforge.common.Tags;
 
 /** API do clima: temperatura do ar em graus Celsius, sem considerar construções nem fontes de calor. */
 public final class Climate {
+    private static final double FREEZING_CELSIUS = 0;
+
     private Climate() {
     }
 
@@ -99,6 +102,11 @@ public final class Climate {
             return 0;
         }
         return level.canSeeSky(pos) ? dryness : dryness * (1 - ClimateMath.undergroundFraction(GroundLevel.depth(level, pos)));
+    }
+
+    /** Se o inverno está rigoroso no lugar: o ar no ponto de congelamento, ou uma nevasca em qualquer época. */
+    public static boolean isHarshWinter(Level level, BlockPos pos) {
+        return ExtremeWeather.get(level).snowstorm() || Seasons.get(level).is(Season.WINTER) && airTemperature(level, pos) <= FREEZING_CELSIUS;
     }
 
     /** Se não há bloco algum acima. Diferente da luz do céu, um teto de vidro também conta como abrigo. */

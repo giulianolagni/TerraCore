@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 10):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 11):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -20,6 +20,8 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
 | `engineering` | Fogueira reforçada, forno, roda d'água, caldeira, tubos e radiadores | `season`, `climate`, `shelter`, `thermal` |
 | `ecology` | Pressão de caça, comportamento da fauna, plantas silvestres | `season`, `climate`, `agriculture` |
+| `livestock` | Estresse do frio no rebanho, cocho de feno | `season`, `climate`, `shelter` |
+| `village` | Abrigo dos aldeões nos desastres, trocas da estação, Guardião do Inverno | `season`, `climate`, `disaster` |
 | `instrument` | Catavento, calendário e termômetro de parede | `season`, `climate`, `shelter`, `thermal`, `disaster` |
 | `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
@@ -77,9 +79,12 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Chunk | `terracore:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
 | Entidade de bloco | `terracore:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
 | Jogador | `terracore:cold_exposure` | Quanto falta para um resfriado, de 0 a 1 | sim | implementado |
+| Animal | `terracore:cold_stress` | Se passa frio; sincronizado com o cliente | não | implementado |
+| Animal | `terracore:fed_until` | Tempo de jogo até quando está alimentado | sim | implementado |
+| Aldeão | `terracore:seasonal_offers` | Estação e cópia das trocas acrescentadas | sim, com `copyOnDeath` | implementado |
 | Jogador | `terracore:almanac_received` | Se já recebeu o almanaque | sim, com `copyOnDeath` | implementado |
 
-- `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` e `almanac_received` usam `copyOnDeath`.
+- `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` e `almanac_received` usam `copyOnDeath`. Em `seasonal_offers` ele serve ao aldeão que vira zumbi e é curado: a conversão também copia esses attachments.
 - Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
 - O estado do jogador não usa `sync(...)`: ele muda em frações a cada segundo. `VitalsPayload` reúne tudo arredondado e só é enviado quando algum valor visível muda.
 
@@ -130,6 +135,9 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 | `CompoundContainerAccessor` | Lê as duas metades de um baú duplo, que são privadas, para achar o lugar de cada uma |
 | `FarmlandBlockMixin` | Verifica a geada no tick da terra, porque plantas maduras não recebem ticks, resseca a terra em uma seca e aplica `irrigationRadius` |
 | `PitcherCropBlockMixin` | A planta-jarro não dispara o `CropGrowEvent` |
+| `SheepMixin` | A lã não cresce na ovelha que passa frio |
+| `VillagerMixin` | Acrescenta a atividade de abrigo ao cérebro do aldeão e o desconto do Guardião do Inverno aos preços |
+| `AbstractVillagerInvoker` | Sorteia trocas de um conjunto do datapack com as regras do jogo |
 | `ItemStackMixin` | Gasta o fio e aplica a têmpera no desgaste. O NeoForge só tem evento para armaduras |
 
 ### Cliente
@@ -275,7 +283,8 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 - `warm` aproxima o ar do alvo conforme a força da zona. Nunca esfria nem passa do alvo, e zonas sobrepostas não se somam: vale a mais quente.
 - A partir de 50% de força a zona impede gelo e neve, tanto os do mod (`SurfaceUpdater`) quanto os do jogo (`ServerLevelMixin`).
 - Uma zona vence em 40 ticks se não for renovada. Assim o calor não sobrevive a um chunk descarregado.
-- Leem as zonas: a temperatura do corpo (`VitalsTicker`), a geada (`Frost`), a roda d'água e a superfície. `Climate.airTemperature` continua sendo o ar de fora; `localTemperature` inclui as zonas.
+- `warmingAreas` devolve as zonas com força para degelar que cobrem um ponto. O Guardião do Inverno a usa para saber se o aldeão e o sino estão na mesma.
+- Leem as zonas: o rebanho, a temperatura do corpo (`VitalsTicker`), a geada (`Frost`), a roda d'água e a superfície. `Climate.airTemperature` continua sendo o ar de fora; `localTemperature` inclui as zonas.
 
 ### Rede de calor
 
@@ -309,8 +318,8 @@ O mod não usa energia (FE): a roda entrega sinal de redstone e água.
 
 Os comportamentos são `Goal`s acrescentados quando a entidade entra no mundo. Leem a config e a estação a cada uso, então mudanças valem para quem já existe.
 
-- **Abrigo:** em trovoada ou nevasca, os animais de `terracore:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. São sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
-- **Matilha:** o inverno é rigoroso com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terracore:winter_prey`.
+- **Abrigo:** em trovoada ou nevasca, os animais de `terracore:seeks_shelter` procuram um chão coberto a até 12 blocos e ficam nele. A busca é de `climate.Cover`, que os aldeões também usam: são sorteadas 48 colunas e testados no máximo 3 caminhos. Animais presos na guia não se movem. Só serve para animais que usam `Goal`; os que usam `Brain` ignoram a tag.
+- **Matilha:** o inverno é rigoroso (`Climate.isHarshWinter`) com o ar a 0 °C ou menos, ou em uma nevasca. Os lobos selvagens seguem o mais antigo por perto e, em dois ou mais, caçam animais selvagens de `terracore:winter_prey`.
 - **Território:** a matilha rosna e encara por 3,5 segundos quem chega a menos de 8 blocos, e só ataca quem fica. Desiste a 16 blocos. Um osso na mão a acalma. Um lobo sozinho nunca ataca. `predationMultiplier` muda a frequência da caça e da defesa.
 
 ### Pegadas
@@ -329,6 +338,20 @@ São partículas só do cliente (`client.Footprints`), nas tags `terracore:footp
 - Cada muda nasce a até 2 blocos, nunca sobre terra arada, e para com 4 vizinhas.
 - A geração usa um `neoforge:add_features` por planta, com biomas em tags. Chunks mais antigos que o mod não têm moitas; neles a flora chega pela brotação.
 - **Brotação** (`WildRegrowth`): percorre em rodízio os chunks ativos, até `wildRegrowthChecksPerTick` por tick, e faz nascer uma muda em grama ou podzol na estação e no bioma da planta. A semente do mundo escolhe em quais chunks, na proporção da geração vezes `wildRegrowthMultiplier`, e um chunk que já tem a planta não ganha outra. Vale também para chunks novos, e nada é salvo.
+
+## Rebanho (implementado)
+
+- **Quem sente frio:** os animais de `terracore:livestock` (vaca, vaca-cogumelo, ovelha, porco, galinha e cabra), quando o inverno é rigoroso, o bioma tem precipitação e nenhum radiador aquece o lugar. Cada um é avaliado a cada `updateIntervalTicks`, defasado dos demais.
+- **Regra** (`ColdStress`): ao relento, o animal se estressa. Um ambiente fechado de `shelter` evita o estresse, mas quem já passou frio só se recupera depois de comer. Sem o módulo de abrigo, basta um teto. Sem orçamento de varredura no tick, vale o estado anterior.
+- **Efeitos:** não procria, não dá leite nem ensopado, não bota ovos, e a lã não volta a crescer. O estado vai para o cliente porque ordenhar troca o item na mão dos dois lados.
+- **Cocho de feno:** guarda 18 porções no estado do bloco (`hay`), sem entidade de bloco. O trigo e o fardo vêm do data map `terracore:trough_feed`. O modelo mostra 4 níveis, e o comparador lê a quantidade.
+- **Comer:** `FeedAtTroughGoal` acha o cocho por um ponto de interesse, a até 8 blocos. No frio, cada animal come uma porção por dia, dividido por `hayConsumptionMultiplier`. A ovelha tosquiada come em qualquer época, e a lã volta a crescer sem precisar de grama. Os animais de `Brain`, como a cabra, recebem o destino pela memória `WALK_TARGET`.
+
+## Vilas (implementado)
+
+- **Abrigo:** `terracore:take_shelter` é uma atividade do cérebro do aldeão. Entra no lugar da rotina em nevasca (onde há precipitação), em vendaval e, de dia, em onda de calor. Pânico, invasões e trocas valem mais. O aldeão vai para casa, para o local de trabalho ou para a cobertura mais próxima, nessa ordem, desde que haja caminho e teto. Na hora de dormir, quem tem cama vai para ela. No fim do perigo a rotina volta pelo horário do jogo.
+- **Trocas da estação:** os conjuntos `terracore:farmer/winter` e `terracore:farmer/spring` são do datapack. Quando um jogador vai negociar, o fazendeiro ganha 3 trocas do conjunto da estação, depois das do jogo. A cópia em `seasonal_offers` permite tirar só elas quando a estação muda. No inverno ele compra carne e peixe salgados ou defumados por menos unidades que o açougueiro e o pescador, e menos ainda se tiverem os dois tratamentos.
+- **Guardião do Inverno:** no inverno, se um radiador aquece ao mesmo tempo o aldeão e um sino, o aldeão desconta `winterGuardianDiscount` do preço base, somado aos descontos do jogo. O efeito `terracore:winter_guardian` só avisa o jogador que está na área.
 
 ## Ferimentos e resfriado (implementado)
 
@@ -436,12 +459,13 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `agriculture` | Composto orgânico | Aspersor |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
 | `almanac` | Almanaque do Sobrevivente | — |
+| `livestock` | Cocho de feno | — |
 | `instrument` | Catavento, calendário de parede, termômetro de parede | — |
 | `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
 - Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo usa tags pelo mesmo motivo.
-- Receitas, avanços, loot, tags, data maps, tipos de dano, geração de mundo e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
+- Receitas, avanços, loot, tags, data maps, tipos de dano, trocas de aldeões, geração de mundo e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
 
 | Data map | Chave | Valor |
 |---|---|---|
@@ -450,6 +474,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `terracore:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
 | `terracore:shelf_life` | item | Validade em dias; sem valor, não estraga |
 | `terracore:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
+| `terracore:trough_feed` | item | Porções que o item põe no cocho de feno |
 | `terracore:hydration` | item | Pontos de hidratação ao consumir |
 | `terracore:soil_demand` | bloco | Fertilidade que cada colheita consome; sem valor, 5 |
 
@@ -457,7 +482,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
+| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village` |
 | `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.

@@ -5,6 +5,7 @@
     "terracore:thermal_barrel",
     "terracore:water_wheel",
     "terracore:wall_calendar",
-    "terracore:wall_thermometer"
+    "terracore:wall_thermometer",
+    "terracore:hay_trough"
   ]
 }

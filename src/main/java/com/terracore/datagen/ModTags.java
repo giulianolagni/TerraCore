@@ -20,6 +20,8 @@ import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
 import com.terracore.health.Injuries;
 import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.Livestock;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.season.Season;
 import com.terracore.shelter.Shelters;
 import com.terracore.thermal.ClimateSuit;
@@ -80,7 +82,8 @@ final class ModTags {
         @Override
         protected void addTags(HolderLookup.Provider registries) {
             this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get(),
-                    FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get(), InstrumentContent.WALL_CALENDAR.get(), InstrumentContent.WALL_THERMOMETER.get()));
+                    FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get(), InstrumentContent.WALL_CALENDAR.get(), InstrumentContent.WALL_THERMOMETER.get(),
+                    LivestockContent.HAY_TROUGH.get()));
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
                     ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get(),
                     DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get(),
@@ -228,6 +231,8 @@ final class ModTags {
             this.tag(EcologyModule.NO_BREATH_VAPOR).addAll(List.of(EntityTypeIds.TURTLE, EntityTypeIds.FROG, EntityTypeIds.AXOLOTL, EntityTypeIds.BEE,
                     EntityTypeIds.STRIDER, EntityTypeIds.HAPPY_GHAST, EntityTypeIds.NAUTILUS, EntityTypeIds.ZOMBIE_NAUTILUS, EntityTypeIds.SKELETON_HORSE,
                     EntityTypeIds.ZOMBIE_HORSE, EntityTypeIds.CAMEL_HUSK));
+            this.tag(Livestock.LIVESTOCK).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.MOOSHROOM, EntityTypeIds.SHEEP, EntityTypeIds.PIG,
+                    EntityTypeIds.CHICKEN, EntityTypeIds.GOAT));
             this.tag(EcologyModule.WINTER_PREY).addAll(List.of(EntityTypeIds.COW, EntityTypeIds.PIG));
             this.tag(Injuries.CUTTING_ATTACKERS).addAll(List.of(EntityTypeIds.WOLF, EntityTypeIds.POLAR_BEAR, EntityTypeIds.HOGLIN, EntityTypeIds.ZOGLIN,
                     EntityTypeIds.RAVAGER, EntityTypeIds.PHANTOM));

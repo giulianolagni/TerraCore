@@ -67,7 +67,7 @@ public final class EngineeringGameTests {
     private EngineeringGameTests() {
     }
 
-    private static void clearAtEnd(ExtendedGameTestHelper helper) {
+    static void clearAtEnd(ExtendedGameTestHelper helper) {
         helper.addEndListener(success -> BlockPos.betweenClosed(0, 1, 0, 8, 4, 8).forEach(pos -> helper.setBlock(pos, Blocks.AIR)));
     }
 
@@ -80,12 +80,12 @@ public final class EngineeringGameTests {
         return helper.getBlockEntity(pos, BoilerBlockEntity.class);
     }
 
-    private static RadiatorBlockEntity radiator(ExtendedGameTestHelper helper, BlockPos pos) {
+    static RadiatorBlockEntity radiator(ExtendedGameTestHelper helper, BlockPos pos) {
         return helper.getBlockEntity(pos, RadiatorBlockEntity.class);
     }
 
     /** Caldeira abastecida à mão, como faria um jogador. */
-    private static void placeFueledBoiler(ExtendedGameTestHelper helper, GameTestPlayer player, BlockPos pos) {
+    static void placeFueledBoiler(ExtendedGameTestHelper helper, GameTestPlayer player, BlockPos pos) {
         helper.setBlock(pos, EngineeringContent.STEAM_BOILER.get());
         use(helper, player, pos, new ItemStack(Items.WATER_BUCKET));
         helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "o balde não esvaziou na caldeira: " + player.getMainHandItem());
@@ -94,7 +94,7 @@ public final class EngineeringGameTests {
         helper.assertValueEqual(boiler(helper, pos).waterAmount(), 1000, "água");
     }
 
-    private static void assertHeating(ExtendedGameTestHelper helper, BlockPos radiator, boolean heating) {
+    static void assertHeating(ExtendedGameTestHelper helper, BlockPos radiator, boolean heating) {
         helper.assertValueEqual(helper.getBlockState(radiator).getValue(RadiatorBlock.LIT), heating, "radiador aquecendo");
     }
 
