@@ -138,7 +138,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 ### Abrigo e fumaça
 
 - `RoomScan` faz uma busca em largura pelo ar, barrada pelas faces cheias da forma de colisão. A tag `terraviva:airtight` cobre blocos que vedam sem encher a face, como vidraças.
-- Uma célula que vê o céu é uma abertura, e a busca não continua por ela. Um poço vertical conta como chaminé; as demais aberturas, como vão. Acima de 4 chaminés ou 2 vãos, ou do volume máximo, é ar livre.
+- Uma célula que vê o céu é uma abertura, e a busca não continua por ela. Um poço vertical conta como chaminé; as demais aberturas, como vão. Acima de 4 chaminés ou 2 vãos, ou do volume máximo, é ar livre. Um poço ou vala sem nenhuma célula coberta também.
 - O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está a até 5 blocos.
 - A fumaça sai por uma chaminé ou por qualquer abertura 2 blocos acima do fogo; com só uma abertura baixa, fica 30%. A exposição sobe aos poucos, causa tosse a partir de 40% e só fere em 100%.
 - Um cômodo varrido serve a todos que estão nele até vencer `scanIntervalTicks`.

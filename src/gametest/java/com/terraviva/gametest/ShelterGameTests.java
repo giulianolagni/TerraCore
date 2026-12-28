@@ -60,6 +60,20 @@ public final class ShelterGameTests {
 
     @GameTest(skyAccess = true)
     @EmptyTemplate(SIZE)
+    @TestHolder(description = "Um poço a céu aberto não é abrigo; com uma tampa, passa a ser")
+    static void openPit(DynamicTest test) {
+        test.onGameTest(helper -> {
+            BlockPos.betweenClosed(2, 0, 2, 6, 3, 6).forEach(pos -> helper.setBlock(pos, Blocks.DIRT));
+            BlockPos.betweenClosed(4, 1, 4, 4, 3, 4).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+            helper.assertFalse(scan(helper).enclosed(), "o poço aberto contou como abrigo");
+            helper.setBlock(INSIDE.above(2), Blocks.DIRT);
+            helper.assertTrue(scan(helper).enclosed(), "o poço tampado não contou como abrigo");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(skyAccess = true)
+    @EmptyTemplate(SIZE)
     @TestHolder(description = "A fogueira aquece a cabana; sem chaminé a fumaça fica presa, com um furo no teto ela sai")
     static void chimneyReleasesSmoke(DynamicTest test) {
         test.onGameTest(helper -> {

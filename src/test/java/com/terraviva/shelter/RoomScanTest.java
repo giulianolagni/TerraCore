@@ -45,6 +45,26 @@ class RoomScanTest {
     }
 
     @Test
+    void openPitIsOutdoors() {
+        String pit = "#####/#####/##.##/#####/#####";
+        assertFalse(scan(FLOOR, pit, pit, pit).enclosed());
+    }
+
+    @Test
+    void openTrenchIsOutdoors() {
+        String trench = "##.##/##.##/##.##/##.##/##.##";
+        assertFalse(scan(FLOOR, trench, trench, trench).enclosed());
+    }
+
+    @Test
+    void standingUnderTheChimneyIsStillIndoors() {
+        AsciiGrid grid = new AsciiGrid(FLOOR, ROOM, ROOM, ROOF_WITH_HOLE);
+        RoomScan room = RoomScan.scan(grid, BlockPos.asLong(1, 1, 1), LIMIT);
+        assertTrue(room.enclosed());
+        assertEquals(1, room.shafts());
+    }
+
+    @Test
     void fireInASealedRoomTrapsAllSmoke() {
         RoomScan room = scan(FLOOR, ROOM_WITH_FIRE, ROOM, ROOF);
         assertEquals(1, room.smoke(), 1e-6);

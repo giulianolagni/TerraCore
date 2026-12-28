@@ -23,6 +23,8 @@ import org.jspecify.annotations.Nullable;
  *   <li><b>Vão:</b> as demais, como a porta aberta ou a janela sem vidro.</li>
  * </ul>
  *
+ * <p>Um cômodo precisa de alguma célula coberta: um poço ou uma vala a céu aberto só tem aberturas e não abriga.
+ *
  * @param enclosed   se o ponto está em um cômodo
  * @param cells      células de ar do cômodo; vazio ao ar livre
  * @param shafts     colunas de saída superior
@@ -64,11 +66,12 @@ record RoomScan(boolean enclosed, LongSet cells, int shafts, int gaps, double in
         Openings openings = new Openings();
         List<Source> sources = new ArrayList<>();
         double insulationSum = 0;
+        boolean covered = !grid.seesSky(start);
 
         cells.add(start);
         queue.enqueue(start);
         collectSource(grid, start, visitedSources, sources);
-        if (grid.seesSky(start)) {
+        if (!covered) {
             openings.add(start);
         }
         while (!queue.isEmpty()) {
@@ -93,6 +96,7 @@ record RoomScan(boolean enclosed, LongSet cells, int shafts, int gaps, double in
                     return OUTDOORS;
                 }
                 if (!grid.seesSky(next)) {
+                    covered = true;
                     queue.enqueue(next);
                 } else if (openings.add(next) > MAX_SHAFTS + MAX_GAPS) {
                     return OUTDOORS;
@@ -102,7 +106,7 @@ record RoomScan(boolean enclosed, LongSet cells, int shafts, int gaps, double in
 
         int shafts = openings.countShafts(grid);
         int gaps = openings.size() - shafts;
-        if (shafts > MAX_SHAFTS || gaps > MAX_GAPS) {
+        if (!covered || shafts > MAX_SHAFTS || gaps > MAX_GAPS) {
             return OUTDOORS;
         }
         double tightness = 1 - gaps * GAP_INSULATION_LOSS - shafts * SHAFT_INSULATION_LOSS;
