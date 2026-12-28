@@ -8,6 +8,9 @@ description='''
 Realismo e estações do ano: clima, abrigo, conservação de alimentos, agricultura, forja, desastres naturais, temperatura corporal, ecologia e saúde.
 '''
 
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

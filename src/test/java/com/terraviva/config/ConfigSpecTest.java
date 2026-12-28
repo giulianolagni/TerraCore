@@ -10,6 +10,9 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.terraviva.config.section.ConfigSection;
+import com.terraviva.season.Season;
+import com.terraviva.season.SeasonPhase;
+import com.terraviva.season.SubSeason;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +22,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -88,6 +94,16 @@ class ConfigSpecTest {
             });
         }
         assertTrue(missing.isEmpty(), () -> language + " sem tradução para " + missing);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "pt_br"})
+    void everySeasonNameIsTranslated(String language) throws IOException {
+        JsonObject translations = readLanguage(language);
+        Stream.<TranslatableEnum[]>of(Season.values(), SubSeason.values(), SeasonPhase.values()).flatMap(Stream::of).forEach(value -> {
+            String key = ((TranslatableContents) value.getTranslatedName().getContents()).getKey();
+            assertTrue(translations.has(key), () -> language + " sem tradução para " + key);
+        });
     }
 
     @Test

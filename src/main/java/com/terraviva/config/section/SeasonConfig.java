@@ -9,6 +9,8 @@ public final class SeasonConfig extends ConfigSection {
     public final ModConfigSpec.EnumValue<Season> startingSeason;
     public final ModConfigSpec.DoubleValue temperatureAmplitudeMultiplier;
     public final ModConfigSpec.DoubleValue dayLengthVariationMultiplier;
+    public final ModConfigSpec.IntValue surfaceUpdatesPerTick;
+    public final ModConfigSpec.IntValue maxSnowLayers;
 
     public SeasonConfig(ModConfigSpec.Builder builder) {
         super(builder, "season", "Seasonal cycle: calendar, day length and seasonal temperature swing.", "Enables this module.");
@@ -20,6 +22,10 @@ public final class SeasonConfig extends ConfigSection {
                 .defineInRange("temperatureAmplitudeMultiplier", 1.0, 0.0, 5.0);
         this.dayLengthVariationMultiplier = option(builder, "dayLengthVariationMultiplier", "Scales the difference between summer and winter day length. 1.0 = default.")
                 .defineInRange("dayLengthVariationMultiplier", 1.0, 0.0, 3.0);
+        this.surfaceUpdatesPerTick = option(builder, "surfaceUpdatesPerTick", "Surface columns checked per tick for freezing, thawing, snow, mud and puddles, shared by the whole server. 0 disables these changes.")
+                .defineInRange("surfaceUpdatesPerTick", 64, 0, 1024);
+        this.maxSnowLayers = option(builder, "maxSnowLayers", "Snow layers that build up in midwinter. The max_snow_accumulation_height game rule still applies when it is higher, and 0 there disables snow.")
+                .defineInRange("maxSnowLayers", 4, 1, 8);
         builder.pop();
     }
 }

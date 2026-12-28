@@ -145,6 +145,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `SavedDataType<T>(Identifier id, Supplier<T> construtor, Codec<T> codec)`. Não há mais `save`/`load` com NBT.
 - `DimensionDataStorage` → `SavedDataStorage`. Dados globais vão em `server.getDataStorage()`; dados por dimensão, em `level.getDataStorage()`.
 - `getDayTime()` não existe. Use `level.getOverworldClockTime()` ou `level.clockManager().getInstance(holder).totalTicks()`. O servidor altera os relógios com `ServerClockManager` (`setTotalTicks`, `addTicks`, `setRate`, `setPaused`).
+- A velocidade do relógio (`setRate`) é salva com o mundo, e cada chamada envia um pacote a todos: só chame quando o valor mudar.
 - `BlockEntity` salva com `saveAdditional(ValueOutput)` e carrega com `loadAdditional(ValueInput)`.
 
 ### Data Attachments
@@ -157,6 +158,15 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - O payload é um record que implementa `CustomPacketPayload`, com `new CustomPacketPayload.Type<>(Identifier)` e um `StreamCodec`.
 - Servidor → cliente: `registrar.playToClient(TYPE, CODEC)` em `RegisterPayloadHandlersEvent` e o handler em **`RegisterClientPayloadHandlersEvent`**, só no cliente.
 - Envio: `PacketDistributor` no servidor e `ClientPacketDistributor.sendToServer` no cliente.
+
+### Comandos
+- Os argumentos numéricos e de texto do Brigadier são rejeitados ao montar a árvore (`Invalid argument type`), o que derruba o servidor. Use os de `net.minecraft.commands.arguments`: `IntegerArgument`, `FloatArgument`, `StringArgument`.
+- Permissão: `.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))`.
+
+### Cores e clima no cliente
+- `BlockColor` → `BlockTintSource`, registrado em `RegisterColorHandlersEvent.BlockTintSources`. Para usar um `ColorResolver` próprio, registre-o em `RegisterColorHandlersEvent.ColorResolvers`.
+- `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, que descarta toda a geometria. Para trocar cores, use `ClientLevel#clearTintCaches()` e `setSectionRangeDirty(...)`.
+- A chuva desenhada vem de `ClientLevel#getPrecipitationAt`; a lógica do jogo usa `Level#precipitationAt`. São métodos separados.
 
 ### Geração de mundo e biomas
 - `BiomeModifier#modify(RegistryAccess, Holder<Biome>, Phase, Builder)` ganhou o `RegistryAccess`.
@@ -184,6 +194,10 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - **JUnit** (`src/test`): lógica pura e config. Para um servidor com datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` e receba `MinecraftServer` como parâmetro. Ele não serve para interagir com o mundo.
 - **GameTest** (`src/gametest`): tudo que depende de blocos, entidades ou ticks. É um mod à parte (`terraviva_gametest`), que nunca entra no jar final. Crie métodos `static` com `@GameTest`, `@EmptyTemplate("9x5x9")` e `@TestHolder(description = "...")`; a descrição é obrigatória. `ConfigGameTests` é o modelo.
 - Confirme no log de `runGameTestServer` a linha `All N required tests passed`, com N maior a cada teste novo.
+- **O mundo dos GameTests é um deserto** (temperatura 2,0, sem chuva). Testes de clima devem trocar o bioma com `TestBiomes.set`, ou passam sem provar nada.
+- O céu do teste é fechado por padrão: use `@GameTest(skyAccess = true)` no que depende dele.
+- `ExtendedGameTestHelper#blocksBetween` recebe tamanhos, não a posição final, e devolve posições **absolutas**. Para posições relativas, use `BlockPos.betweenClosedStream`.
+- Um teste que muda o calendário ou outro estado global roda em um `batch` próprio e o restaura com `helper.addEndListener`.
 - Um teste que altera a config deve restaurar o valor em um `finally`: os testes do mesmo lote compartilham o servidor.
 
 ## Convenções
@@ -192,3 +206,4 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - Toda opção de config precisa de nome e `.tooltip` em `en_us.json` e `pt_br.json`. O tooltip em inglês repete o comentário do TOML, e o JUnit confere isso.
 - Todo comportamento de um módulo verifica `ServerConfig.INSTANCE.<modulo>.isEnabled()`. Registros nunca dependem da config.
 - Código comum não referencia classes de `net.minecraft.client`.
+- Mixins ficam em `com.terraviva.mixin` e só entram onde não há evento do NeoForge. MixinExtras já vem com o NeoForge.
