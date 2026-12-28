@@ -56,7 +56,7 @@ jobs:
 
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest TerraCore-latest.jar --clobber
-            gh release edit latest --title "TerraCore (Latest Build)" --notes "$NOTES" --latest
+            gh release edit latest --title "TerraCore (Dev Build)" --notes "$NOTES" --prerelease
           else
-            gh release create latest TerraCore-latest.jar --title "TerraCore (Latest Build)" --notes "$NOTES" --latest
+            gh release create latest TerraCore-latest.jar --title "TerraCore (Dev Build)" --notes "$NOTES" --prerelease
           fi
