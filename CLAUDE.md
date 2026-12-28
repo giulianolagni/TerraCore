@@ -228,6 +228,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - **A área do teste tem paredes de barreira**, que contam como quebra-vento, e a água posta nela escorre. Fogo só se espalha com um jogador por perto.
 - Um desastre vale para o mundo inteiro: use um `batch` próprio e restaure o tempo como `DisasterGameTests.restoreWorldAtEnd`. O mod de testes zera `frequencyMultiplier`, para nenhum começar sozinho.
 - `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
+- Em testes longos ao ar livre, um jogador em modo de sobrevivência morre de frio, calor ou sede: use o criativo se ele só precisa estar presente.
 - Jogadores de teste vêm de `TestPlayers`. Para simular o fim de uma refeição, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Dispare ticks aleatórios com `state.randomTick(level, pos, random)` em vez de esperar por eles. A luz é calculada em outra thread e o servidor de testes corre sem pausas: espere por ela com `thenWaitUntil`, e não com um número fixo de ticks.
 - `helper.assertValueEqual` com valor nulo lança `NullPointerException` e derruba o servidor inteiro. Para componentes que podem faltar, use `assertTrue`.

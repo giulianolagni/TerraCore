@@ -18,6 +18,7 @@ import com.terraviva.health.VitalsPayload;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.Seasons;
 import com.terraviva.shelter.Shelters;
+import com.terraviva.shelter.ThermalBlock;
 import com.terraviva.thermal.BodyTemperature;
 import com.terraviva.thermal.ClimateSuit;
 import com.terraviva.thermal.ClothingContent;
@@ -453,6 +454,7 @@ public final class EngineeringGameTests {
                     .thenWaitUntil(() -> helper.assertItemEntityPresent(Items.COOKED_BEEF, pos.above(), 3))
                     .thenExecute(() -> {
                         helper.assertTrue(Shelters.radiantHeat(level, beside) > 0, "o forno quente e apagado não aqueceu");
+                        helper.assertTrue(ThermalBlock.of(helper.getBlockState(pos)).smoke() == 0, "o forno apagado soltou fumaça");
                         oven.advance(10000);
                     })
                     .thenIdle(20)

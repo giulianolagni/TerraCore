@@ -129,7 +129,12 @@ public final class TentBlock extends BaseEntityBlock {
                 level.setBlock(part, Blocks.AIR.defaultBlockState(), SILENTLY);
             }
         }
-        TentLayout.CELLS.forEach(cell -> level.updateNeighborsAt(cell.at(anchor, facing), this));
+        // Só agora, com tudo removido, cai o que se apoiava nos panos, como a neve do teto.
+        for (TentLayout.Cell cell : TentLayout.CELLS) {
+            BlockPos part = cell.at(anchor, facing);
+            level.updateNeighborsAt(part, this);
+            level.getBlockState(part).updateNeighbourShapes(level, part, Block.UPDATE_ALL);
+        }
     }
 
     /** Duas tendas encostadas não se confundem: a célula e a direção também precisam bater. */

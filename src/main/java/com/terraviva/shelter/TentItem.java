@@ -10,6 +10,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -26,9 +27,13 @@ public final class TentItem extends BlockItem {
     public InteractionResult place(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos anchor = context.getClickedPos();
+        if (level.getBlockState(anchor.below()).is(Blocks.SNOW)) {
+            // O jogo põe blocos por cima da neve alta; a tenda a afasta e apoia no chão.
+            anchor = anchor.below();
+        }
         Direction facing = context.getHorizontalDirection().getOpposite();
         @Nullable Player player = context.getPlayer();
-        if (!context.canPlace() || !TentBlock.canPitch(level, anchor, facing)) {
+        if (!TentBlock.canPitch(level, anchor, facing)) {
             if (player != null && !level.isClientSide()) {
                 player.sendOverlayMessage(Component.translatable("terraviva.tent.no_room"));
             }

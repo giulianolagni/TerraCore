@@ -119,8 +119,9 @@ public final class RadiatorBlockEntity extends BlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (this.level != null) {
-            HeatZones.remove(this.level, this.worldPosition);
+        // No cliente este método roda em outra thread, e as zonas são só do servidor.
+        if (this.level instanceof ServerLevel serverLevel) {
+            HeatZones.remove(serverLevel, this.worldPosition);
         }
     }
 

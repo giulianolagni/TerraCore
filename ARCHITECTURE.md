@@ -150,7 +150,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está ao alcance de cada fonte: 5 blocos, salvo se o data map disser outro raio.
 - A fumaça sai por uma chaminé ou por qualquer abertura 2 blocos acima do fogo; com só uma abertura baixa, fica 30%. A exposição sobe aos poucos, causa tosse a partir de 40% e só fere em 100%.
 - Um cômodo varrido serve a todos que estão nele até vencer `scanIntervalTicks`.
-- **Tenda portátil:** 3×3 e 2 de altura, armada por um item. Cada bloco guarda no estado qual célula é, então de qualquer um se acha a tenda inteira; só a célula da porta tem entidade de bloco, com o item. A varredura não a conhece: os panos têm faces cheias e barram o ar como qualquer parede.
+- **Tenda portátil:** 3×3 e 2 de altura, armada por um item. Cada bloco guarda no estado qual célula é, então de qualquer um se acha a tenda inteira; só a célula da porta tem entidade de bloco, com o item. A varredura não a conhece: os panos têm faces cheias e barram o ar como qualquer parede. Ela afasta a neve e arma no chão; ao ser desmontada, cai o que se apoiava nela.
 
 ### Deterioração
 

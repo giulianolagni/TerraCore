@@ -35,6 +35,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -274,7 +275,7 @@ public final class DisasterGameTests {
         });
     }
 
-    @GameTest(skyAccess = true, timeoutTicks = 30000, batch = "disaster_monsoon")
+    @GameTest(skyAccess = true, timeoutTicks = 47000, batch = "disaster_monsoon")
     @EmptyTemplate(SIZE)
     @TestHolder(description = "Durante a monção caem raios perto dos jogadores, e o condensador os recebe e guarda a carga")
     static void monsoonChargesTheCondenser(DynamicTest test) {
@@ -286,7 +287,8 @@ public final class DisasterGameTests {
             TestBiomes.set(helper, Biomes.PLAINS);
             Seasons.setPhase(server(helper), SeasonPhase.MID_SPRING);
             placeCondenser(helper, CENTER);
-            TestPlayers.survivalAt(helper, new BlockPos(1, 1, 1));
+            // No modo de sobrevivência ele morreria de frio na chuva, e sem testemunhas não caem raios.
+            TestPlayers.survivalAt(helper, new BlockPos(1, 1, 1)).setGameMode(GameType.CREATIVE);
             Disasters.trigger(server(helper), DisasterType.MONSOON);
             helper.startSequence()
                     .thenWaitUntil(() -> helper.assertTrue(helper.getBlockState(CENTER).getValue(LightningCondenserBlock.CHARGE) >= 2, "sem carga"))

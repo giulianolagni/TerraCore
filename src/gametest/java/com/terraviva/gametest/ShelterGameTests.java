@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
@@ -279,6 +280,36 @@ public final class ShelterGameTests {
             helper.getLevel().destroyBlock(helper.absolutePos(TENT_DOOR), true);
             helper.assertValueEqual(tentBlocks(helper), 0L, "blocos depois de destruir a porta");
             helper.assertValueEqual(droppedTents(helper).stream().mapToInt(ItemStack::getCount).sum(), 1, "tendas no chão");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(skyAccess = true)
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "A tenda arma no chão coberto de neve alta, e desmontá-la derruba a neve que ficou no teto")
+    static void tentInSnow(DynamicTest test) {
+        test.onGameTest(helper -> {
+            DisasterGameTests.floor(helper, Blocks.STONE);
+            var deepSnow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 3);
+            BlockPos.betweenClosed(0, 1, 0, 8, 1, 8).forEach(pos -> helper.setBlock(pos, deepSnow));
+            GameTestPlayer player = TestPlayers.survivalAt(helper, new BlockPos(4, 2, 0));
+            player.setYRot(0);
+            player.setXRot(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ShelterContent.PORTABLE_TENT_ITEM.get()));
+            BlockPos clicked = helper.absolutePos(TENT_DOOR);
+            helper.useBlock(TENT_DOOR, player, new BlockHitResult(Vec3.atCenterOf(clicked).add(0, -0.1, 0), Direction.UP, clicked, false));
+            helper.assertValueEqual(tentBlocks(helper), 17L, "blocos da tenda armada na neve");
+            helper.assertBlockPresent(ShelterContent.PORTABLE_TENT.get(), TENT_DOOR);
+            helper.assertTrue(helper.getBlockState(TENT_INSIDE).isAir(), "a neve ficou dentro da tenda");
+            helper.assertTrue(Shelters.scan(helper.getLevel(), helper.absolutePos(TENT_INSIDE)).enclosed(), "a tenda na neve não abrigou");
+
+            List<BlockPos> roof = List.of(TENT_INSIDE.above(2), new BlockPos(3, 3, 2), new BlockPos(5, 3, 4));
+            roof.forEach(pos -> helper.setBlock(pos, deepSnow));
+            player.setShiftKeyDown(true);
+            helper.useBlock(TENT_INSIDE.above(), player);
+            helper.assertValueEqual(tentBlocks(helper), 0L, "blocos depois de desmontar");
+            roof.forEach(pos -> helper.assertTrue(helper.getBlockState(pos).isAir(), "neve flutuando em " + pos));
+            helper.assertValueEqual(player.getInventory().countItem(ShelterContent.PORTABLE_TENT_ITEM.get()), 1, "tendas no inventário");
             helper.succeed();
         });
     }
