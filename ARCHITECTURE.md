@@ -1,6 +1,6 @@
 # Arquitetura do TerraCore
 
-Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
+Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
 **Estado atual (Fase 8, versão 1.0.0):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 

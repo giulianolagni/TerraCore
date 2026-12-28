@@ -3,7 +3,7 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
-# Minecraft / execução local
+# Minecraft / local runs
 run/
 runs/
 repo/
@@ -25,10 +25,15 @@ out/
 bin/
 .vscode/
 
-# Sistema operacional
+# Operating system
 .DS_Store
 Thumbs.db
 
-# Claude Code (configuração pessoal)
+# Claude Code (personal settings)
 .claude/settings.local.json
+
+# Machine-specific settings and secrets
+local.properties
+.env
+.env.*
 

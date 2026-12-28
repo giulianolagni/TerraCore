@@ -1,0 +1,186 @@
+# NeoForge 26.4 notes
+
+Differences from 1.21.1 that this project ran into, checked against the 26.4.1 sources. The list is not complete, and the local sources win over any documentation.
+
+## Finding the real sources
+
+The game is no longer obfuscated, so names are the official ones. NeoForge itself is not inside the `minecraft-patched` jars.
+
+| Contents | Path |
+|---|---|
+| Minecraft with NeoForge patches | `build/moddev/artifacts/minecraft-patched-<neo_version>.jar` and `-sources.jar` |
+| NeoForge | `<gradle home>/caches/modules-2/files-2.1/net.neoforged/neoforge/<neo_version>/*/` (`-universal.jar`, `-sources.jar`) |
+| FML: `ModConfig`, `ModContainer`, `@Mod` (classes only) | `<gradle home>/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/13.0.5/*/` |
+| testframework (classes only) | `<gradle home>/caches/modules-2/files-2.1/net.neoforged/testframework/<neo_version>/*/` |
+
+`<gradle home>` is usually `~/.gradle`. `gradlew clean` deletes `build/moddev`; `gradlew createMinecraftArtifacts` recreates it.
+
+Extract the sources once into `.gradle/mc-src`, which Git ignores and `clean` keeps:
+
+```sh
+mkdir -p .gradle/mc-src
+for jar in build/moddev/artifacts/minecraft-patched-*-sources.jar \
+  ~/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.1.7-beta/*/*-sources.jar; do
+  unzip -qo "$jar" -d .gradle/mc-src
+done
+```
+
+Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`. For classes without sources, use `javap -cp <jar> 'net.neoforged.fml.config.ModConfig$Type'` from JDK 25. Vanilla recipes, loot and biomes are in `.gradle/mc-src/data/minecraft`; use them as JSON format examples.
+
+## General names
+
+- `ResourceLocation` → `net.minecraft.resources.Identifier`.
+- `ChunkPos` is a record: use `x()` and `z()`.
+- Vanilla `EntityType`s are in `EntityTypes`. Ready-made keys are in `BlockIds`, `ItemIds` and `EntityTypeIds`.
+- `Level#random` is protected: use `level.getRandom()`.
+- `Mth.clamp` is gone: use `Math.clamp`.
+- Colored and copper blocks and items are collections: `Items.WOOL.white()`, `Blocks.COPPER_BLOCK.weathering().unaffected()`.
+- Tags shared by blocks and items (`CHESTS`, `BARRELS`, `GLASS_PANES`) are in `Tags.BlockItems.X`, with `.block()` and `.item()`.
+
+## Config
+
+- `ModConfig.Type` has `LOCAL`, `CLIENT`, `SYNCED` and `STARTUP`. `SERVER` became `SYNCED` and `COMMON` became `LOCAL`.
+- The files are `terracore-synced.toml` and `terracore-client.toml`. Screen keys use `terracore.configuration.section.terracore.synced.toml`.
+- `SYNCED` values exist only once the server starts; reading them earlier throws `IllegalStateException`. They do not allow `gameRestart()`.
+
+## GUI and HUD
+
+- `GuiGraphics` → `GuiGraphicsExtractor`. `render*`/`draw*` became `extract*`: `Screen#extractRenderState(GuiGraphicsExtractor)`, without mouse or partial tick parameters. Use `graphics.mouseX()`, `mouseY()` and `partialTicks()`.
+- `drawString` → `text`, `drawCenteredString` → `centeredText`, `renderOutline` → `outline`, `hLine` → `horizontalLine`, `renderItem` → `item`.
+- `blit` and `blitSprite` take a `GuiPipeline` (such as `GuiPipeline.TEXTURED`) from `net.minecraft.client.gui`. `pose()` is a 2D `Matrix3x2fStack`.
+- HUD: `RegisterHudLayersEvent`, `HudLayer#render(GuiGraphicsExtractor)` and `VanillaHudLayers`. The old `RegisterGuiLayersEvent`, `LayeredDraw.Layer` and `VanillaGuiLayers` do not exist.
+- `Minecraft#screen` → `minecraft.gui.screen()`. The vanilla HUD is `minecraft.gui.hud`; add your bar's height to `rightHeight` or `leftHeight`.
+- Open a screen with `minecraft.gui.setScreen(screen)`. `LocalPlayer#openItemGui` only handles the writable book: an item with its own screen needs a client hook such as `AlmanacItem.setScreenOpener`.
+- Custom button: `AbstractButton#extractContents` and `onPress(InputWithModifiers)`. Scrolling text: `AbstractTextAreaWidget`, with `getInnerHeight()` and `extractContents`, already clipped and offset.
+- Part of a sprite: `blitSprite(pipeline, id, spriteWidth, spriteHeight, texX, texY, x, y, width, height, color)`. Opacity is a trailing `float` in the simple overload, or `ARGB.white(alpha)`.
+
+## Items and data components
+
+- `ItemStackTemplate` is the immutable `ItemStack` used in recipes, loot and codecs. Convert with `create()` and `ItemStackTemplate.fromNonEmptyStack(stack)`. Both implement `ItemInstance`.
+- Components are bound to the `Holder` when data loads. For values that depend on datapack registries, use `Item.Properties#delayedComponent` or `delayedHolderComponent`.
+- Registration: `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID)` with `registerComponentType(name, builder -> ...)`.
+- `Item#appendHoverText` also takes a `TooltipDisplay`, and a `Consumer<Component>` instead of the list.
+- Fuel, composting and villager food are components: `COOKING_FUEL`, `COMPOSTABLE`, `VILLAGER_FOOD`. Read burn time with `ResolvableInt.getFromItem(..., CookingFuel::burnTime)`.
+
+## Registries
+
+- `DeferredRegister.Blocks#registerBlock` and `Items#registerItem` set the ID on the `Properties`. With plain `register`, call `setId` yourself.
+- `SoundType` → `BlockSoundSet`, a datapack registry: `Block.Properties#sound(ResourceKey<BlockSoundSet>)`.
+- Create a `BlockEntityType` with `new BlockEntityType<>(factory, Set.of(block))`; there is no builder.
+- Data map lookup: `stack.typeHolder().getData(type)`.
+- Cauldrons: `RegisterCauldronInteractionEvent.Interaction` with the ID `minecraft:water`. A custom cauldron first registers its own in `RegisterCauldronInteractionEvent.Dispatcher`.
+- **The heightmap follows tags, not block shape.** Only blocks in `minecraft:blocks_motion_no_leaves` stop rain, snow and wind; `forceSolidOn` is not enough. `ModTags` includes every mod block except plants, so exclude new plants too.
+- `PushReaction` has `PUSH_PULL`, `PUSH`, `POPPED`, `IMMOVEABLE` and `IGNORE_ENTITY`; `BLOCK` and `DESTROY` are gone.
+- To use a vanilla block entity in a custom block, add the block in `BlockEntityTypeAddBlocksEvent`.
+- Tanks and inventories for pipes: `FluidStacksResourceHandler` and `ItemStacksResourceHandler`, in `Capabilities.Fluid.BLOCK` and `Item.BLOCK`, with `Transaction`. Bucket in hand: `FluidUtil.interactWithFluidHandler`.
+- A `DeferredRegister` filled by static fields must be attached to the bus by its own class. A method reference (`Class::method`) does not initialize the class, and registration then fails after `RegisterEvent`.
+- `new ItemStack(deferredItem)` is ambiguous: pass `deferredItem.get()`.
+- `BlockBehaviour.Properties.ofFullCopy` also copies the original's loot table and name, if it set them.
+- Fluids: a single `Fluid` instance represents both source and flow.
+- Renderers, menu screens and particles have their own client registries (`BuiltInClientRegistries`).
+
+## SavedData and time
+
+- `SavedDataType<T>(Identifier id, Supplier<T> constructor, Codec<T> codec)`. NBT `save`/`load` is gone.
+- `DimensionDataStorage` → `SavedDataStorage`. Global data goes in `server.getDataStorage()`, per-dimension data in `level.getDataStorage()`.
+- `getDayTime()` is gone. Use `level.getOverworldClockTime()` or `level.clockManager().getInstance(holder).totalTicks()`. The server changes clocks through `ServerClockManager` (`setTotalTicks`, `addTicks`, `setRate`, `setPaused`).
+- The clock rate (`setRate`) is saved with the world, and each call sends a packet to everyone: call it only when the value changes.
+- `BlockEntity` saves with `saveAdditional(ValueOutput)` and loads with `loadAdditional(ValueInput)`.
+
+## Data attachments
+
+- `AttachmentType.Builder#serialize` takes a `MapCodec`: use `CODEC.fieldOf("...")` or `RecordCodecBuilder.mapCodec`.
+- Syncing is built in: `.sync(streamCodec)`, `.sync(predicate, streamCodec)` or `.sync(AttachmentSyncHandler)`.
+- They work on `Level`, `ChunkAccess`, `Entity` and `BlockEntity`. For `ItemStack`, use data components.
+- `setData` marks the chunk as changed. If you mutate the object returned by `getData`, mark it yourself.
+
+## Networking
+
+- A payload is a record implementing `CustomPacketPayload`, with `new CustomPacketPayload.Type<>(Identifier)` and a `StreamCodec`.
+- Server → client: `registrar.playToClient(TYPE, CODEC)` in `RegisterPayloadHandlersEvent`, and the handler in `RegisterClientPayloadHandlersEvent`, client only.
+- Send with `PacketDistributor` on the server and `ClientPacketDistributor.sendToServer` on the client.
+
+## Commands
+
+- Brigadier's numeric and string arguments are rejected when the tree is built (`Invalid argument type`), which crashes the server. Use `IntegerArgument`, `FloatArgument` and `StringArgument` from `net.minecraft.commands.arguments`.
+- Permission: `.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))`.
+
+## Client colors and weather
+
+- A client-only particle needs no `ParticleType`: create it and call `minecraft.particleEngine.add(...)`, with the sprite from `getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES)`.
+- `BlockColor` → `BlockTintSource`, registered in `RegisterColorHandlersEvent.BlockTintSources`. Register a custom `ColorResolver` in `RegisterColorHandlersEvent.ColorResolvers`.
+- `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, which discards all geometry. To change colors, use `ClientLevel#clearTintCaches()` and `setSectionRangeDirty(...)`.
+- Drawn rain comes from `ClientLevel#getPrecipitationAt`; game logic uses `Level#precipitationAt`. They are separate methods.
+- Fog: `ViewportEvent.RenderFog` gives direct access to `getFogData()` (`environmentalStart/End`, `skyEnd`, `cloudEnd`) and need not be canceled. Compare `getEnvironment()` with `AtmosphericFogEnvironment` to leave water, lava and Blindness fog alone.
+- Weather: `server.setWeatherParameters(clear, rain, raining, thundering)` and `server.getWeatherData()`. It applies to all dimensions, and sleeping clears it.
+
+## Entities and equipment
+
+- `EntityTickEvent.Post` fires on both sides. To move an entity only where it is simulated, use `canSimulateMovement()` on the client and `!isClientAuthoritative()` on the server.
+- `Mob#getSpawnType()` is saved with the entity but only set by `finalizeSpawn`; offspring have no natural origin.
+- `MobSpawnEvent.SpawnPlacementCheck` also fires during terrain generation, on another thread and without a `ServerLevel`: filter by `getSpawnType()`.
+- The interval between hits is `damageCooldownTime`; `invulnerableTime` is something else.
+- `DamageTypeTags.IS_FALL` includes ender pearls: for real falls, compare with `DamageTypes.FALL`.
+- `NeutralMob#stopBeingAngry` also forgets who hurt the mob.
+- Armor: `Item.Properties#humanoidArmor(ArmorMaterial, ArmorType)` with a `ResourceKey<EquipmentAsset>`. The asset is generated by a subclass of `EquipmentAssetProvider`.
+- `Block#getSignal` → `ownSignal(state, level, pos)`, without a direction. `getAnalogOutputSignal` gained one.
+- `EquipmentClientInfo` has a separate layer for babies (`humanoid_baby`, 64×64 texture). `addHumanoidLayers` and `addMainHumanoidLayer` include it.
+- Return an item to a player with `getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`, which drops it if it does not fit.
+- A registered `PoiType` maps the block's states by itself.
+
+## World generation and biomes
+
+- `BiomeModifier#modify(RegistryAccess, Holder<Biome>, Phase, Builder)` gained the `RegistryAccess`.
+- `ConfiguredFeature` and `ConfiguredWorldCarver` are gone: the JSON lives in `worldgen/feature` and `worldgen/carver`.
+- Single-block feature: `new SimpleBlockFeature(BlockStateProvider.of(state))`, in `Registries.FEATURE`. Under trees, use `PlacementUtils.HEIGHTMAP_NO_LEAVES`.
+- Biome modifiers are generated in `GatherDataRegistryEntriesEvent` with `NeoForgeRegistries.Keys.BIOME_MODIFIERS`. See `ModWorldgen`.
+- `BonemealableBlock` methods gained a `BonemealSource`.
+- Biome sky color, fog and ambient sound are `EnvironmentAttributes`. Biome temperature and precipitation are still in `ClimateSettings`.
+
+## Recipes, loot and datagen
+
+- `RecipeSerializer` is a record: `new RecipeSerializer<>(mapCodec, streamCodec)`. `Recipe#assemble(input)` no longer takes registries.
+- Loot condition and function types are `MapCodec` registries, without `LootItemFunctionType`.
+- In loot JSON, a pool uses `condition` (one object), not `conditions` (a list).
+- Recipes, loot and datapack registries are generated in `GatherDataRegistryEntriesEvent`; tags, data maps and models in `GatherDataEvent.Client`. See `TerraCoreDatagen`.
+- Advancements: `event.advancement(Class::new)` with `AdvancementSubProvider`. It coexists with the advancements that `event.recipe` generates. The tab background is an ID without `textures/` or `.png`.
+
+## Where the official docs are wrong
+
+- They mention `ModConfig.Type.SERVER` and `COMMON`, which no longer exist.
+- They mention a `SavedDataType` constructor that takes the `ServerLevel`; the record only accepts a `Supplier` and a `Codec`.
+- The `TestData` example omits `dimension` and `padding`. Prefer the short constructors.
+- The primer uses `clockManager.getTotalTicks(clock)`; the real call is `getInstance(clock).totalTicks()`.
+- The official template sets `neoforge.enabledGameTestNamespaces`, which nothing in NeoForge or FML 13.0.5 reads.
+
+## JUnit
+
+- For a server with datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` and take `MinecraftServer` as a parameter. It cannot interact with the world.
+- Client codecs work after `ClientBootstrap.bootstrap()`, except `BlockStateModelDispatcher.CODEC`. Game assets are not on the classpath: `AssetPack` reads them from the jar.
+- In `AssetIntegrityTest`, items that cannot be crafted go in `isFound`.
+
+## GameTests
+
+- Minecraft's own `@GameTest` annotation is gone; tests are registry entries. This project uses the annotations in `net.neoforged.testframework.gametest`: `static` methods with `@GameTest`, `@EmptyTemplate("9x5x9")` and `@TestHolder(description = "...")`. The description is required.
+- To run a subset, pass the selector with the plugin's arguments: `./gradlew runGameTestServer --args="@<repo>/build/moddev/gameTestServerRunProgramArgs.txt --tests terracore_gametest:tests/engineering_*"`.
+- **The test world is a desert** (temperature 2.0, no rain). Climate tests must change the biome with `TestBiomes.set`, or they pass without proving anything.
+- The test sky is closed by default: use `@GameTest(skyAccess = true)` for anything that depends on it.
+- The test area has barrier walls, which count as windbreaks, and water placed in it flows. Fire only spreads with a player nearby.
+- Radiators and reinforced campfires heat beyond the test area: use a separate `batch` and remove them at the end, as in `EngineeringGameTests.clearAtEnd`.
+- Disasters affect the whole world: use a separate `batch` and restore the weather as in `DisasterGameTests.restoreWorldAtEnd`. The test mod sets `frequencyMultiplier` to zero so none starts by itself, and disables `giveAlmanacOnFirstJoin` so test players start empty-handed.
+- A test that changes the calendar or other global state runs in its own `batch` and restores it with `helper.addEndListener`. One that changes config restores it in a `finally`, because tests in a batch share the server.
+- `VitalsPayload` is sent only when a value changes: read the last packet instead of clearing the queue and waiting for another.
+- `ExtendedGameTestHelper#blocksBetween` takes sizes, not the end position, and returns absolute positions. For relative ones, use `BlockPos.betweenClosedStream`.
+- `helper.useBlock(pos, player, stack, direction)` skips the block's `useItemOn`. Use `player.setItemInHand` and `helper.useBlock(pos, player)`.
+- Test players come from `TestPlayers`. In long outdoor tests a survival player dies of cold, heat or thirst: use creative if the player only needs to be present.
+- A test player takes no damage until `player.connection.markClientLoaded()`. Between two hits, reset `damageCooldownTime`.
+- To simulate finishing a meal, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
+- Trigger random ticks with `state.randomTick(level, pos, random)` instead of waiting. Light is computed on another thread while the test server runs flat out: wait for it with `thenWaitUntil`, not a fixed number of ticks.
+- `helper.assertValueEqual` with a null value throws `NullPointerException` and takes down the whole server. For components that may be missing, use `assertTrue`.
+
+## Running a dedicated server
+
+- `runServer` uses `run/server`, which needs an `eula.txt` with `eula=true`.
+- Gradle does not forward stdin: send commands over RCON (`enable-rcon`, with `server-ip=127.0.0.1`).
+- The whitelist is on by default. For `runClient` to join, use `white-list=false` and `online-mode=false`, only on a local server.
+- The server does not load models or client items: look for those errors in the `runClient` log.
