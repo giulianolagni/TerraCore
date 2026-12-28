@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.terraviva.TerraViva;
+import com.terraviva.forge.ForgeContent;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
-/** Tudo o que o mod registra tem modelo, textura, loot e tradução. */
+/** Tudo o que o mod registra tem modelo, textura, loot e tradução, e os blocos têm receita, salvo os que só existem no mundo. */
 class ContentCompletenessTest {
     private static final List<String> LANGUAGES = List.of("en_us", "pt_br");
 
@@ -60,7 +61,9 @@ class ContentCompletenessTest {
             requireTranslation(missing, block.getDescriptionId());
             requireFile(missing, "/assets/terraviva/blockstates/" + name + ".json");
             requireFile(missing, "/data/terraviva/loot_table/blocks/" + name + ".json");
-            requireFile(missing, "/data/terraviva/recipe/" + name + ".json");
+            if (block != ForgeContent.OIL_CAULDRON.get()) {
+                requireFile(missing, "/data/terraviva/recipe/" + name + ".json");
+            }
         }
         assertEquals(List.of(), missing);
     }
@@ -89,13 +92,17 @@ class ContentCompletenessTest {
     void everyModelTextureExists() throws IOException {
         List<String> missing = new ArrayList<>();
         List<String> models = List.of("block/salting_barrel", "block/improved_smoker", "block/improved_smoker_on", "block/icebox", "block/icebox_cold",
-                "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter");
+                "block/forge", "block/forge_on", "block/sharpening_wheel", "block/oil_cauldron_level1", "block/oil_cauldron_level2", "block/oil_cauldron_full",
+                "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil");
         for (String model : models) {
             JsonObject json = read("/assets/terraviva/models/" + model + ".json");
             assertNotNull(json, model);
             for (Map.Entry<String, JsonElement> texture : json.getAsJsonObject("textures").entrySet()) {
                 Identifier id = Identifier.parse(texture.getValue().getAsString());
-                requireFile(missing, "/assets/" + id.getNamespace() + "/textures/" + id.getPath() + ".png");
+                // As texturas do jogo não fazem parte do classpath dos testes.
+                if (id.getNamespace().equals(TerraViva.MOD_ID)) {
+                    requireFile(missing, "/assets/terraviva/textures/" + id.getPath() + ".png");
+                }
             }
         }
         for (String droplet : List.of("empty", "half", "full")) {
@@ -107,7 +114,7 @@ class ContentCompletenessTest {
     @Test
     void deathMessagesAreTranslated() throws IOException {
         List<String> missing = new ArrayList<>();
-        for (var type : List.of(Hardship.HYPOTHERMIA, Hardship.HYPERTHERMIA, Hardship.DEHYDRATION, Hardship.SMOKE)) {
+        for (var type : Hardship.DAMAGE_TYPES) {
             JsonObject json = read("/data/terraviva/damage_type/" + type.identifier().getPath() + ".json");
             assertNotNull(json, type.toString());
             String key = "death.attack." + json.get("message_id").getAsString();

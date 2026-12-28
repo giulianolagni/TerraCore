@@ -1,5 +1,7 @@
 package com.terraviva.client;
 
+import com.terraviva.agriculture.AgricultureModule;
+import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.food.Diet;
 import com.terraviva.food.FoodStacks;
@@ -7,23 +9,34 @@ import com.terraviva.food.Freshness;
 import com.terraviva.food.NutritionGroup;
 import com.terraviva.food.Preservation;
 import com.terraviva.food.SpoilageClock;
+import com.terraviva.forge.ForgeContent;
+import com.terraviva.forge.ForgeMath;
+import com.terraviva.forge.HotMetal;
+import com.terraviva.forge.MetalHeat;
+import com.terraviva.forge.Sharpness;
+import com.terraviva.forge.Tempering;
+import com.terraviva.forge.ToolCare;
 import com.terraviva.health.CanteenItem;
 import com.terraviva.health.HealthContent;
 import com.terraviva.health.WaterContent;
+import com.terraviva.season.Season;
 import com.terraviva.thermal.Clothing;
 import com.terraviva.thermal.Insulation;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.jspecify.annotations.Nullable;
 
-/** Dicas dos itens: validade, conservação, nutrição, água e isolamento. */
+/** Dicas dos itens: validade, conservação, nutrição, água, isolamento, época de plantio, fio e têmpera. */
 final class ItemTooltips {
     private static final double TICKS_PER_DAY = 24000;
     private static final double AGING = 0.5;
@@ -47,6 +60,12 @@ final class ItemTooltips {
         }
         if (ServerConfig.INSTANCE.thermal.isEnabled()) {
             addInsulation(lines, Clothing.of(stack));
+        }
+        if (ServerConfig.INSTANCE.agriculture.isEnabled()) {
+            addFarming(lines, stack);
+        }
+        if (ServerConfig.INSTANCE.forge.isEnabled()) {
+            addMetalwork(lines, stack, Minecraft.getInstance().level.getGameTime());
         }
     }
 
@@ -124,6 +143,49 @@ final class ItemTooltips {
         if (degrees != 0) {
             lines.add(Component.translatable(key, (degrees > 0 ? "+" : "") + decimal(degrees))
                     .withStyle(degrees > 0 ? ChatFormatting.BLUE : ChatFormatting.RED));
+        }
+    }
+
+    private static void addFarming(List<Component> lines, ItemStack stack) {
+        if (stack.is(AgricultureModule.COMPOST)) {
+            lines.add(Component.translatable("terraviva.tooltip.compost").withStyle(ChatFormatting.GRAY));
+        }
+        if (!(stack.getItem() instanceof BlockItem item) || !CropCalendar.isCrop(item.getBlock().defaultBlockState())) {
+            return;
+        }
+        BlockState crop = item.getBlock().defaultBlockState();
+        Set<Season> seasons = CropCalendar.seasonsOf(crop);
+        lines.add((seasons.isEmpty()
+                ? Component.translatable("terraviva.tooltip.crop.all_year")
+                : Component.translatable("terraviva.tooltip.crop.seasons", ComponentUtils.formatList(seasons, Component.literal(", "), Season::getTranslatedName)))
+                .withStyle(ChatFormatting.DARK_GREEN));
+        if (crop.is(CropCalendar.FROST_HARDY)) {
+            lines.add(Component.translatable("terraviva.tooltip.crop.frost_hardy").withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    private static void addMetalwork(List<Component> lines, ItemStack stack, long now) {
+        if (stack.is(ForgeContent.QUENCHING_OIL)) {
+            lines.add(Component.translatable("terraviva.tooltip.quenching_oil").withStyle(ChatFormatting.GRAY));
+        }
+        if (stack.has(ForgeContent.SHARPNESS.get())) {
+            lines.add(Component.translatable("terraviva.tooltip.sharpness", Math.round(Sharpness.remaining(stack) * 100)).withStyle(ChatFormatting.BLUE));
+        }
+        @Nullable Tempering tempering = stack.get(ForgeContent.TEMPERING.get());
+        if (tempering != null) {
+            lines.add(Component.translatable("terraviva.tooltip.tempering", tempering.getTranslatedName(),
+                    Math.round(ToolCare.durabilityBonus(stack) * 100)).withStyle(ChatFormatting.BLUE));
+        }
+        double mining = ToolCare.miningBonus(stack);
+        if (mining > 0) {
+            lines.add(Component.translatable("terraviva.tooltip.tool_care", Math.round(ToolCare.damageBonus(stack) * 100), Math.round(mining * 100))
+                    .withStyle(ChatFormatting.BLUE));
+        }
+        if (stack.has(ForgeContent.METAL_HEAT.get())) {
+            float celsius = MetalHeat.celsius(stack, now);
+            if (celsius >= ForgeMath.COLD_CELSIUS) {
+                lines.add(HotMetal.describe(celsius));
+            }
         }
     }
 

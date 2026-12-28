@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 2):** estão completos os módulos `season`, `shelter`, `thermal` e `food`; de `climate`, a temperatura do ar; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 3):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture` e `forge`; de `climate`, a temperatura do ar; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -15,8 +15,8 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `shelter` | Ambientes fechados, isolamento, fontes de calor | `core` |
 | `thermal` | Temperatura corporal do jogador | `climate`, `shelter` |
 | `food` | Deterioração, conservação, nutrição | `season`, `climate` |
-| `agriculture` | Crescimento, solo, irrigação, geada | `season`, `climate` |
-| `forge` | Aquecimento e têmpera de metais | `core` |
+| `agriculture` | Crescimento, estufas, solo, irrigação, geada | `season`, `climate`, `shelter` |
+| `forge` | Afiação, aquecimento e têmpera de ferramentas | `core` |
 | `disaster` | Agenda e execução de desastres | `season`, `climate` |
 | `ecology` | Populações, migração, vegetação | `season`, `climate` |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
@@ -50,10 +50,11 @@ São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados 
 | `terraviva:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
 | `terraviva:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
 | `terraviva:water_content` | Goles e pureza da água | `health` | implementado |
-| `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` | planejado |
-| `terraviva:forge_quality` | Qualidade e bônus do item forjado | `forge` | planejado |
+| `terraviva:sharpness` | Usos restantes do fio dado no rebolo | `forge` | implementado |
+| `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` | implementado |
+| `terraviva:tempering` | Têmpera permanente: água ou óleo | `forge` | implementado |
 
-- **O estado é calculado sob demanda.** `freshness` guarda um instante e deriva o valor atual ao ler; `metal_heat` fará o mesmo. Atualizar o componente a cada tick causaria tráfego de rede e animação do item na mão.
+- **O estado é calculado sob demanda.** `freshness` e `metal_heat` guardam um instante e derivam o valor atual ao ler. Atualizar o componente a cada tick causaria tráfego de rede e animação do item na mão.
 - **O instante é arredondado.** Pilhas com componentes diferentes não se juntam; a origem cai em uma grade de 1000 ticks, sempre para mais velho, para que alimentos parecidos continuem empilháveis.
 
 ## Data Attachments
@@ -68,7 +69,7 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Jogador | `terraviva:nutrition` | Reserva de cada grupo de alimentos | sim, com `copyOnDeath` | implementado |
 | Jogador | `terraviva:shelter` | Última varredura do ambiente e exposição à fumaça | não | implementado |
 | Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
-| Chunk | `terraviva:soil` | Nutrientes e umidade por posição de cultivo | sim | planejado |
+| Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
 | Chunk | `terraviva:ecology` | População e vegetação da região | sim | planejado |
 | Level | `terraviva:weather` | Vento, frente de precipitação, anomalia térmica | sim | planejado |
 | Level | `terraviva:disasters` | Desastres ativos e próximo agendamento | sim | planejado |
@@ -114,6 +115,9 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 | `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação esfriou o bioma: na lógica, no desenho e nos caldeirões |
 | `BiomeInvoker` | Lê a temperatura corrigida pela altitude, que é privada |
 | `CompoundContainerAccessor` | Lê as duas metades de um baú duplo, que são privadas, para achar o lugar de cada uma |
+| `FarmlandBlockMixin` | Verifica a geada no tick da terra, porque plantas maduras não recebem ticks, e aplica `irrigationRadius` |
+| `PitcherCropBlockMixin` | A planta-jarro não dispara o `CropGrowEvent` |
+| `ItemStackMixin` | Gasta o fio e aplica a têmpera no desgaste. O NeoForge só tem evento para armaduras |
 
 ### Cliente
 
@@ -158,6 +162,39 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - Água crua tem 30% de chance de mal-estar. Ferver o cantil ou a garrafa (fornalha, defumador, fogueira) ou usar o filtro de carvão a torna segura.
 - Quatro grupos (`terraviva:nutrition/*`) têm uma reserva de 0 a 100. Com dois grupos a partir de 30 há mais velocidade; com três, também resistência térmica; com quatro, também regeneração leve. Dieta pobre não tem punição.
 
+## Agricultura (implementado)
+
+### Calendário agrícola
+
+- As tags de bloco `terraviva:crops/{spring,summer,autumn,winter}` dizem em que estações cada planta cresce. São tags, e não um data map, porque uma planta pode ter várias estações e datapacks as somam sem repetir valores. A planta fora de todas cresce o ano todo.
+- `terraviva:crops` lista as plantas controladas; todo `CropBlock` conta mesmo sem a tag. `terraviva:crops/frost_hardy` lista as que atravessam a geada.
+- `CropGrowth` usa o `CropGrowEvent`. Um fator abaixo de 1 anula parte dos sorteios do jogo e um acima de 1 os repete, o que vale para qualquer planta sem conhecer a regra dela. O fator é config × época × fertilidade.
+- Fora de época a farinha de osso não funciona nem é gasta.
+- O mod ainda não tem plantas próprias. As futuras entram no calendário só com as tags.
+
+### Geada
+
+Só no inverno, abaixo de -3 °C, em plantas sobre terra arada com o céu acima. A chance por atualização cresce 2% por grau, até 20%. Um teto opaco protege; um vidro solto, não. Com `climate` desligado, vale a temperatura base do bioma, e por isso só geia em biomas gelados.
+
+### Estufa
+
+Um cômodo fechado (`shelter.GlazedRoom`, com a mesma varredura dos abrigos) em que pelo menos metade do teto é da tag `terraviva:greenhouse_glazing` sob o céu. Nela é sempre época e não geia. Funciona com o módulo `shelter` desligado. Cada varredura vale por 10 segundos e serve a todas as plantas do cômodo.
+
+### Solo
+
+- A fertilidade vai de 0 a 100. A terra nova tem 50 e se comporta como no jogo original; só as que diferem disso ocupam espaço no chunk.
+- Cada colheita madura consome o valor do data map `terraviva:soil_demand`. Alternar culturas devolve 3 pontos à terra gasta, ou corta o consumo pela metade na terra rica.
+- O pousio devolve 10 pontos por dia, até 50. É calculado sob demanda a partir do tempo de jogo, e por isso vale em chunks descarregados.
+- O composto soma 25 pontos. É feito de comida estragada ou carne podre com terra, ou de sementes com farinha de osso.
+- A fertilidade muda o crescimento (0,4 a 1,3) e a colheita (0,6 a 1,4). Usar uma enxada na plantação mostra a situação.
+
+## Forja (implementado)
+
+- **Rebolo de afiação:** cada clique é uma passada, que gasta 1 de durabilidade e dá um quarto do fio. O fio dura metade da vida da ferramenta (de 32 a 512 usos) e dá até 15% de dano e 20% de velocidade de mineração. O bônus é inteiro até metade do fio e depois diminui.
+- **Forja:** sem tela. Um clique com `terraviva:forge_fuel` a alimenta e cada clique com uma peça de `terraviva:temperable` a aquece 250 °C.
+- **Têmpera:** a partir de 750 °C, um clique em um caldeirão gasta um nível do líquido. A água dá 15% de durabilidade e 10% de desempenho; o óleo, 35% e 5%. É permanente, e temperar de novo troca uma pela outra. Abaixo de 750 °C a peça só esfria.
+- **Queimaduras:** segurar metal a partir de 300 °C fere, salvo com um item de `terraviva:hand_protection` na outra mão ou resistência ao fogo.
+
 ## Rede
 
 | Payload | Direção | Quando |
@@ -168,7 +205,6 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 | `terraviva:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
 | `terraviva:disaster_warning` | servidor → cliente | Início do aviso |
 | `terraviva:disaster_effect` | servidor → cliente | Tremor, som e partículas para jogadores próximos |
-| `terraviva:forge_strike` | cliente → servidor | Golpe do martelo na bigorna |
 
 - Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraVivaNetwork`. Mude a versão a cada quebra de formato.
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
@@ -185,12 +221,12 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 | `food` | Barril de salga, defumador aprimorado, caixa de gelo, sal, comida estragada | Varal de secagem |
 | `thermal` | Forros de lã (frio) e de cana (calor), por receita | Roupas próprias |
 | `health` | Cantil de couro, filtro de carvão | Bandagens, remédios |
-| `agriculture` | — | Composteira de solo, aspersor, fertilizantes, medidor de solo |
-| `forge` | — | Forja, bigorna de forja, tanque de têmpera, martelo, tenaz, peças de metal |
+| `agriculture` | Composto orgânico | Aspersor, plantas próprias |
+| `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
 | `disaster` | — | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
-- Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo seguirá o mesmo caminho.
+- Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo usa tags pelo mesmo motivo.
 - Receitas, loot, tags, data maps, tipos de dano e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
 
 | Data map | Chave | Valor |
@@ -200,6 +236,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 | `terraviva:shelf_life` | item | Validade em dias; sem valor, não estraga |
 | `terraviva:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
 | `terraviva:hydration` | item | Pontos de hidratação ao consumir |
+| `terraviva:soil_demand` | bloco | Fertilidade que cada colheita consome; sem valor, 5 |
 
 ## Configuração (implementado)
 
@@ -211,7 +248,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier`, `windStrengthMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; `hud.showDisasterWarnings`; e as seções `agriculture`, `forge`, `disaster` e `ecology`.
+- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier`, `windStrengthMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; `hud.showDisasterWarnings`; e as seções `disaster` e `ecology`.
 - A tela de config do NeoForge está registrada em `TerraVivaClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.

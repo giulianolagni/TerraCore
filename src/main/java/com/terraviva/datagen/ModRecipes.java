@@ -1,7 +1,9 @@
 package com.terraviva.datagen;
 
 import com.terraviva.TerraViva;
+import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.food.FoodContent;
+import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.CanteenItem;
 import com.terraviva.health.FilterWaterRecipe;
 import com.terraviva.health.HealthContent;
@@ -27,9 +29,10 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
-/** Receitas de fabricação, fervura, filtragem e costura. */
+/** Receitas de fabricação, compostagem, fervura, filtragem e costura. */
 final class ModRecipes extends RecipeProvider {
     private static final Insulation WOOL_LINING = new Insulation(3, -1);
     private static final Insulation REED_LINING = new Insulation(0, 2.5F);
@@ -61,6 +64,24 @@ final class ModRecipes extends RecipeProvider {
         this.shapeless(RecipeCategory.TOOLS, HealthContent.CHARCOAL_FILTER)
                 .requires(Items.CHARCOAL, 2).requires(Items.SAND).requires(Items.GRAVEL).requires(this.tag(ItemTags.WOOL))
                 .unlockedBy("has_charcoal", this.has(Items.CHARCOAL)).save(this.output, id("charcoal_filter"));
+
+        this.shapeless(RecipeCategory.MISC, AgricultureModule.COMPOST, 2)
+                .requires(Ingredient.of(FoodContent.SPOILED_FOOD.get(), Items.ROTTEN_FLESH), 3).requires(Items.DIRT)
+                .group("compost").unlockedBy("has_spoiled_food", this.has(FoodContent.SPOILED_FOOD.get())).save(this.output, id("compost_from_spoiled_food"));
+        this.shapeless(RecipeCategory.MISC, AgricultureModule.COMPOST)
+                .requires(this.tag(Tags.Items.SEEDS), 2).requires(Items.BONE_MEAL).requires(Items.DIRT)
+                .group("compost").unlockedBy("has_bone_meal", this.has(Items.BONE_MEAL)).save(this.output, id("compost_from_bone_meal"));
+        this.shaped(RecipeCategory.DECORATIONS, ForgeContent.FORGE)
+                .pattern("I I").pattern("BFB").pattern("BBB")
+                .define('I', Items.IRON_INGOT).define('B', Items.BRICK).define('F', Items.FURNACE)
+                .unlockedBy("has_brick", this.has(Items.BRICK)).save(this.output, id("forge"));
+        this.shaped(RecipeCategory.DECORATIONS, ForgeContent.SHARPENING_WHEEL)
+                .pattern(" O ").pattern("SOS").pattern("P P")
+                .define('O', Items.STONE).define('S', Items.STICK).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_stone", this.has(Items.STONE)).save(this.output, id("sharpening_wheel"));
+        this.shapeless(RecipeCategory.MISC, ForgeContent.QUENCHING_OIL)
+                .requires(Items.GLASS_BOTTLE).requires(this.tag(Tags.Items.SEEDS), 4)
+                .unlockedBy("has_forge", this.has(ForgeContent.FORGE.get())).save(this.output, id("quenching_oil"));
 
         SpecialRecipeBuilder.special(() -> new FilterWaterRecipe(Ingredient.of(HealthContent.CHARCOAL_FILTER.get())))
                 .save(this.output, id("filter_water"));

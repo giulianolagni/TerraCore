@@ -1,5 +1,6 @@
 package com.terraviva.gametest;
 
+import com.terraviva.config.ServerConfig;
 import com.terraviva.season.SeasonDate;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.SeasonState;
@@ -291,6 +292,28 @@ public final class SurfaceGameTests {
     }
 
     /** Planície com duas camadas de solo: a de baixo sustenta a água, a de cima é a superfície testada. */
+    @GameTest(skyAccess = true, batch = "surface_irrigation")
+    @EmptyTemplate("9x5x9")
+    @TestHolder(description = "Com a irrigação ampliada na config, a poça que alcança uma horta distante não evapora")
+    static void puddlesKeepIrrigatingFartherFields(DynamicTest test) {
+        test.onGameTest(helper -> {
+            var radius = ServerConfig.INSTANCE.agriculture.irrigationRadius;
+            int original = radius.get();
+            helper.addEndListener(success -> radius.set(original));
+            fillGround(helper, Blocks.DIRT);
+            BlockPos water = CENTER.east(2);
+            helper.setBlock(water, Blocks.WATER);
+            helper.setBlock(water.west(6), Blocks.FARMLAND);
+            radius.set(6);
+            visit(helper, water, SeasonPhase.MID_SUMMER, false, MANY);
+            helper.assertBlockPresent(Blocks.WATER, water);
+            radius.set(4);
+            visit(helper, water, SeasonPhase.MID_SUMMER, false, MANY);
+            helper.assertBlockPresent(Blocks.AIR, water);
+            helper.succeed();
+        });
+    }
+
     private static void fillGround(ExtendedGameTestHelper helper, Block block) {
         TestBiomes.set(helper, Biomes.PLAINS);
         square(helper, 4, block);

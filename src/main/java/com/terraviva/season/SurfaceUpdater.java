@@ -265,8 +265,13 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY);
     }
 
+    /** A config de irrigação pode levar a água mais longe que o jogo. Se não dá para ver até lá, a poça é preservada. */
     private boolean isUsedByPlants(BlockPos water) {
-        int range = IRRIGATION_RANGE;
+        var agriculture = ServerConfig.INSTANCE.agriculture;
+        int range = agriculture.isEnabled() ? Math.max(IRRIGATION_RANGE, agriculture.irrigationRadius.getAsInt()) : IRRIGATION_RANGE;
+        if (range > IRRIGATION_RANGE && !this.level.isAreaLoaded(water, range)) {
+            return true;
+        }
         return BlockPos.betweenClosedStream(water.offset(-range, -1, -range), water.offset(range, 1, range))
                 .map(this.level::getBlockState)
                 .anyMatch(state -> state.getBlock() instanceof FarmlandBlock || state.is(Blocks.SUGAR_CANE));

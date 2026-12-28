@@ -3,6 +3,7 @@
     "terraviva:hypothermia",
     "terraviva:hyperthermia",
     "terraviva:dehydration",
-    "terraviva:smoke"
+    "terraviva:smoke",
+    "terraviva:hot_metal"
   ]
 }

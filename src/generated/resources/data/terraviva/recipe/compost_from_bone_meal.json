@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "compost",
+  "ingredients": [
+    "#c:seeds",
+    "#c:seeds",
+    "minecraft:bone_meal",
+    "minecraft:dirt"
+  ],
+  "result": {
+    "id": "terraviva:compost"
+  }
+}

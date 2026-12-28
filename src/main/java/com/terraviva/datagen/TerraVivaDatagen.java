@@ -2,14 +2,18 @@ package com.terraviva.datagen;
 
 import com.terraviva.core.Hardship;
 import com.terraviva.food.FoodContent;
+import com.terraviva.forge.ForgeContent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.IEventBus;
@@ -31,7 +35,7 @@ public final class TerraVivaDatagen {
         event.recipe(ModRecipes::new)
                 .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK))
                 .add(Registries.DAMAGE_TYPE, context -> {
-                    for (var key : List.of(Hardship.HYPOTHERMIA, Hardship.HYPERTHERMIA, Hardship.DEHYDRATION, Hardship.SMOKE)) {
+                    for (var key : Hardship.DAMAGE_TYPES) {
                         context.register(key, new DamageType("terraviva." + key.identifier().getPath(), 0));
                     }
                 });
@@ -45,7 +49,7 @@ public final class TerraVivaDatagen {
         event.addProvider(ModModels::new);
     }
 
-    /** Todos os blocos soltam a si mesmos e mantêm o nome dado na bigorna. */
+    /** Os blocos soltam a si mesmos, e os que têm inventário ou estado mantêm o nome dado na bigorna. */
     private static final class ModBlockLoot extends BlockLootSubProvider {
         ModBlockLoot(LootTableSubProvider.Context context) {
             super(Set.of(), FeatureFlags.REGISTRY.allFlags(), context);
@@ -53,14 +57,21 @@ public final class TerraVivaDatagen {
 
         @Override
         protected void generate() {
-            for (Block block : this.getKnownBlocks()) {
-                this.add(block, this.createNameableBlockEntityTable(block));
-            }
+            nameable().forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
+            this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
+            this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
-            return FoodContent.blocks().stream().<Block>map(DeferredBlock::get).toList();
+            List<Block> blocks = new ArrayList<>(nameable());
+            blocks.add(ForgeContent.SHARPENING_WHEEL.get());
+            blocks.add(ForgeContent.OIL_CAULDRON.get());
+            return blocks;
+        }
+
+        private static List<Block> nameable() {
+            return Stream.concat(FoodContent.blocks().stream().<Block>map(DeferredBlock::get), Stream.of(ForgeContent.FORGE.get())).toList();
         }
     }
 }

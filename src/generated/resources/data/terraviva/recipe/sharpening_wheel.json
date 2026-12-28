@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "O": "minecraft:stone",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " O ",
+    "SOS",
+    "P P"
+  ],
+  "result": {
+    "id": "terraviva:sharpening_wheel"
+  }
+}

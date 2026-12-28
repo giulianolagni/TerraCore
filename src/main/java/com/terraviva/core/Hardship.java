@@ -1,6 +1,7 @@
 package com.terraviva.core;
 
 import com.terraviva.TerraViva;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -11,12 +12,15 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
 
-/** Regras comuns às consequências das necessidades do corpo: frio, calor, sede e fumaça. */
+/** Regras comuns às consequências das necessidades do corpo: frio, calor, sede, fumaça e queimaduras. */
 public final class Hardship {
     public static final ResourceKey<DamageType> HYPOTHERMIA = damageType("hypothermia");
     public static final ResourceKey<DamageType> HYPERTHERMIA = damageType("hyperthermia");
     public static final ResourceKey<DamageType> DEHYDRATION = damageType("dehydration");
     public static final ResourceKey<DamageType> SMOKE = damageType("smoke");
+    public static final ResourceKey<DamageType> HOT_METAL = damageType("hot_metal");
+
+    public static final List<ResourceKey<DamageType>> DAMAGE_TYPES = List.of(HYPOTHERMIA, HYPERTHERMIA, DEHYDRATION, SMOKE, HOT_METAL);
 
     /** Maior que qualquer intervalo de atualização, para o efeito não piscar. */
     private static final int EFFECT_TICKS = 400;

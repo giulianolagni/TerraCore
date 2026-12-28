@@ -1,10 +1,14 @@
 package com.terraviva.datagen;
 
+import com.terraviva.agriculture.CropCalendar;
+import com.terraviva.agriculture.Greenhouses;
 import com.terraviva.core.Hardship;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStorage;
 import com.terraviva.food.FoodTags;
 import com.terraviva.food.NutritionGroup;
+import com.terraviva.forge.ForgeContent;
+import com.terraviva.season.Season;
 import com.terraviva.shelter.Shelters;
 import com.terraviva.thermal.Clothing;
 import java.util.List;
@@ -54,11 +58,32 @@ final class ModTags {
         @Override
         protected void addTags(HolderLookup.Provider registries) {
             this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get()));
-            this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get()));
+            this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
+                    ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get()));
+            this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
                     .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
             this.tag(Shelters.AIRTIGHT).addTag(Tags.BlockItems.GLASS_PANES.block()).addTag(Tags.BlockItems.CHESTS.block())
                     .addAll(keys(Blocks.FARMLAND, Blocks.DIRT_PATH, Blocks.SOUL_SAND, Blocks.MUD, Blocks.HONEY_BLOCK));
+            this.addCrops();
+            // O vidro fumê bloqueia a luz, e por isso fica de fora.
+            this.tag(Greenhouses.GLAZING).addTag(Tags.BlockItems.GLASS_BLOCKS_CHEAP.block()).addTag(Tags.BlockItems.GLASS_BLOCKS_COLORLESS.block())
+                    .addTag(Tags.BlockItems.GLASS_PANES.block());
+        }
+
+        /** Cacau e fungo do Nether não estão em nenhuma estação, e por isso crescem o ano todo. */
+        private void addCrops() {
+            this.tag(CropCalendar.CROPS).addTag(BlockTags.CROPS).addAll(keys(Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM,
+                    Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE, Blocks.COCOA, Blocks.NETHER_WART));
+            this.tag(CropCalendar.fertileIn(Season.SPRING)).addAll(keys(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS,
+                    Blocks.PITCHER_CROP, Blocks.SUGAR_CANE));
+            this.tag(CropCalendar.fertileIn(Season.SUMMER)).addAll(keys(Blocks.WHEAT, Blocks.MELON_STEM, Blocks.ATTACHED_MELON_STEM,
+                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.TORCHFLOWER_CROP, Blocks.PITCHER_CROP, Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE));
+            this.tag(CropCalendar.fertileIn(Season.AUTUMN)).addAll(keys(Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS,
+                    Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.SWEET_BERRY_BUSH));
+            // Nenhuma planta do jogo prefere o inverno. A tag existe para datapacks e outros mods.
+            this.tag(CropCalendar.fertileIn(Season.WINTER));
+            this.tag(CropCalendar.FROST_HARDY).addAll(keys(Blocks.CARROTS, Blocks.BEETROOTS, Blocks.SWEET_BERRY_BUSH));
         }
     }
 
@@ -94,6 +119,17 @@ final class ModTags {
             this.tag(Clothing.BREATHABLE).addAll(keys(Items.TURTLE_HELMET,
                     Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS));
             this.tag(Clothing.LINABLE).addTag(ItemTags.HEAD_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.FOOT_ARMOR);
+
+            this.tag(ForgeContent.SHARPENABLE).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).addTag(ItemTags.PICKAXES).addTag(ItemTags.SHOVELS)
+                    .addTag(ItemTags.HOES).addTag(ItemTags.SPEARS).addAll(keys(Items.SHEARS, Items.TRIDENT));
+            this.tag(ForgeContent.TEMPERABLE).addAll(keys(
+                    Items.COPPER_SWORD, Items.COPPER_AXE, Items.COPPER_PICKAXE, Items.COPPER_SHOVEL, Items.COPPER_HOE, Items.COPPER_SPEAR,
+                    Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SPEAR,
+                    Items.GOLDEN_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE, Items.GOLDEN_SPEAR,
+                    Items.NETHERITE_SWORD, Items.NETHERITE_AXE, Items.NETHERITE_PICKAXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SPEAR,
+                    Items.SHEARS, Items.MACE));
+            this.tag(ForgeContent.FORGE_FUEL).addTag(ItemTags.COALS).addAll(keys(Items.COAL_BLOCK));
+            this.tag(ForgeContent.HAND_PROTECTION).addAll(keys(Items.LEATHER, Items.RABBIT_HIDE));
         }
     }
 
@@ -105,7 +141,7 @@ final class ModTags {
         @Override
         protected void addTags(HolderLookup.Provider registries) {
             for (var tag : List.of(DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.NO_KNOCKBACK)) {
-                this.tag(tag).addAll(List.of(Hardship.HYPOTHERMIA, Hardship.HYPERTHERMIA, Hardship.DEHYDRATION, Hardship.SMOKE));
+                this.tag(tag).addAll(Hardship.DAMAGE_TYPES);
             }
         }
     }

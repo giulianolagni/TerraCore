@@ -1,8 +1,10 @@
 package com.terraviva.datagen;
 
+import com.terraviva.agriculture.Soils;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStacks;
 import com.terraviva.food.IceboxBlockEntity;
+import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.HealthContent;
 import com.terraviva.shelter.Shelters;
 import com.terraviva.shelter.ThermalBlock;
@@ -35,6 +37,7 @@ final class ModDataMaps extends DataMapProvider {
         this.gatherCoolants();
         this.gatherThermalBlocks();
         this.gatherInsulation();
+        this.gatherSoilDemand();
     }
 
     /** Em dias. Alimentos dourados, mel, alga seca e baiacu, um ingrediente de poção, não estragam. */
@@ -80,6 +83,7 @@ final class ModDataMaps extends DataMapProvider {
         this.thermal(Blocks.SMOKER, 8, 0.35F);
         this.thermal(Blocks.BLAST_FURNACE, 10, 0.35F);
         this.thermal(FoodContent.IMPROVED_SMOKER.get(), 8, 0.6F);
+        this.thermal(ForgeContent.FORGE.get(), 12, 0.5F);
         this.thermal(Blocks.LAVA, 15, 0);
         this.thermal(Blocks.LAVA_CAULDRON, 12, 0);
         this.thermal(Blocks.MAGMA_BLOCK, 5, 0);
@@ -105,6 +109,14 @@ final class ModDataMaps extends DataMapProvider {
         this.blocks(Shelters.INSULATION, 0.15F, Tags.BlockItems.GLASS_PANES.block());
         this.blocks(Shelters.INSULATION, 0.1F, BlockTags.COPPER);
         this.blocks(Shelters.INSULATION, 0.1F, Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.IRON_DOOR, Blocks.IRON_TRAPDOOR);
+    }
+
+    /** Pontos de fertilidade por colheita. Raízes, plantas de fruto pequeno e a rara planta-jarro cobram quantias diferentes. */
+    private void gatherSoilDemand() {
+        this.blocks(Soils.DEMAND, 6, Blocks.WHEAT, Blocks.POTATOES, Blocks.TORCHFLOWER_CROP);
+        this.blocks(Soils.DEMAND, 5, Blocks.CARROTS);
+        this.blocks(Soils.DEMAND, 4, Blocks.BEETROOTS, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
+        this.blocks(Soils.DEMAND, 8, Blocks.PITCHER_CROP);
     }
 
     private void thermal(Block block, float heat, float smoke) {

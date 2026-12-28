@@ -143,7 +143,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `SoundType` → `BlockSoundSet`, registro de datapack: `Block.Properties#sound(ResourceKey<BlockSoundSet>)`.
 - `BlockEntityType` é criado com `new BlockEntityType<>(fábrica, Set.of(bloco))`, sem builder.
 - Data map: `stack.typeHolder().getData(tipo)`.
-- Caldeirão: `RegisterCauldronInteractionEvent.Interaction`, com o id `minecraft:water`.
+- Caldeirão: `RegisterCauldronInteractionEvent.Interaction`, com o id `minecraft:water`. Um caldeirão próprio registra antes o seu em `RegisterCauldronInteractionEvent.Dispatcher`.
+- `BlockBehaviour.Properties.ofFullCopy` copia também a loot table e o nome do original, se ele os tiver definido.
 - Fluidos: uma única instância de `Fluid` representa fonte e fluxo.
 - Renderers, telas de menu e partículas têm registros próprios do cliente (`BuiltInClientRegistries`).
 
@@ -209,6 +210,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `ExtendedGameTestHelper#blocksBetween` recebe tamanhos, não a posição final, e devolve posições **absolutas**. Para posições relativas, use `BlockPos.betweenClosedStream`.
 - `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
 - Jogadores de teste vêm de `TestPlayers`. Para simular o fim de uma refeição, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
+- Dispare ticks aleatórios com `state.randomTick(level, pos, random)` em vez de esperar por eles. A luz é calculada em outra thread e o servidor de testes corre sem pausas: espere por ela com `thenWaitUntil`, e não com um número fixo de ticks.
+- `helper.assertValueEqual` com valor nulo lança `NullPointerException` e derruba o servidor inteiro. Para componentes que podem faltar, use `assertTrue`.
 - Um teste que muda o calendário ou outro estado global roda em um `batch` próprio e o restaura com `helper.addEndListener`.
 - Um teste que altera a config deve restaurar o valor em um `finally`: os testes do mesmo lote compartilham o servidor.
 
