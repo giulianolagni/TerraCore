@@ -37,7 +37,7 @@ TerraCore depends on no other mod. Install the same version on the **server and 
 4. Start it with `run.bat` or `run.sh`.
 5. Minecraft 26.4.1 enables the whitelist by default: add players with `whitelist add <name>`, or set `white-list=false` in `server.properties`.
 
-In existing worlds, wild plants only appear in newly generated chunks.
+In existing worlds, wild plants also sprout in old chunks: herbs in spring, raspberries in summer and chanterelles in autumn. They appear slowly and as sparsely as in new chunks.
 
 ## Modules
 
@@ -46,7 +46,7 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | Module | What it does |
 |---|---|
 | `season` | Four seasons with three phases each, variable day length, snow, ice, mud, puddles, and foliage and grass colors |
-| `climate` | Air temperature in °C from biome, altitude, season, time and rain; wind |
+| `climate` | Air temperature in °C from biome, altitude, season, time and rain; humidity, precipitation and wind |
 | `shelter` | Enclosed rooms, insulation, heat sources and smoke; portable tent |
 | `thermal` | Body temperature, wet clothes, fur and linen clothing, climate suit |
 | `food` | Spoilage, cellars, salting, smoking, icebox, thermal barrel and varied-diet bonuses |
@@ -95,17 +95,20 @@ Common options:
 | Option | Default | Effect |
 |---|---|---|
 | `<module>.enabled` | `true` | Turns a module on or off |
+| `server.pauseWhenEmpty` | `true` | Stops the seasonal clock, disasters and spoilage while no player is online |
 | `season.daysPerSeason` | `24` | Minecraft days per season |
 | `season.startingSeason` | `SPRING` | Season in which a new world starts |
 | `season.giveAlmanacOnFirstJoin` | `true` | Gives the almanac on first join |
+| `climate.humidityMultiplier` | `1.0` | Air humidity: humid heat feels hotter, food spoils sooner and mud and puddles dry slowly; dry air increases thirst |
+| `climate.precipitationFrequencyMultiplier` | `1.0` | How often it rains or snows and for how long, including monsoons and blizzards |
 | `food.spoilageRateMultiplier` | `1.0` | Spoilage speed; 0 disables it |
 | `health.thirstRateMultiplier` | `1.0` | Thirst speed; 0 disables it |
 | `agriculture.outOfSeasonGrowthMultiplier` | `0.25` | Out-of-season growth; 0 prevents it |
 | `disaster.frequencyMultiplier` | `1.0` | Disaster frequency; 0 leaves only those started by command |
 | `disaster.blockDamageEnabled` | `true` | Lets disasters cause fires and extra snow |
+| `ecology.wildRegrowthMultiplier` | `1.0` | How many chunks sprout wild plants on their own; 0 disables it |
 | `hud.anchor` | `TOP_LEFT` | Screen corner for the HUD |
-
-`climate.humidityMultiplier` and `climate.precipitationFrequencyMultiplier` exist in the file but have no effect yet.
+| `hud.chatBehavior` | `HIDE` | What a HUD in a bottom corner does while the chat is open: `HIDE`, `RAISE` or `KEEP` |
 
 Datapacks can adjust crops, shelf life, insulation, heat sources and more through tags and data maps, listed in [ARCHITECTURE.md](ARCHITECTURE.md) (in Portuguese).
 

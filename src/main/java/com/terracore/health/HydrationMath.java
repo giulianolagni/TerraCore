@@ -1,5 +1,7 @@
 package com.terracore.health;
 
+import com.terracore.core.Humidity;
+
 /** Fórmulas da sede. A hidratação vai de 0 a 20, como a fome. */
 public final class HydrationMath {
     public static final float MAX = 20;
@@ -15,6 +17,7 @@ public final class HydrationMath {
     private static final double MAX_HEAT = 2;
     private static final double DROUGHT = 0.6;
     private static final double MAX_DRYNESS = 2;
+    private static final double ARID_AIR = 0.25;
 
     private HydrationMath() {
     }
@@ -28,6 +31,11 @@ public final class HydrationMath {
     static double lossPerSecond(boolean sprinting, boolean sick, double celsius, double dryness, double multiplier) {
         double heat = Math.clamp(1 + (celsius - HEAT_START) * PER_HOT_DEGREE, 1, MAX_HEAT);
         return MAX / SECONDS_TO_EMPTY * heat * (1 + DROUGHT * Math.clamp(dryness, 0, MAX_DRYNESS)) * (sprinting ? SPRINTING : 1) * (sick ? SICK : 1) * multiplier;
+    }
+
+    /** Efeito do ar normalmente seco, como o de um deserto: até 25% mais sede. O ar úmido só a aumenta pelo calor que causa. */
+    static double aridityFactor(double humidity) {
+        return 1 + ARID_AIR * Math.max(0, -Humidity.deviation(humidity));
     }
 
     static float add(float hydration, double amount) {

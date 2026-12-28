@@ -17,11 +17,11 @@ public final class ClimateConfig extends ConfigSection {
                 .defineInRange("ambientTemperatureOffset", 0.0, -50.0, 50.0);
         this.altitudeCoolingMultiplier = option(builder, "altitudeCoolingMultiplier", "Scales how much temperature drops with altitude. 1.0 = default.")
                 .defineInRange("altitudeCoolingMultiplier", 1.0, 0.0, 5.0);
-        this.humidityMultiplier = option(builder, "humidityMultiplier", "Scales air humidity. 1.0 = default.")
+        this.humidityMultiplier = option(builder, "humidityMultiplier", "Scales air humidity. Humid air makes heat feel hotter, spoils food sooner and keeps mud and puddles wet longer; dry air increases thirst. 1.0 = default.")
                 .defineInRange("humidityMultiplier", 1.0, 0.0, 5.0);
         this.windStrengthMultiplier = option(builder, "windStrengthMultiplier", "Scales wind strength. 1.0 = default.")
                 .defineInRange("windStrengthMultiplier", 1.0, 0.0, 5.0);
-        this.precipitationFrequencyMultiplier = option(builder, "precipitationFrequencyMultiplier", "Scales how often it rains or snows. 1.0 = default.")
+        this.precipitationFrequencyMultiplier = option(builder, "precipitationFrequencyMultiplier", "Scales how often it rains or snows and how long it lasts, including monsoons and blizzards. 0 leaves only the monsoons and blizzards started by command. 1.0 = default.")
                 .defineInRange("precipitationFrequencyMultiplier", 1.0, 0.0, 5.0);
         this.updateIntervalTicks = option(builder, "updateIntervalTicks", "Ticks between climate updates. Higher values cost less performance.")
                 .defineInRange("updateIntervalTicks", 100, 20, 24000);

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.terracore.core.Humidity;
 import com.terracore.shelter.ShelterState;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
@@ -154,5 +155,13 @@ class BodyMathTest {
         BodyState state = new BodyState(34.2, 0.6);
         var tag = BodyState.CODEC.codec().encodeStart(NbtOps.INSTANCE, state).getOrThrow();
         assertEquals(state, BodyState.CODEC.codec().parse(NbtOps.INSTANCE, tag).getOrThrow());
+    }
+
+    @Test
+    void humidHeatFeelsHotter() {
+        assertEquals(41, BodyMath.humidHeat(35, 1), 1e-6);
+        assertEquals(35, BodyMath.humidHeat(35, Humidity.NEUTRAL), 1e-6);
+        assertEquals(35, BodyMath.humidHeat(35, 0), 1e-6, "o ar seco não refresca");
+        assertEquals(10, BodyMath.humidHeat(10, 1), 1e-6, "no frio a umidade do ar não pesa");
     }
 }

@@ -1,6 +1,8 @@
 package com.terracore.disaster;
 
+import com.terracore.climate.ClimateMath;
 import com.terracore.climate.ExtremeWeather;
+import com.terracore.climate.PrecipitationCycle;
 import com.terracore.climate.WeatherAnomaly;
 import com.terracore.config.ServerConfig;
 import com.terracore.season.SeasonDate;
@@ -51,6 +53,18 @@ public final class Disasters {
     /** Antecedência da estação meteorológica, em ticks. */
     public static long forecastHorizon() {
         return (long) ServerConfig.INSTANCE.disaster.forecastDays.getAsInt() * SeasonDate.TICKS_PER_DAY;
+    }
+
+    /** Duração do evento, em ticks. A das monções e nevascas também segue a config de precipitação. */
+    public static int duration(DisasterType type) {
+        int ticks = ServerConfig.INSTANCE.disaster.event(type).durationTicks().getAsInt();
+        return type.isPrecipitation() ? (int) Math.round(ticks * ClimateMath.precipitationDuration(PrecipitationCycle.multiplier())) : ticks;
+    }
+
+    /** Frequência do evento em relação à normal. Em zero ele nunca é planejado. */
+    static double frequency(DisasterType type) {
+        double frequency = ServerConfig.INSTANCE.disaster.frequencyMultiplier.getAsDouble();
+        return type.isPrecipitation() ? frequency * PrecipitationCycle.multiplier() : frequency;
     }
 
     /** Começa um evento agora, no lugar do que estiver em andamento, com a duração da config. */

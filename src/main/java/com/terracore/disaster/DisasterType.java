@@ -57,6 +57,11 @@ public enum DisasterType implements TranslatableEnum, StringRepresentable {
         return this.sky;
     }
 
+    /** Se o evento é uma chuva ou neve extrema, e por isso segue a config de precipitação. */
+    boolean isPrecipitation() {
+        return this.sky == Sky.THUNDERSTORM || this.sky == Sky.PRECIPITATION;
+    }
+
     /** Variação da pressão no auge, em hPa. As ondas de calor são zonas de alta pressão. */
     int pressureChange() {
         return this.pressureChange;

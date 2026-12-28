@@ -85,6 +85,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `DimensionDataStorage` → `SavedDataStorage`. Global data goes in `server.getDataStorage()`, per-dimension data in `level.getDataStorage()`.
 - `getDayTime()` is gone. Use `level.getOverworldClockTime()` or `level.clockManager().getInstance(holder).totalTicks()`. The server changes clocks through `ServerClockManager` (`setTotalTicks`, `addTicks`, `setRate`, `setPaused`).
 - The clock rate (`setRate`) is saved with the world, and each call sends a packet to everyone: call it only when the value changes.
+- `setPaused` on the clock is what `/time pause` uses, and it is saved too. The vanilla empty-server pause (`pause-when-empty-seconds`) returns from `tickServer` early, so `ServerTickEvent` does not fire during it.
 - `BlockEntity` saves with `saveAdditional(ValueOutput)` and loads with `loadAdditional(ValueInput)`.
 
 ## Data attachments
@@ -112,7 +113,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, which discards all geometry. To change colors, use `ClientLevel#clearTintCaches()` and `setSectionRangeDirty(...)`.
 - Drawn rain comes from `ClientLevel#getPrecipitationAt`; game logic uses `Level#precipitationAt`. They are separate methods.
 - Fog: `ViewportEvent.RenderFog` gives direct access to `getFogData()` (`environmentalStart/End`, `skyEnd`, `cloudEnd`) and need not be canceled. Compare `getEnvironment()` with `AtmosphericFogEnvironment` to leave water, lava and Blindness fog alone.
-- Weather: `server.setWeatherParameters(clear, rain, raining, thundering)` and `server.getWeatherData()`. It applies to all dimensions, and sleeping clears it.
+- Weather: `server.setWeatherParameters(clear, rain, raining, thundering)` and `server.getWeatherData()`. It applies to all dimensions, and sleeping clears it. `WeatherData#getRainTime` counts down to the next change; at zero the game flips `raining` and draws a new time on the next tick.
 
 ## Entities and equipment
 
@@ -163,11 +164,13 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 
 - Minecraft's own `@GameTest` annotation is gone; tests are registry entries. This project uses the annotations in `net.neoforged.testframework.gametest`: `static` methods with `@GameTest`, `@EmptyTemplate("9x5x9")` and `@TestHolder(description = "...")`. The description is required.
 - To run a subset, pass the selector with the plugin's arguments: `./gradlew runGameTestServer --args="@<repo>/build/moddev/gameTestServerRunProgramArgs.txt --tests terracore_gametest:tests/engineering_*"`.
+- `--tests` takes a single selector, with `*` as the only wildcard.
+- The GameTest world starts with the `advance_weather` game rule off: turn it on to test the rain cycle.
 - **The test world is a desert** (temperature 2.0, no rain). Climate tests must change the biome with `TestBiomes.set`, or they pass without proving anything.
 - The test sky is closed by default: use `@GameTest(skyAccess = true)` for anything that depends on it.
 - The test area has barrier walls, which count as windbreaks, and water placed in it flows. Fire only spreads with a player nearby.
 - Radiators and reinforced campfires heat beyond the test area: use a separate `batch` and remove them at the end, as in `EngineeringGameTests.clearAtEnd`.
-- Disasters affect the whole world: use a separate `batch` and restore the weather as in `DisasterGameTests.restoreWorldAtEnd`. The test mod sets `frequencyMultiplier` to zero so none starts by itself, and disables `giveAlmanacOnFirstJoin` so test players start empty-handed.
+- Disasters affect the whole world: use a separate `batch` and restore the weather as in `DisasterGameTests.restoreWorldAtEnd`. The test mod sets `frequencyMultiplier` to zero so none starts by itself, and disables `giveAlmanacOnFirstJoin` so test players start empty-handed, `pauseWhenEmpty` because most tests have no players, and `wildRegrowthMultiplier` so nothing sprouts in other tests.
 - A test that changes the calendar or other global state runs in its own `batch` and restores it with `helper.addEndListener`. One that changes config restores it in a `finally`, because tests in a batch share the server.
 - `VitalsPayload` is sent only when a value changes: read the last packet instead of clearing the queue and waiting for another.
 - `ExtendedGameTestHelper#blocksBetween` takes sizes, not the end position, and returns absolute positions. For relative ones, use `BlockPos.betweenClosedStream`.

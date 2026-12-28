@@ -1,14 +1,19 @@
 package com.terracore.gametest;
 
 import com.terracore.config.ServerConfig;
+import com.terracore.disaster.DisasterType;
+import com.terracore.disaster.Disasters;
+import com.terracore.food.SpoilageClock;
 import com.terracore.season.SeasonDate;
 import com.terracore.season.SeasonPhase;
 import com.terracore.season.SeasonState;
 import com.terracore.season.Seasons;
 import java.util.Locale;
+import java.util.function.LongSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -135,6 +140,80 @@ public final class SeasonGameTests {
                     .thenWaitUntil(() -> helper.assertTrue(countIce(helper) >= 5, "o lago não congelou: " + countIce(helper) + " blocos de gelo, " + Seasons.get(helper.getLevel())))
                     .thenExecute(() -> Seasons.setPhase(server, SeasonPhase.LATE_SPRING))
                     .thenWaitUntil(() -> helper.assertTrue(countIce(helper) == 0, "o lago não degelou"))
+                    .thenSucceed();
+        });
+    }
+
+    @GameTest(timeoutTicks = 600, batch = "season_empty_server")
+    @EmptyTemplate
+    @TestHolder(description = "Sem jogadores, o calendário, a deterioração e o desastre em andamento param; quando alguém entra, voltam a andar")
+    static void emptyServerPausesTheSeasons(DynamicTest test) {
+        test.onGameTest(helper -> {
+            DisasterGameTests.restoreWorldAtEnd(helper);
+            var level = helper.getLevel();
+            MinecraftServer server = level.getServer();
+            LongSupplier disasterTicksLeft = () -> Disasters.current().orElseThrow().remaining(level.getGameTime());
+            long[] before = new long[3];
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertValueEqual(server.getPlayerCount(), 0, "jogadores de outros testes"))
+                    .thenExecute(() -> {
+                        DisasterGameTests.setUntilEnd(helper, ServerConfig.INSTANCE.server.pauseWhenEmpty, true);
+                        Disasters.trigger(server, DisasterType.MONSOON);
+                    })
+                    .thenIdle(3)
+                    .thenExecute(() -> {
+                        before[0] = Seasons.clockTicks(server);
+                        before[1] = SpoilageClock.now(level);
+                        before[2] = disasterTicksLeft.getAsLong();
+                    })
+                    .thenIdle(60)
+                    .thenExecute(() -> {
+                        helper.assertValueEqual(Seasons.clockTicks(server), before[0], "relógio com o servidor vazio");
+                        helper.assertValueEqual(SpoilageClock.now(level), before[1], "deterioração com o servidor vazio");
+                        helper.assertValueEqual(disasterTicksLeft.getAsLong(), before[2], "tempo restante do desastre com o servidor vazio");
+                        helper.makeTickingMockServerPlayerInLevel(GameType.CREATIVE);
+                    })
+                    .thenIdle(60)
+                    .thenExecute(() -> {
+                        helper.assertTrue(Seasons.clockTicks(server) > before[0] + 20, "o relógio não voltou a andar");
+                        helper.assertTrue(SpoilageClock.now(level) > before[1], "a deterioração não voltou a andar");
+                        helper.assertTrue(disasterTicksLeft.getAsLong() < before[2] - 50, "o desastre não voltou a andar");
+                    })
+                    .thenSucceed();
+        });
+    }
+
+    @GameTest(timeoutTicks = 200, batch = "season_paused_clock")
+    @EmptyTemplate
+    @TestHolder(description = "Desligar a pausa solta o relógio que ela parou, mas não o que um comando parou")
+    static void onlyTheHeldClockIsReleased(DynamicTest test) {
+        test.onGameTest(helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            var overworld = server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+            var clock = server.clockManager().getInstance(overworld);
+            var pause = ServerConfig.INSTANCE.server.pauseWhenEmpty;
+            helper.addEndListener(success -> {
+                pause.set(false);
+                server.clockManager().setPaused(overworld, false);
+            });
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertValueEqual(server.getPlayerCount(), 0, "jogadores de outros testes"))
+                    .thenExecute(() -> pause.set(true))
+                    .thenIdle(2)
+                    .thenExecute(() -> {
+                        helper.assertTrue(clock.isPaused(), "o relógio não parou");
+                        pause.set(false);
+                    })
+                    .thenIdle(2)
+                    .thenExecute(() -> {
+                        helper.assertFalse(clock.isPaused(), "o relógio continuou parado");
+                        server.clockManager().setPaused(overworld, true);
+                        pause.set(true);
+                    })
+                    .thenIdle(2)
+                    .thenExecute(() -> pause.set(false))
+                    .thenIdle(2)
+                    .thenExecute(() -> helper.assertTrue(clock.isPaused(), "soltou um relógio parado por comando"))
                     .thenSucceed();
         });
     }

@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.Hardship;
+import com.terracore.core.Humidity;
 import com.terracore.core.ModEffects;
+import com.terracore.thermal.BodyMath;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -71,10 +73,12 @@ public final class Thirst {
             return;
         }
         float last = player.getData(HYDRATION);
+        double humidity = Humidity.of(player.level(), player.blockPosition());
         double change = player.level().getDifficulty() == Difficulty.PEACEFUL
                 ? PEACEFUL_REFILL_PER_SECOND
-                : -HydrationMath.lossPerSecond(player.isSprinting(), player.hasEffect(ModEffects.UPSET_STOMACH), surroundings, dryness,
-                        ServerConfig.INSTANCE.health.thirstRateMultiplier.getAsDouble());
+                : -HydrationMath.lossPerSecond(player.isSprinting(), player.hasEffect(ModEffects.UPSET_STOMACH),
+                        BodyMath.humidHeat(surroundings, humidity), dryness,
+                        ServerConfig.INSTANCE.health.thirstRateMultiplier.getAsDouble() * HydrationMath.aridityFactor(humidity));
         float hydration = HydrationMath.add(last, change * seconds);
         if (hydration != last) {
             player.setData(HYDRATION, hydration);

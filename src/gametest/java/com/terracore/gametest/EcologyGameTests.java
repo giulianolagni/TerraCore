@@ -10,6 +10,7 @@ import com.terracore.climate.Climate;
 import com.terracore.config.ServerConfig;
 import com.terracore.ecology.FloraContent;
 import com.terracore.ecology.SeasonalPlantBlock;
+import com.terracore.ecology.WildRegrowth;
 import com.terracore.ecology.Wildlife;
 import com.terracore.ecology.WildlifeMath;
 import com.terracore.season.SeasonPhase;
@@ -337,6 +338,68 @@ public final class EcologyGameTests {
 
     private static long count(ExtendedGameTestHelper helper) {
         return BlockPos.betweenClosedStream(0, 1, 0, 8, 2, 8).filter(pos -> helper.getBlockState(pos).is(FloraContent.GOLDEN_CHANTERELLE)).count();
+    }
+
+    private static boolean sprout(ExtendedGameTestHelper helper, DeferredBlock<SeasonalPlantBlock> plant, BlockPos column) {
+        BlockPos pos = helper.absolutePos(column);
+        return WildRegrowth.sprout(helper.getLevel(), helper.getLevel().getChunkAt(pos), plant, pos.getX(), pos.getZ());
+    }
+
+    @GameTest(skyAccess = true, batch = "ecology_sprouting")
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "Mudas silvestres brotam só na sua estação e no seu bioma, em grama ou podzol, uma de cada por chunk")
+    static void wildPlantsSprout(DynamicTest test) {
+        test.onGameTest(helper -> {
+            restoreWorldAtEnd(helper);
+            floor(helper, Blocks.GRASS_BLOCK);
+            BlockPos soil = CENTER.below();
+            var herb = FloraContent.MEDICINAL_HERB;
+            var mushroom = FloraContent.GOLDEN_CHANTERELLE;
+            TestBiomes.set(helper, Biomes.PLAINS);
+            Seasons.setPhase(server(helper), SeasonPhase.MID_SUMMER);
+            helper.assertFalse(sprout(helper, herb, CENTER), "erva no verão");
+            helper.assertFalse(sprout(helper, FloraContent.WILD_RASPBERRY, CENTER), "framboesa fora da floresta");
+            Seasons.setPhase(server(helper), SeasonPhase.MID_SPRING);
+            helper.setBlock(soil, Blocks.STONE);
+            helper.assertFalse(sprout(helper, herb, CENTER), "erva na pedra");
+            helper.setBlock(soil, Blocks.FARMLAND);
+            helper.assertFalse(sprout(helper, herb, CENTER), "erva na terra arada");
+            helper.setBlock(soil, Blocks.GRASS_BLOCK);
+            helper.assertTrue(sprout(helper, herb, CENTER), "erva na grama, na primavera");
+            helper.assertValueEqual(helper.getBlockState(CENTER), plant(herb, SeasonalPlantBlock.DORMANT), "muda");
+            BlockPos absolute = helper.absolutePos(CENTER);
+            BlockPos beside = (absolute.getX() & 15) == 15 ? CENTER.west() : CENTER.east();
+            helper.assertFalse(sprout(helper, herb, beside), "segunda erva no mesmo chunk");
+
+            TestBiomes.set(helper, Biomes.TAIGA);
+            Seasons.setPhase(server(helper), SeasonPhase.MID_SUMMER);
+            helper.assertTrue(sprout(helper, FloraContent.WILD_RASPBERRY, beside), "framboesa na taiga, no verão");
+            TestBiomes.set(helper, Biomes.DARK_FOREST);
+            helper.setBlock(CENTER, Blocks.AIR);
+            helper.setBlock(soil, Blocks.PODZOL);
+            helper.setBlock(CENTER.above(2), Blocks.DARK_OAK_LEAVES);
+            Seasons.setPhase(server(helper), SeasonPhase.MID_AUTUMN);
+            helper.assertTrue(sprout(helper, mushroom, CENTER), "cogumelo no podzol, debaixo das folhas, no outono");
+            helper.assertBlockPresent(mushroom.get(), CENTER);
+            helper.succeed();
+        });
+    }
+
+    /** As colunas são sorteadas: a espera média é de uns 4000 ticks, e o limite folgado evita falhas por azar. */
+    @GameTest(skyAccess = true, timeoutTicks = 60000, batch = "ecology_regrowth")
+    @EmptyTemplate("16x5x16")
+    @TestHolder(description = "Com o servidor rodando, um campo que nunca teve ervas ganha uma na primavera")
+    static void oldChunksRegainFlora(DynamicTest test) {
+        test.onGameTest(helper -> {
+            restoreWorldAtEnd(helper);
+            setUntilEnd(helper, ServerConfig.INSTANCE.ecology.wildRegrowthMultiplier, 50.0);
+            setUntilEnd(helper, ServerConfig.INSTANCE.ecology.wildRegrowthChecksPerTick, 64);
+            TestBiomes.set(helper, Biomes.PLAINS);
+            BlockPos.betweenClosed(0, 0, 0, 15, 0, 15).forEach(pos -> helper.setBlock(pos, Blocks.GRASS_BLOCK));
+            Seasons.setPhase(server(helper), SeasonPhase.EARLY_SPRING);
+            helper.succeedWhen(() -> helper.assertTrue(BlockPos.betweenClosedStream(0, 1, 0, 15, 1, 15)
+                    .anyMatch(pos -> helper.getBlockState(pos).is(FloraContent.MEDICINAL_HERB)), "nenhuma erva brotou"));
+        });
     }
 
     @GameTest

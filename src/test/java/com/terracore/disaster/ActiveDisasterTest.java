@@ -104,4 +104,13 @@ class ActiveDisasterTest {
         assertEquals(data.skyBefore(), loaded.skyBefore());
         assertEquals(data.forecast(), loaded.forecast());
     }
+
+    @Test
+    void postponingKeepsTheStrengthAndTheTimeLeft() {
+        ActiveDisaster event = event(DisasterType.BLIZZARD, 1);
+        ActiveDisaster later = event.postponedBy(5000);
+        long now = START + ActiveDisaster.RAMP_TICKS / 3;
+        assertEquals(event.strength(now, 1), later.strength(now + 5000, 1), 1e-9);
+        assertEquals(event.remaining(now), later.remaining(now + 5000));
+    }
 }

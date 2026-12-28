@@ -2,6 +2,7 @@ package com.terracore.season;
 
 import com.terracore.config.ServerConfig;
 import com.terracore.core.HeatZones;
+import com.terracore.core.Humidity;
 import java.util.ArrayDeque;
 import java.util.LinkedHashSet;
 import java.util.Optional;
@@ -220,7 +221,7 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
             return false;
         }
         boolean stillWet = this.raining && this.state.is(Season.SPRING);
-        if (!stillWet && this.random.nextFloat() < (this.state.is(Season.SUMMER) ? MUD_SUMMER_DRY_CHANCE : MUD_DRY_CHANCE)) {
+        if (!stillWet && this.dries(pos, this.state.is(Season.SUMMER) ? MUD_SUMMER_DRY_CHANCE : MUD_DRY_CHANCE)) {
             BlockState soil = Block.updateFromNeighbourShapes(original.get(), this.level, pos);
             SeasonalMud.forget(chunk, pos);
             Block.pushEntitiesUp(mud, soil, this.level, pos);
@@ -229,10 +230,15 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
         return true;
     }
 
+    /** Sorteia se a água da posição evapora nesta visita. O ar úmido a segura e o seco a leva mais depressa. */
+    private boolean dries(BlockPos pos, float chance) {
+        return this.random.nextFloat() < chance * Humidity.dryingFactor(Humidity.of(this.level, pos));
+    }
+
     private void evaporatePuddle(Holder<Biome> biome, BlockPos pos) {
         if (!this.isStillWater(pos)
                 || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(Tags.Biomes.IS_SWAMP)
-                || this.random.nextFloat() >= PUDDLE_DRY_CHANCE) {
+                || !this.dries(pos, PUDDLE_DRY_CHANCE)) {
             return;
         }
         // A poça some inteira de uma vez: com uma fonte a menos, as vizinhas a encheriam de novo.

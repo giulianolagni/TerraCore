@@ -41,6 +41,8 @@ public final class EcologyModule {
         FloraContent.register(modBus);
         NeoForge.EVENT_BUS.addListener(Wildlife::onDeath);
         NeoForge.EVENT_BUS.addListener(Wildlife::onSpawnCheck);
+        NeoForge.EVENT_BUS.addListener(WildRegrowth::onServerTick);
+        NeoForge.EVENT_BUS.addListener(WildRegrowth::onServerStopped);
         NeoForge.EVENT_BUS.addListener(EcologyModule::onLevelTick);
         NeoForge.EVENT_BUS.addListener(EcologyModule::onJoinLevel);
     }

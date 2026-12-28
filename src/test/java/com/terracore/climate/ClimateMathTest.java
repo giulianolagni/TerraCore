@@ -58,4 +58,14 @@ class ClimateMathTest {
         assertEquals(64, GroundLevel.median(new int[] {64, 63, 64, 120, 65, 64, 64, 5}));
         assertEquals(70, GroundLevel.median(new int[] {70}));
     }
+
+    @Test
+    void precipitationMultiplierChangesFrequencyAndDuration() {
+        assertEquals(1, ClimateMath.precipitationCountdownSpeed(false, 1));
+        assertEquals(1, ClimateMath.precipitationCountdownSpeed(true, 1));
+        assertEquals(4, ClimateMath.precipitationCountdownSpeed(false, 4), "a chuva deve chegar quatro vezes mais cedo");
+        assertEquals(0.5, ClimateMath.precipitationCountdownSpeed(true, 4), "e durar o dobro");
+        assertEquals(0, ClimateMath.precipitationCountdownSpeed(false, 0));
+        assertEquals(1, ClimateMath.precipitationDuration(0), "um evento por comando mantém a duração");
+    }
 }

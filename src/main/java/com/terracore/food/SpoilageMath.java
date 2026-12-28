@@ -1,5 +1,7 @@
 package com.terracore.food;
 
+import com.terracore.core.Humidity;
+
 /** Fórmulas do ritmo de deterioração. O valor 1 é o de um alimento sem cuidados em clima ameno. */
 public final class SpoilageMath {
     private static final double REFERENCE_CELSIUS = 20;
@@ -8,6 +10,8 @@ public final class SpoilageMath {
     private static final double FASTEST_CLIMATE = 1.75;
 
     private static final double SUMMER_SPEEDUP = 0.5;
+    private static final double HUMID_SPEEDUP = 0.3;
+    private static final double DRY_SLOWDOWN = 0.2;
 
     /** Fração do ritmo que resta com cada método de conservação. */
     static final double SALTED = 0.35;
@@ -32,6 +36,12 @@ public final class SpoilageMath {
     /** Efeito da temperatura típica do lugar: dobra a cada 20 graus, dentro de limites. */
     static double climateFactor(double celsius) {
         return Math.clamp(Math.pow(2, (celsius - REFERENCE_CELSIUS) / DEGREES_TO_DOUBLE), SLOWEST_CLIMATE, FASTEST_CLIMATE);
+    }
+
+    /** Efeito da umidade: 1,3 no ar saturado, 1 no da planície e 0,8 no seco. */
+    static double humidityFactor(double humidity) {
+        double deviation = Humidity.deviation(humidity);
+        return 1 + deviation * (deviation > 0 ? HUMID_SPEEDUP : DRY_SLOWDOWN);
     }
 
     /** Efeito da temperatura dentro do barril térmico. A config escala o ganho em relação a um baú no mesmo lugar. */

@@ -9,6 +9,12 @@ final class HudMath {
     private static final int DROP_MARGIN = 1;
     /** Do centro da tela até o fim da barra de itens, com o espaço da mão secundária. */
     private static final int HOTBAR_HALF_WIDTH = 91 + 29;
+    /** Altura da linha em que se digita no chat, com a borda. */
+    private static final int CHAT_INPUT_HEIGHT = 16;
+    /** O histórico do chat começa a esta distância da borda de baixo da tela. */
+    private static final int CHAT_HISTORY_BOTTOM = 40;
+    private static final int CHAT_TRANSITION_MILLIS = 150;
+
     private static final int ALERT_PERIOD_MILLIS = 1600;
     private static final double ALERT_MIN_ALPHA = 0.45;
 
@@ -32,6 +38,31 @@ final class HudMath {
     static int clearOfHotbar(HudAnchor anchor, int screenWidth, int reach, int offsetY, int barsHeight) {
         boolean overlaps = anchor.isBottom() && reach > screenWidth / 2 - HOTBAR_HALF_WIDTH;
         return overlaps ? Math.max(offsetY, barsHeight) : offsetY;
+    }
+
+    /** Avanço da transição do painel quando o chat abre ou fecha: 0 com ele fechado e 1 com ele aberto. */
+    static double chatProgress(double progress, boolean open, long elapsedMillis) {
+        double step = (double) elapsedMillis / CHAT_TRANSITION_MILLIS;
+        return Math.clamp(progress + (open ? step : -step), 0, 1);
+    }
+
+    /**
+     * Tira um painel dos cantos de baixo do caminho do chat aberto. O histórico fica à esquerda; a linha de digitação ocupa
+     * a largura toda. As medidas são em pixels da interface.
+     *
+     * @param panelLeft distância da borda esquerda da tela ao começo do painel
+     * @param offsetY   margem vertical com o chat fechado
+     */
+    static ChatPlacement avoidChat(HudAnchor anchor, HudChatBehavior behavior, Chat chat, int screenHeight, int panelLeft, int panelHeight,
+            int offsetY) {
+        if (!anchor.isBottom() || behavior == HudChatBehavior.KEEP || chat.progress == 0) {
+            return new ChatPlacement(offsetY, 1);
+        }
+        int raised = Math.max(offsetY, panelLeft < chat.width ? CHAT_HISTORY_BOTTOM + chat.historyHeight : CHAT_INPUT_HEIGHT);
+        if (behavior == HudChatBehavior.HIDE || raised + panelHeight > screenHeight) {
+            return new ChatPlacement(offsetY, 1 - chat.progress);
+        }
+        return new ChatPlacement(offsetY + (int) Math.round((raised - offsetY) * chat.progress), 1);
     }
 
     /** Termômetro que representa a temperatura do ar. */
@@ -68,5 +99,17 @@ final class HudMath {
     }
 
     record Position(int x, int y) {
+    }
+
+    /**
+     * Espaço que o chat ocupa quando está aberto.
+     *
+     * @param progress quanto da transição já passou, de 0 a 1
+     */
+    record Chat(int width, int historyHeight, double progress) {
+    }
+
+    /** Margem vertical do painel e fração da opacidade que resta. */
+    record ChatPlacement(int offsetY, double visibility) {
     }
 }

@@ -3,6 +3,7 @@ package com.terracore.thermal;
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.Hardship;
+import com.terracore.core.Humidity;
 import com.terracore.shelter.ShelterState;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,7 +71,7 @@ public final class BodyTemperature {
         BodyState last = player.getData(BODY);
         double surroundings = BodyMath.surroundings(outdoors, shelter);
         double wetness = BodyMath.wetness(last.wetness(), player.isInWater(), player.isInWaterOrRain(), surroundings, seconds);
-        double contact = extremeContact(player, surroundings);
+        double contact = extremeContact(player, BodyMath.humidHeat(surroundings, Humidity.of(player.level(), player.blockPosition())));
         Insulation clothing = ClimateSuit.regulate(player, contact, Clothing.wornBy(player), tolerance, seconds);
         double felt = BodyMath.felt(contact, clothing, wetness,
                 config.wetnessMultiplier.getAsDouble(), tolerance);

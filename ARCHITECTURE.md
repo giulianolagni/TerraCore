@@ -2,16 +2,16 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 8, versão 1.0.0):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 9):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas e contratos compartilhados | — |
+| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar e contratos compartilhados | `config` |
 | `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
-| `climate` | Temperatura ambiente, umidade, vento, precipitação | `season` |
+| `climate` | Temperatura ambiente, vento, ciclo da precipitação | `core`, `season` |
 | `shelter` | Ambientes fechados, isolamento, fontes de calor | `core` |
 | `thermal` | Temperatura corporal do jogador | `climate`, `shelter` |
 | `food` | Deterioração, conservação, nutrição | `season`, `climate` |
@@ -92,6 +92,12 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 - Se `daysPerSeason` muda, o calendário é convertido e mantém a posição no ano.
 - `Seasons.get(level)` é a API para os outros módulos. Devolve `SeasonState.INACTIVE` com o módulo desligado e em dimensões sem céu ou que não seguem o relógio do Overworld.
 
+### Servidor vazio
+
+Com `server.pauseWhenEmpty`, `EmptyServer` para o relógio do Overworld enquanto não há jogadores. O calendário, a previsão dos desastres e a deterioração derivam dele, então param juntos e sem desalinhar os dias; o horário também para. O evento em andamento conta em tempo de jogo, por isso `disaster` o adia um tick a cada tick de pausa. A superfície e a brotação de plantas também esperam.
+
+`CalendarData` grava uma marca quando foi o mod que parou o relógio, como faz com a velocidade dele: ele é solto quando alguém entra, quando o servidor para ou depois de uma queda, e um `/time pause` nunca é desfeito. O jogo tem a própria pausa (`pause-when-empty-seconds`, 60 por padrão), que para o servidor inteiro; esta cobre o tempo até lá e os servidores que a desligam.
+
 ### Duração do dia
 
 `SolarCycle` muda a velocidade do relógio ao nascer e ao pôr do sol. O ciclo completo sempre leva 24000 ticks reais; com o multiplicador padrão, o dia vai de 37,5% (meio do inverno) a 62,5% (meio do verão).
@@ -111,6 +117,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 | Biomas naturalmente nevados | Acumulam mais no inverno e perdem só esse excesso |
 | Lama | Solo úmido na chuva da primavera, até 40 blocos por chunk. O bloco original fica em `seasonal_mud` e volta ao secar |
 | Poças | No verão, até 3 blocos de água rasa sobre solo natural, longe de plantações, rios, oceanos e pântanos |
+| Umidade | A lama e as poças secam a 1,5 do ritmo no ar seco e a 0,4 no saturado |
 
 ### Mixins
 
@@ -137,6 +144,21 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 ### Temperatura do ar
 
 `Climate.airTemperature` devolve graus Celsius: bioma, altitude, estação, horário, precipitação e sol. Embaixo da terra ela tende a 12 °C. Cavernas com bioma próprio (`c:is_cave`), o Nether e o End não têm estação nem horário. `Climate.typicalTemperature` é a versão sem estação, horário e clima, para o que é calculado raramente.
+
+### Umidade do ar
+
+`core.Humidity` vai de 0 a 1: a precipitação média do bioma (`downfall`), mais 0,3 enquanto chove, vezes `humidityMultiplier`. A da planície, 0,4, é neutra e não muda nada; com `climate` desligado ela vale em todo lugar. Fica em `core` porque `season` também a consulta.
+
+| Quem lê | Efeito |
+|---|---|
+| Corpo | Acima de 25 °C, cada grau pesa até 60% a mais no ar úmido. O HUD continua mostrando a temperatura do ar |
+| Sede | O calor úmido conta como mais calor; o ar seco soma até 25% |
+| Alimentos | O ritmo de um lugar vai de 0,8 a 1,3, pela umidade típica, sem a chuva. No inventário só a config conta |
+| Lama e poças | Ver "Efeitos na superfície" |
+
+### Precipitação
+
+`PrecipitationCycle` acelera ou freia a contagem do jogo até a próxima mudança do tempo; os sorteios continuam sendo os dele. Com `precipitationFrequencyMultiplier` em M, a chuva e a neve chegam M vezes mais cedo e duram √M vezes mais. As monções e as nevascas seguem a mesma regra: `ForecastQueue` tem uma frequência por tipo. Em 0 só restam as iniciadas por comando, com a duração normal. Um evento que impõe o próprio tempo chama `hold`, para a contagem dele não ser alterada.
 
 ### Temperatura corporal
 
@@ -304,7 +326,8 @@ São partículas só do cliente (`client.Footprints`), nas tags `terracore:footp
 
 - `SeasonalPlantBlock` cresce e se espalha na sua estação ou em uma estufa; fora dela murcha até a raiz, que atravessa o inverno. A colheita com a mão deixa a planta viva.
 - Cada muda nasce a até 2 blocos, nunca sobre terra arada, e para com 4 vizinhas.
-- A geração usa um `neoforge:add_features` por planta, com biomas em tags. **Chunks gerados antes da Fase 6 não recebem moitas**: neles as plantas só chegam pelo plantio.
+- A geração usa um `neoforge:add_features` por planta, com biomas em tags. Chunks mais antigos que o mod não têm moitas; neles a flora chega pela brotação.
+- **Brotação** (`WildRegrowth`): percorre em rodízio os chunks ativos, até `wildRegrowthChecksPerTick` por tick, e faz nascer uma muda em grama ou podzol na estação e no bioma da planta. A semente do mundo escolhe em quais chunks, na proporção da geração vezes `wildRegrowthMultiplier`, e um chunk que já tem a planta não ganha outra. Vale também para chunks novos, e nada é salvo.
 
 ## Ferimentos e resfriado (implementado)
 
@@ -335,6 +358,7 @@ São partículas só do cliente (`client.Footprints`), nas tags `terracore:footp
 | Desastre | Pulsa enquanto se aproxima e fica fixo durante o evento |
 
 - A posição vem de `anchor`, `offsetX`, `offsetY` e `scale`. O painel nunca sai da tela, não cobre os ícones de efeito do jogo, no canto superior direito, e nos cantos de baixo sobe quando alcançaria a barra de itens.
+- Com o chat aberto, o painel de um canto de baixo some aos poucos. `chatBehavior` permite subi-lo para cima do chat, com o tamanho das opções do jogo, ou deixá-lo no lugar.
 - `hydrationStyle` troca a gota do painel pelas dez gotas acima da fome (`HydrationBar`). `showNutrition` vem desligado.
 - Os ferimentos são lidos dos efeitos do próprio jogador, sem pacote novo.
 
@@ -400,13 +424,13 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
+| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
 | `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
-- Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
+- Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`. A exceção é `server` (`GeneralConfig`), que não é um módulo.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology`, `health`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`.
+- Todas as opções têm efeito. Uma opção nova entra junto com a mecânica que ela controla.
 - A tela de config do NeoForge está registrada em `TerraCoreClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.
@@ -421,7 +445,8 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 
 | Tipo | Local | Cobre |
 |---|---|---|
-| JUnit | `src/test` | Fórmulas, codecs, config e traduções |
+| JUnit | `src/test` | Fórmulas, codecs e config |
+| `LanguageFilesTest` | `src/test` | Os dois idiomas têm as mesmas chaves e estão traduzidos, e o código não tem texto fixo |
 | `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo |
 | JUnit com servidor | `src/test`, com `EphemeralTestServerProvider` | Carregamento de config, datapacks e registros |
 | GameTest | `src/gametest`, mod `terracore_gametest` | Comportamento no mundo: blocos, entidades, ticks |

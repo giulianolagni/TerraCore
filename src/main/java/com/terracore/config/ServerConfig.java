@@ -8,6 +8,7 @@ import com.terracore.config.section.EcologyConfig;
 import com.terracore.config.section.EngineeringConfig;
 import com.terracore.config.section.FoodConfig;
 import com.terracore.config.section.ForgeConfig;
+import com.terracore.config.section.GeneralConfig;
 import com.terracore.config.section.HealthConfig;
 import com.terracore.config.section.SeasonConfig;
 import com.terracore.config.section.ShelterConfig;
@@ -31,6 +32,7 @@ public final class ServerConfig {
         SPEC = pair.getRight();
     }
 
+    public final GeneralConfig server;
     public final SeasonConfig season;
     public final ClimateConfig climate;
     public final ShelterConfig shelter;
@@ -46,6 +48,7 @@ public final class ServerConfig {
     private final List<ConfigSection> sections;
 
     private ServerConfig(ModConfigSpec.Builder builder) {
+        this.server = new GeneralConfig(builder);
         this.season = new SeasonConfig(builder);
         this.climate = new ClimateConfig(builder);
         this.shelter = new ShelterConfig(builder);
@@ -61,6 +64,7 @@ public final class ServerConfig {
                 this.forge, this.disaster, this.thermal, this.engineering, this.ecology, this.health);
     }
 
+    /** Seções dos módulos. {@link #server} não é um deles. */
     public List<ConfigSection> sections() {
         return this.sections;
     }

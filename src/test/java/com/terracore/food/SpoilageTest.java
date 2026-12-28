@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.terracore.core.Humidity;
 import java.util.Arrays;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
@@ -163,5 +164,12 @@ class SpoilageTest {
             assertTrue(SpoilageMath.insulatedClimate(celsius, 2) < barrel);
         }
         assertEquals(SpoilageMath.insulatedClimate(20, 1), SpoilageMath.insulatedClimate(60, 1), 1e-6, "o calor de fora não entra");
+    }
+
+    @Test
+    void humidAirSpoilsFoodSooner() {
+        assertEquals(1.3, SpoilageMath.humidityFactor(1), 1e-9);
+        assertEquals(1, SpoilageMath.humidityFactor(Humidity.NEUTRAL), 1e-9);
+        assertEquals(0.8, SpoilageMath.humidityFactor(0), 1e-9);
     }
 }

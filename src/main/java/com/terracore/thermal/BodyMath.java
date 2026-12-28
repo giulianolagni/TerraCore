@@ -1,5 +1,6 @@
 package com.terracore.thermal;
 
+import com.terracore.core.Humidity;
 import com.terracore.shelter.ShelterState;
 
 /**
@@ -24,6 +25,10 @@ public final class BodyMath {
     private static final double COZY_CELSIUS = 24;
     private static final double EXCESS_HEAT = 0.25;
 
+    /** A partir daqui o ar úmido atrapalha o suor. */
+    private static final double HUMID_HEAT_START = 25;
+    private static final double HUMID_HEAT = 0.6;
+
     /** Tempo, em segundos, para percorrer cerca de dois terços do caminho até o equilíbrio. */
     private static final double SECONDS_TO_CHANGE = 240;
     private static final double SECONDS_TO_RECOVER = 80;
@@ -45,6 +50,14 @@ public final class BodyMath {
         }
         double useful = Math.clamp(COZY_CELSIUS - base, 0, heat);
         return base + useful + (heat - useful) * EXCESS_HEAT;
+    }
+
+    /**
+     * Calor sentido no ar úmido. Com o ar saturado, cada grau acima de 25 °C pesa 60% a mais; no ar da planície ou mais
+     * seco, e no frio, nada muda.
+     */
+    public static double humidHeat(double celsius, double humidity) {
+        return celsius + Math.max(0, celsius - HUMID_HEAT_START) * HUMID_HEAT * Math.max(0, Humidity.deviation(humidity));
     }
 
     /**

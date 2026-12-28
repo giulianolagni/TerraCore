@@ -82,6 +82,14 @@ public final class FloraContent {
         return TagKey.create(Registries.BIOME, TerraCore.id("grows/" + plant.getId().getPath()));
     }
 
+    /** A planta nasce em um a cada tantos chunks dos seus biomas. */
+    public static int rarityOf(DeferredBlock<SeasonalPlantBlock> plant) {
+        if (plant == MEDICINAL_HERB) {
+            return 12;
+        }
+        return plant == WILD_RASPBERRY ? 16 : 28;
+    }
+
     public static ResourceKey<Feature> featureOf(DeferredBlock<SeasonalPlantBlock> plant) {
         return ResourceKey.create(Registries.FEATURE, plant.getId());
     }

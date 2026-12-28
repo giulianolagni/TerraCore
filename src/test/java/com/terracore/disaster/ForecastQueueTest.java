@@ -31,7 +31,7 @@ class ForecastQueueTest {
     }
 
     private static ForecastQueue.Rules rules(double frequency, int minDays, int daysPerSeason, Set<DisasterType> enabled) {
-        return new ForecastQueue.Rules(frequency, minDays, daysPerSeason, LEAD, enabled::contains, type -> DURATION);
+        return new ForecastQueue.Rules(type -> frequency, minDays, daysPerSeason, LEAD, enabled::contains, type -> DURATION);
     }
 
     private static ForecastQueue.Rules defaults() {
@@ -158,5 +158,32 @@ class ForecastQueueTest {
         ForecastQueue queue = plan(0, defaults(), SEASON_DAYS, 1);
         var json = ForecastQueue.CODEC.encodeStart(JsonOps.INSTANCE, queue).getOrThrow();
         assertEquals(queue, ForecastQueue.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+    }
+
+    private static ForecastQueue.Rules wetness(double frequency) {
+        return new ForecastQueue.Rules(type -> type.isPrecipitation() ? frequency : 1, 1, SEASON_DAYS, LEAD, type -> true, type -> DURATION);
+    }
+
+    private static long wetEvents(double frequency) {
+        return LongStream.range(0, 200).boxed().flatMap(seed -> plan(seed * 5 * DAY, wetness(frequency), SEASON_DAYS, seed).events().stream())
+                .filter(event -> event.type().isPrecipitation()).count();
+    }
+
+    @Test
+    void eachTypeHasItsOwnFrequency() {
+        long normal = wetEvents(1);
+        assertTrue(wetEvents(3) > normal * 1.2, "monções e nevascas deveriam ser mais comuns");
+        assertTrue(wetEvents(0.4) < normal * 0.8, "monções e nevascas deveriam ser mais raras");
+        assertEquals(0, wetEvents(0));
+        assertEquals(ForecastQueue.LENGTH, plan(0, wetness(0), SEASON_DAYS, 1).events().size(), "os outros eventos continuam");
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.2, 1, 5})
+    void aQueueWithMixedFrequenciesIsStable(double frequency) {
+        for (long seed = 0; seed < 100; seed++) {
+            ForecastQueue queue = plan(seed * DAY, wetness(frequency), SEASON_DAYS, seed);
+            assertSame(queue, queue.refreshed(seed * DAY + 1, wetness(frequency), calendar(SEASON_DAYS), RandomSource.create(seed + 1)));
+        }
     }
 }

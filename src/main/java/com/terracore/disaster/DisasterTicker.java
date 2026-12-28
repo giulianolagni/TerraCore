@@ -1,10 +1,12 @@
 package com.terracore.disaster;
 
 import com.terracore.climate.ExtremeWeather;
+import com.terracore.climate.PrecipitationCycle;
 import com.terracore.climate.WeatherAnomaly;
 import com.terracore.climate.WindPush;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.TerraCoreNetwork;
+import com.terracore.season.EmptyServer;
 import com.terracore.season.Seasons;
 import java.util.List;
 import java.util.Optional;
@@ -55,7 +57,7 @@ public final class DisasterTicker {
         }
         update(server);
         Optional<ActiveDisaster> active = DisasterData.get(server).active();
-        if (active.isPresent()) {
+        if (active.isPresent() && !EmptyServer.isPaused()) {
             applyEffects(server, active.get());
         }
     }
@@ -73,6 +75,10 @@ public final class DisasterTicker {
             return;
         }
         long now = server.overworld().getGameTime();
+        if (EmptyServer.isPaused()) {
+            // O relógio já está parado; o evento em andamento conta em tempo de jogo, que continua.
+            data.setActive(data.active().map(active -> active.postponedBy(1)));
+        }
         if (jump > CLOCK_JUMP) {
             data.setActive(data.active().map(active -> active.shortenedBy(jump)));
         }
@@ -96,9 +102,9 @@ public final class DisasterTicker {
 
     private static ForecastQueue.Rules rules() {
         var config = ServerConfig.INSTANCE.disaster;
-        return new ForecastQueue.Rules(config.frequencyMultiplier.getAsDouble(), config.minDaysBetweenDisasters.getAsInt(),
+        return new ForecastQueue.Rules(Disasters::frequency, config.minDaysBetweenDisasters.getAsInt(),
                 ServerConfig.INSTANCE.season.daysPerSeason.getAsInt(), Disasters.forecastHorizon(),
-                type -> config.event(type).enabled().getAsBoolean(), type -> config.event(type).durationTicks().getAsInt());
+                type -> config.event(type).enabled().getAsBoolean(), Disasters::duration);
     }
 
     static ActiveDisaster start(MinecraftServer server, DisasterType type, float severity, float windAngle) {
@@ -107,7 +113,7 @@ public final class DisasterTicker {
         lastClock = Seasons.clockTicks(server);
         DisasterData data = DisasterData.get(server);
         long now = server.overworld().getGameTime();
-        int duration = ServerConfig.INSTANCE.disaster.event(type).durationTicks().getAsInt();
+        int duration = Disasters.duration(type);
         ActiveDisaster active = new ActiveDisaster(type, severity, windAngle, now, now + duration);
         data.setActive(Optional.of(active));
         imposeSky(server, data, active, now);
@@ -136,6 +142,8 @@ public final class DisasterTicker {
             WeatherData weather = server.getWeatherData();
             data.setSkyBefore(Optional.of(new DisasterData.SkyBefore(weather.isRaining(), weather.isThundering())));
         }
+        // Sem isto, a config de precipitação encurtaria ou esticaria a chuva imposta aqui.
+        PrecipitationCycle.hold(server, SKY_INTERVAL);
         int remaining = (int) active.remaining(now);
         switch (active.type().sky()) {
             case THUNDERSTORM -> server.setWeatherParameters(0, remaining, true, true);

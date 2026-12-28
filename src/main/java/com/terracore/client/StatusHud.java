@@ -22,27 +22,32 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
 
 /** Painel no canto da tela escolhido na config: estação, termômetro, hidratação, abrigo, ferimentos e desastres. */
 final class StatusHud {
-    /** Opacidade mínima que a fonte do jogo ainda desenha como transparente. */
-    private static final int MIN_ALPHA = 4;
     /** Umidade, em porcentagem, a partir da qual vale avisar. */
     private static final int WET = 10;
     private static final int SMOKE_WARNING = 40;
     private static final int THIRSTY_PERCENT = 30;
     /** Altura de cada fileira dos ícones de efeito que o jogo desenha no canto superior direito. */
     private static final int EFFECT_ROW_HEIGHT = 26;
+    /** Margens dos dois lados do texto do chat e a barra de rolagem, antes da escala dele. */
+    private static final int CHAT_MARGINS = 12;
 
     private static final List<Holder<MobEffect>> INJURIES = List.of(ModEffects.FRACTURE, ModEffects.BLEEDING, ModEffects.COMMON_COLD);
+
+    private static double chatProgress;
+    private static long lastFrame;
 
     private StatusHud() {
     }
@@ -50,9 +55,8 @@ final class StatusHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         HudConfig config = ClientConfig.INSTANCE.hud;
-        double opacity = config.opacity.getAsDouble();
         @Nullable LocalPlayer player = minecraft.player;
-        if (!config.isEnabled() || opacity * 255 < MIN_ALPHA || player == null || minecraft.level == null
+        if (!config.isEnabled() || player == null || minecraft.level == null
                 || minecraft.gui.hud.isHidden() || minecraft.getDebugOverlay().showDebugScreen()) {
             return;
         }
@@ -73,9 +77,22 @@ final class StatusHud {
         if (!panel.isEmpty()) {
             HudAnchor anchor = config.anchor.get();
             int offsetY = config.offsetY.getAsInt() + (anchor == HudAnchor.TOP_RIGHT ? effectIconsHeight(player) : 0);
-            panel.draw(graphics, anchor, config.offsetX.getAsInt(), offsetY, (float) config.scale.getAsDouble(), opacity,
-                    config.showBackground.getAsBoolean(), Math.max(minecraft.gui.hud.leftHeight, minecraft.gui.hud.rightHeight));
+            panel.draw(graphics, anchor, config.offsetX.getAsInt(), offsetY, (float) config.scale.getAsDouble(),
+                    config.opacity.getAsDouble(), config.showBackground.getAsBoolean(),
+                    Math.max(minecraft.gui.hud.leftHeight, minecraft.gui.hud.rightHeight), config.chatBehavior.get(), chat(minecraft));
         }
+    }
+
+    /** Área do chat com o tamanho escolhido nas opções do jogo. Avança a transição, então só pode ser lida uma vez por quadro. */
+    private static HudMath.Chat chat(Minecraft minecraft) {
+        long now = Util.getMillis();
+        ChatComponent chat = minecraft.gui.hud.getChat();
+        chatProgress = HudMath.chatProgress(chatProgress, chat.isChatFocused(), now - lastFrame);
+        lastFrame = now;
+        double scale = chat.getScale();
+        int width = ChatComponent.getWidth(minecraft.options.chatWidth().get()) + (int) Math.ceil(CHAT_MARGINS * scale);
+        int height = (int) Math.ceil(ChatComponent.getHeight(minecraft.options.chatHeightFocused().get()) * scale);
+        return new HudMath.Chat(width, height, chatProgress);
     }
 
     private static Identifier icon(String name) {

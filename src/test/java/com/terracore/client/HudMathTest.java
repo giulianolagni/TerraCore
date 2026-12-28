@@ -3,6 +3,7 @@ package com.terracore.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.terracore.client.HudMath.ChatPlacement;
 import com.terracore.client.HudMath.Position;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -67,5 +68,43 @@ class HudMathTest {
         }
         assertEquals(1, max, 0.01);
         assertTrue(min > 0.4 && min < 0.5, "mínimo: " + min);
+    }
+
+    private static final HudMath.Chat OPEN_CHAT = new HudMath.Chat(332, 180, 1);
+
+    @Test
+    void chatTransitionIsGradual() {
+        double half = HudMath.chatProgress(0, true, 75);
+        assertEquals(0.5, half, 1e-9);
+        assertEquals(1, HudMath.chatProgress(half, true, 5000));
+        assertEquals(0, HudMath.chatProgress(half, false, 5000));
+    }
+
+    @Test
+    void hiddenPanelsFadeOutWithTheChat() {
+        for (HudAnchor anchor : new HudAnchor[] {HudAnchor.BOTTOM_LEFT, HudAnchor.BOTTOM_RIGHT}) {
+            assertEquals(new ChatPlacement(4, 0), HudMath.avoidChat(anchor, HudChatBehavior.HIDE, OPEN_CHAT, 360, 4, 80, 4));
+            assertEquals(new ChatPlacement(4, 0.75), HudMath.avoidChat(anchor, HudChatBehavior.HIDE, new HudMath.Chat(332, 180, 0.25), 360, 4, 80, 4));
+            assertEquals(new ChatPlacement(4, 1), HudMath.avoidChat(anchor, HudChatBehavior.HIDE, new HudMath.Chat(332, 180, 0), 360, 4, 80, 4));
+        }
+    }
+
+    @Test
+    void raisedPanelsClearTheChat() {
+        assertEquals(new ChatPlacement(220, 1), HudMath.avoidChat(HudAnchor.BOTTOM_LEFT, HudChatBehavior.RAISE, OPEN_CHAT, 360, 4, 80, 4));
+        assertEquals(new ChatPlacement(112, 1),
+                HudMath.avoidChat(HudAnchor.BOTTOM_LEFT, HudChatBehavior.RAISE, new HudMath.Chat(332, 180, 0.5), 360, 4, 80, 4));
+        assertEquals(new ChatPlacement(16, 1), HudMath.avoidChat(HudAnchor.BOTTOM_RIGHT, HudChatBehavior.RAISE, OPEN_CHAT, 360, 540, 80, 4),
+                "à direita só a linha de digitação atrapalha");
+        assertEquals(new ChatPlacement(4, 0), HudMath.avoidChat(HudAnchor.BOTTOM_LEFT, HudChatBehavior.RAISE, OPEN_CHAT, 240, 4, 80, 4),
+                "sem espaço acima do chat, o painel some");
+    }
+
+    @Test
+    void otherPanelsIgnoreTheChat() {
+        for (HudChatBehavior behavior : HudChatBehavior.values()) {
+            assertEquals(new ChatPlacement(4, 1), HudMath.avoidChat(HudAnchor.TOP_LEFT, behavior, OPEN_CHAT, 360, 4, 80, 4));
+        }
+        assertEquals(new ChatPlacement(4, 1), HudMath.avoidChat(HudAnchor.BOTTOM_LEFT, HudChatBehavior.KEEP, OPEN_CHAT, 360, 4, 80, 4));
     }
 }

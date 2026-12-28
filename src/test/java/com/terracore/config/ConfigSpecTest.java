@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -35,13 +36,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ConfigSpecTest {
     private static final List<String> SERVER_SECTIONS = List.of("season", "climate", "shelter", "food", "agriculture",
             "forge", "disaster", "thermal", "engineering", "ecology", "health");
+    /** Regras que não pertencem a um módulo, sem toggle nem multiplicador. */
+    private static final String GENERAL_SECTION = "server";
     private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual");
 
     @Test
     void everyModuleHasItsSection() {
         assertEquals(SERVER_SECTIONS, ServerConfig.INSTANCE.sections().stream().map(ConfigSection::name).toList());
         assertEquals(CLIENT_SECTIONS, ClientConfig.INSTANCE.sections().stream().map(ConfigSection::name).toList());
-        assertEquals(Set.copyOf(SERVER_SECTIONS), ServerConfig.SPEC.getSpec().valueMap().keySet());
+        assertEquals(Stream.concat(Stream.of(GENERAL_SECTION), SERVER_SECTIONS.stream()).collect(Collectors.toSet()),
+                ServerConfig.SPEC.getSpec().valueMap().keySet());
         assertEquals(Set.copyOf(CLIENT_SECTIONS), ClientConfig.SPEC.getSpec().valueMap().keySet());
     }
 
@@ -49,6 +53,9 @@ class ConfigSpecTest {
     void everySectionHasToggleAndNumericOption() {
         for (ModConfigSpec spec : List.of(ServerConfig.SPEC, ClientConfig.SPEC)) {
             for (Map.Entry<String, Object> section : spec.getValues().valueMap().entrySet()) {
+                if (section.getKey().equals(GENERAL_SECTION)) {
+                    continue;
+                }
                 Map<String, Object> options = ((UnmodifiableConfig) section.getValue()).valueMap();
                 var toggle = (ModConfigSpec.BooleanValue) options.get("enabled");
                 assertNotNull(toggle, section.getKey() + " sem toggle");

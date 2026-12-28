@@ -111,7 +111,7 @@ public final class FoodModule {
             return;
         }
         long now = SpoilageClock.now(player.level());
-        FoodStacks.setRate(found, FoodStorage.Place.CARRIED.rateOf(found), now);
+        FoodStacks.setRate(found, FoodStorage.Place.carried().rateOf(found), now);
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack carried = inventory.getItem(slot);

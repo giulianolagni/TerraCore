@@ -46,8 +46,11 @@ public final class SeasonTicker {
         if (server.overworld() == null || !server.tickRateManager().runsNormally()) {
             return;
         }
+        EmptyServer.update(server);
         update(server);
-        surface.tick(server);
+        if (!EmptyServer.isPaused()) {
+            surface.tick(server);
+        }
     }
 
     /** Recalcula a estação e avisa os jogadores se ela mudou. */
@@ -107,12 +110,14 @@ public final class SeasonTicker {
     private static void onServerStopping(ServerStoppingEvent event) {
         if (event.getServer().overworld() != null) {
             releaseClockRate(event.getServer(), Seasons.calendar(event.getServer()));
+            EmptyServer.release(event.getServer());
         }
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {
         Seasons.setServerState(SeasonState.INACTIVE);
         appliedRate = Float.NaN;
+        EmptyServer.reset();
         surface = new SurfaceScheduler();
     }
 }

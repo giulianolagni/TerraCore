@@ -2,6 +2,7 @@ package com.terracore;
 
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.climate.PrecipitationCycle;
 import com.terracore.command.TerraCoreCommand;
 import com.terracore.config.ClientConfig;
 import com.terracore.config.ServerConfig;
@@ -33,6 +34,7 @@ public final class TerraCore {
 
         ModEffects.register(modBus);
         SeasonTicker.register(modBus);
+        PrecipitationCycle.register();
         Shelters.register(modBus);
         BodyTemperature.register(modBus);
         FoodModule.register(modBus);

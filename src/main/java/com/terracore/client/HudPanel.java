@@ -22,6 +22,8 @@ final class HudPanel {
     /** Altura das letras, sem o espaço entre linhas. */
     private static final int GLYPH_HEIGHT = 8;
     private static final double BACKGROUND_ALPHA = 0.35;
+    /** Opacidade mínima que a fonte do jogo ainda desenha como transparente. */
+    private static final int MIN_ALPHA = 4;
 
     private final Font font;
     private final List<List<Entry>> rows = new ArrayList<>();
@@ -48,17 +50,23 @@ final class HudPanel {
     /**
      * Desenha o painel. Nas âncoras à direita, os ícones ficam à direita do texto.
      *
-     * @param barsHeight altura das barras do jogo no meio da tela, que o painel não cobre
+     * @param barsHeight   altura das barras do jogo no meio da tela, que o painel não cobre
+     * @param chatBehavior como o painel desvia do chat aberto
      */
-    void draw(GuiGraphicsExtractor graphics, HudAnchor anchor, int offsetX, int offsetY, float scale, double opacity, boolean background,
-              int barsHeight) {
+    void draw(GuiGraphicsExtractor graphics, HudAnchor anchor, int offsetX, int offsetY, float scale, double maxOpacity, boolean background,
+              int barsHeight, HudChatBehavior chatBehavior, HudMath.Chat chat) {
         int padding = background ? PADDING : 0;
         int width = this.rows.stream().mapToInt(this::rowWidth).max().orElse(0) + 2 * padding;
         int height = this.rows.size() * (ROW_HEIGHT + ROW_GAP) - ROW_GAP + 2 * padding;
         int reach = offsetX + (int) Math.ceil(width * scale);
-        int clearOffsetY = HudMath.clearOfHotbar(anchor, graphics.guiWidth(), reach, offsetY, barsHeight);
+        var placement = HudMath.avoidChat(anchor, chatBehavior, chat, graphics.guiHeight(), anchor.isRight() ? graphics.guiWidth() - reach : offsetX,
+                (int) Math.ceil(height * scale), HudMath.clearOfHotbar(anchor, graphics.guiWidth(), reach, offsetY, barsHeight));
+        double opacity = maxOpacity * placement.visibility();
+        if (opacity * 255 < MIN_ALPHA) {
+            return;
+        }
         var position = HudMath.place(anchor, (int) (graphics.guiWidth() / scale), (int) (graphics.guiHeight() / scale), width, height,
-                (int) (offsetX / scale), (int) (clearOffsetY / scale));
+                (int) (offsetX / scale), (int) (placement.offsetY() / scale));
 
         graphics.pose().pushMatrix();
         graphics.pose().scale(scale);
