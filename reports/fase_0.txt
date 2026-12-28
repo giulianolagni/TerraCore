@@ -1,0 +1,9 @@
+STATUS: PASS
+COMMIT: dd80195
+BUILD_TESTS: gradlew build + test OK (9/9 JUnit) e runGameTestServer OK (3/3 GameTests, 2 do mod + 1 vanilla)
+ITENS_ENTREGUES: JDK 25 (Temurin) + Gradle 9.2.1 + ModDevGradle 2.0.152 + NeoForge 26.4.1.7-beta, repo Git proprio.
+14 pacotes em com.terraviva; ServerConfig (SYNCED) com 10 modulos e ClientConfig com hud e visual, en_us + pt_br.
+JUnit 5.14.5 e testframework NeoForge; GameTests em src/gametest, fora do jar final.
+CLAUDE.md (versoes, fontes reais, mudancas 1.21.1->26.4.1) e ARCHITECTURE.md (componentes, attachments, rede, registros).
+ERROS_OU_PENDENCIAS: nenhum erro. NeoForge 26.4.1 so existe em beta; runClient nao foi aberto (tela de config sem teste visual).
+Repo aninhado no repo pai terraviva/ e sem remoto; licenca provisoria "All Rights Reserved".
