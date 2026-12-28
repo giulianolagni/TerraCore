@@ -5,6 +5,7 @@ import com.terraviva.config.section.ClimateConfig;
 import com.terraviva.config.section.ConfigSection;
 import com.terraviva.config.section.DisasterConfig;
 import com.terraviva.config.section.EcologyConfig;
+import com.terraviva.config.section.EngineeringConfig;
 import com.terraviva.config.section.FoodConfig;
 import com.terraviva.config.section.ForgeConfig;
 import com.terraviva.config.section.HealthConfig;
@@ -38,6 +39,7 @@ public final class ServerConfig {
     public final ForgeConfig forge;
     public final DisasterConfig disaster;
     public final ThermalConfig thermal;
+    public final EngineeringConfig engineering;
     public final EcologyConfig ecology;
     public final HealthConfig health;
 
@@ -52,10 +54,11 @@ public final class ServerConfig {
         this.forge = new ForgeConfig(builder);
         this.disaster = new DisasterConfig(builder);
         this.thermal = new ThermalConfig(builder);
+        this.engineering = new EngineeringConfig(builder);
         this.ecology = new EcologyConfig(builder);
         this.health = new HealthConfig(builder);
         this.sections = List.of(this.season, this.climate, this.shelter, this.food, this.agriculture,
-                this.forge, this.disaster, this.thermal, this.ecology, this.health);
+                this.forge, this.disaster, this.thermal, this.engineering, this.ecology, this.health);
     }
 
     public List<ConfigSection> sections() {

@@ -1,6 +1,7 @@
 package com.terraviva.season;
 
 import com.terraviva.config.ServerConfig;
+import com.terraviva.core.HeatZones;
 import java.util.ArrayDeque;
 import java.util.LinkedHashSet;
 import java.util.Optional;
@@ -98,6 +99,9 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
     private void updateIceAndSnow(Biome biome, BlockPos ground, BlockPos top, float temperature) {
         boolean naturallyCold = biome.coldEnoughToSnow(top, this.level.getSeaLevel());
         boolean freezing = temperature < SeasonalClimate.FREEZING;
+        if (freezing && HeatZones.preventsFreezing(this.level, ground)) {
+            return;
+        }
         if (freezing && !naturallyCold) {
             this.freezeWater(ground, temperature);
         }
@@ -165,7 +169,7 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
     /** Derrete o gelo de lagos e rios. Gelo sem contenção em volta parece construção, e derretê-lo causaria inundação. */
     private void thawIce(BlockPos pos, float temperature) {
         if (this.level.getBlockState(pos).is(Blocks.ICE)
-                && this.isContained(pos)
+                && isContained(this.level, pos)
                 && this.random.nextFloat() < this.thawChance(temperature)) {
             this.level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
         }
@@ -286,14 +290,15 @@ public record SurfaceUpdater(ServerLevel level, SeasonState state, boolean raini
         return Direction.Plane.HORIZONTAL.stream().allMatch(side -> this.level.isWaterAt(pos.relative(side)));
     }
 
-    private boolean isContained(BlockPos pos) {
-        return this.holdsWater(pos, Direction.DOWN)
-                && Direction.Plane.HORIZONTAL.stream().allMatch(side -> this.holdsWater(pos, side));
+    /** Se o gelo da posição pode virar água sem que ela escorra. */
+    public static boolean isContained(ServerLevel level, BlockPos pos) {
+        return holdsWater(level, pos, Direction.DOWN)
+                && Direction.Plane.HORIZONTAL.stream().allMatch(side -> holdsWater(level, pos, side));
     }
 
-    private boolean holdsWater(BlockPos pos, Direction side) {
+    private static boolean holdsWater(ServerLevel level, BlockPos pos, Direction side) {
         BlockPos neighbor = pos.relative(side);
-        BlockState state = this.level.getBlockState(neighbor);
-        return state.is(Blocks.ICE) || this.level.isWaterAt(neighbor) || state.isFaceSturdy(this.level, neighbor, side.getOpposite());
+        BlockState state = level.getBlockState(neighbor);
+        return state.is(Blocks.ICE) || level.isWaterAt(neighbor) || state.isFaceSturdy(level, neighbor, side.getOpposite());
     }
 }

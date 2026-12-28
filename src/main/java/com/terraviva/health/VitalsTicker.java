@@ -3,6 +3,7 @@ package com.terraviva.health;
 import com.terraviva.climate.Climate;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.core.Hardship;
+import com.terraviva.core.HeatZones;
 import com.terraviva.core.TerraVivaNetwork;
 import com.terraviva.food.Diet;
 import com.terraviva.shelter.ShelterState;
@@ -85,7 +86,7 @@ public final class VitalsTicker {
         }
         Monitor monitor = player.getData(MONITOR);
         ShelterState shelter = Shelters.of(player);
-        double outdoors = monitor.outdoors(player);
+        double outdoors = HeatZones.warm(player.level(), player.blockPosition(), monitor.outdoors(player));
         if (updatesBody) {
             BodyTemperature.update(player, outdoors, shelter, Diet.thermalTolerance(player), (double) bodyInterval / SECOND);
         }

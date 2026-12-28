@@ -13,6 +13,9 @@ public final class SpoilageMath {
     static final double SALTED = 0.35;
     static final double SMOKED = 0.5;
     static final double CELLAR = 0.35;
+    static final double INSULATED = 0.6;
+    /** Dentro da parede dupla nunca faz mais calor que isto. */
+    private static final double INSULATED_CELSIUS = 12;
 
     private SpoilageMath() {
     }
@@ -29,6 +32,13 @@ public final class SpoilageMath {
     /** Efeito da temperatura típica do lugar: dobra a cada 20 graus, dentro de limites. */
     static double climateFactor(double celsius) {
         return Math.clamp(Math.pow(2, (celsius - REFERENCE_CELSIUS) / DEGREES_TO_DOUBLE), SLOWEST_CLIMATE, FASTEST_CLIMATE);
+    }
+
+    /** Efeito da temperatura dentro do barril térmico. A config escala o ganho em relação a um baú no mesmo lugar. */
+    static double insulatedClimate(double celsius, double multiplier) {
+        double exposed = climateFactor(celsius);
+        double inside = Math.min(exposed, climateFactor(INSULATED_CELSIUS)) * INSULATED;
+        return exposed / (1 + (exposed / inside - 1) * multiplier);
     }
 
     /**

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "terraviva:block/radiator"
+    },
+    "lit=true": {
+      "model": "terraviva:block/radiator_on"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import com.terraviva.TerraViva;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.forge.ForgeContent;
+import com.terraviva.thermal.ClothingContent;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -94,8 +95,15 @@ class ContentCompletenessTest {
         List<String> missing = new ArrayList<>();
         List<String> models = List.of("block/salting_barrel", "block/improved_smoker", "block/improved_smoker_on", "block/icebox", "block/icebox_cold",
                 "block/forge", "block/forge_on", "block/sharpening_wheel", "block/oil_cauldron_level1", "block/oil_cauldron_level2", "block/oil_cauldron_full",
+                "block/reinforced_campfire_ring", "block/brick_oven", "block/brick_oven_warm", "block/brick_oven_on",
+                "block/water_wheel", "block/water_wheel_turning", "block/water_wheel_frozen", "block/steam_boiler", "block/steam_boiler_on",
+                "block/heat_pipe_core", "block/heat_pipe_arm", "block/heat_pipe_inventory", "block/radiator", "block/radiator_on", "block/thermal_barrel",
+                "block/portable_tent_wall", "block/portable_tent_door", "block/portable_tent_door_open", "block/portable_tent_roof",
                 "block/weather_station", "block/weather_station_on", "block/lightning_condenser", "block/lightning_condenser_charged",
-                "item/barometer", "item/snow_boots", "item/skis", "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil");
+                "item/barometer", "item/snow_boots", "item/skis", "item/salt", "item/spoiled_food", "item/leather_canteen", "item/charcoal_filter", "item/compost", "item/quenching_oil",
+                "item/reinforced_campfire", "item/portable_tent", "item/fur_pelt", "item/linen_cloth", "item/fur_hat", "item/fur_coat", "item/fur_pants", "item/fur_boots",
+                "item/linen_hood", "item/linen_tunic", "item/linen_pants", "item/linen_shoes",
+                "item/climate_helmet", "item/climate_chestplate", "item/climate_leggings", "item/climate_boots");
         for (String model : models) {
             JsonObject json = read("/assets/terraviva/models/" + model + ".json");
             assertNotNull(json, model);
@@ -121,13 +129,21 @@ class ContentCompletenessTest {
             assertNotNull(read("/assets/terraviva/equipment/" + name + ".json"), name);
             requireFile(missing, "/assets/terraviva/textures/entity/equipment/humanoid/" + name + ".png");
         }
+        for (var asset : List.of(ClothingContent.FUR_ASSET, ClothingContent.LINEN_ASSET, ClothingContent.CLIMATE_ASSET)) {
+            String name = asset.identifier().getPath();
+            assertNotNull(read("/assets/terraviva/equipment/" + name + ".json"), name);
+            requireFile(missing, "/assets/terraviva/textures/entity/equipment/humanoid/" + name + ".png");
+            requireFile(missing, "/assets/terraviva/textures/entity/equipment/humanoid_leggings/" + name + ".png");
+        }
         assertEquals(List.of(), missing);
     }
 
     @Test
-    void weatherGearHasTooltips() throws IOException {
+    void equipmentHasTooltips() throws IOException {
         List<String> missing = new ArrayList<>();
-        for (String item : List.of("barometer", "weather_station", "lightning_condenser", "snow_boots", "skis")) {
+        for (String item : List.of("barometer", "weather_station", "lightning_condenser", "snow_boots", "skis",
+                "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
+                "climate_chestplate", "climate_suit")) {
             requireTranslation(missing, "terraviva.tooltip." + item);
         }
         assertEquals(List.of(), missing);

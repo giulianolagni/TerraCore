@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "terraviva:linen"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "terraviva:linen"
+      }
+    ]
+  }
+}

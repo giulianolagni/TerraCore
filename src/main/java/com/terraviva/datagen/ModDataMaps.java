@@ -1,13 +1,16 @@
 package com.terraviva.datagen;
 
 import com.terraviva.agriculture.Soils;
+import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStacks;
 import com.terraviva.food.IceboxBlockEntity;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.HealthContent;
+import com.terraviva.shelter.ShelterContent;
 import com.terraviva.shelter.Shelters;
 import com.terraviva.shelter.ThermalBlock;
+import com.terraviva.thermal.ClimateSuit;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -38,6 +41,7 @@ final class ModDataMaps extends DataMapProvider {
         this.gatherThermalBlocks();
         this.gatherInsulation();
         this.gatherSoilDemand();
+        this.gatherSuitFuel();
     }
 
     /** Em dias. Alimentos dourados, mel, alga seca e baiacu, um ingrediente de poção, não estragam. */
@@ -84,6 +88,9 @@ final class ModDataMaps extends DataMapProvider {
         this.thermal(Blocks.BLAST_FURNACE, 10, 0.35F);
         this.thermal(FoodContent.IMPROVED_SMOKER.get(), 8, 0.6F);
         this.thermal(ForgeContent.FORGE.get(), 12, 0.5F);
+        this.builder(ThermalBlock.DATA_MAP).add(ModTags.key(EngineeringContent.REINFORCED_CAMPFIRE.get()), new ThermalBlock(18, 1, 10), false);
+        this.thermal(EngineeringContent.BRICK_OVEN.get(), 14, 0.35F);
+        this.thermal(EngineeringContent.STEAM_BOILER.get(), 10, 0.5F);
         this.thermal(Blocks.LAVA, 15, 0);
         this.thermal(Blocks.LAVA_CAULDRON, 12, 0);
         this.thermal(Blocks.MAGMA_BLOCK, 5, 0);
@@ -96,6 +103,7 @@ final class ModDataMaps extends DataMapProvider {
     private void gatherInsulation() {
         this.blocks(Shelters.INSULATION, 0.9F, BlockTags.WOOL);
         this.blocks(Shelters.INSULATION, 0.85F, Blocks.HAY_BLOCK);
+        this.blocks(Shelters.INSULATION, 0.75F, ShelterContent.PORTABLE_TENT.get());
         this.blocks(Shelters.INSULATION, 0.65F, BlockTags.LOGS);
         this.blocks(Shelters.INSULATION, 0.55F, BlockTags.PLANKS);
         this.blocks(Shelters.INSULATION, 0.5F, BlockTags.WOODEN_STAIRS);
@@ -117,6 +125,21 @@ final class ModDataMaps extends DataMapProvider {
         this.blocks(Soils.DEMAND, 5, Blocks.CARROTS);
         this.blocks(Soils.DEMAND, 4, Blocks.BEETROOTS, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         this.blocks(Soils.DEMAND, 8, Blocks.PITCHER_CROP);
+    }
+
+    /** Em graus vezes segundos: um carvão aquece por cerca de cinco minutos em uma nevasca. */
+    private void gatherSuitFuel() {
+        this.suitFuel(8000, Items.COAL, Items.CHARCOAL);
+        this.suitFuel(12000, Items.BLAZE_POWDER);
+        this.suitFuel(16000, Items.MAGMA_CREAM);
+        this.suitFuel(24000, Items.BLAZE_ROD);
+        this.suitFuel(ClimateSuit.CAPACITY, Items.COAL_BLOCK);
+    }
+
+    private void suitFuel(int charge, Item... items) {
+        for (Item item : items) {
+            this.builder(ClimateSuit.FUEL).add(ModTags.key(item), charge, false);
+        }
     }
 
     private void thermal(Block block, float heat, float smoke) {

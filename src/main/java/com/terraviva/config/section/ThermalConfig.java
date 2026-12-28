@@ -9,6 +9,7 @@ public final class ThermalConfig extends ConfigSection {
     public final ModConfigSpec.DoubleValue wetnessMultiplier;
     public final ModConfigSpec.DoubleValue coldDamageMultiplier;
     public final ModConfigSpec.DoubleValue heatDamageMultiplier;
+    public final ModConfigSpec.DoubleValue climateSuitConsumptionMultiplier;
     public final ModConfigSpec.IntValue updateIntervalTicks;
 
     public ThermalConfig(ModConfigSpec.Builder builder) {
@@ -23,6 +24,8 @@ public final class ThermalConfig extends ConfigSection {
                 .defineInRange("coldDamageMultiplier", 1.0, 0.0, 10.0);
         this.heatDamageMultiplier = option(builder, "heatDamageMultiplier", "Scales heatstroke damage. 0 disables it. 1.0 = default.")
                 .defineInRange("heatDamageMultiplier", 1.0, 0.0, 10.0);
+        this.climateSuitConsumptionMultiplier = option(builder, "climateSuitConsumptionMultiplier", "Scales the charge used by climatized armor. 0 makes it free. 1.0 = default.")
+                .defineInRange("climateSuitConsumptionMultiplier", 1.0, 0.0, 10.0);
         this.updateIntervalTicks = option(builder, "updateIntervalTicks", "Ticks between body temperature updates.")
                 .defineInRange("updateIntervalTicks", 20, 1, 200);
         builder.pop();

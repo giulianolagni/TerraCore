@@ -31,6 +31,8 @@ public final class BodyTemperature {
 
     public static void register(IEventBus modBus) {
         ATTACHMENT_TYPES.register(modBus);
+        ClothingContent.register(modBus);
+        ClimateSuit.register(modBus);
         Clothing.COMPONENTS.register(modBus);
         LineClothingRecipe.SERIALIZERS.register(modBus);
     }
@@ -59,7 +61,9 @@ public final class BodyTemperature {
         BodyState last = player.getData(BODY);
         double surroundings = BodyMath.surroundings(outdoors, shelter);
         double wetness = BodyMath.wetness(last.wetness(), player.isInWater(), player.isInWaterOrRain(), surroundings, seconds);
-        double felt = BodyMath.felt(extremeContact(player, surroundings), Clothing.wornBy(player), wetness,
+        double contact = extremeContact(player, surroundings);
+        Insulation clothing = ClimateSuit.regulate(player, contact, Clothing.wornBy(player), tolerance, seconds);
+        double felt = BodyMath.felt(contact, clothing, wetness,
                 config.wetnessMultiplier.getAsDouble(), tolerance);
         if (player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
             felt = Math.min(felt, BodyMath.COMFORT_HIGH);

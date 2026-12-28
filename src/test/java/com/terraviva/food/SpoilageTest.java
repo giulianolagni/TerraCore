@@ -152,4 +152,16 @@ class SpoilageTest {
         }
         assertEquals(new IceReserve(0, 3, 700), new IceReserve(reserve, used, exposed));
     }
+
+    @Test
+    void theThermalBarrelBeatsAChestInAnyClimate() {
+        for (double celsius : new double[] {-40, -10, 0, 12, 20, 35, 60}) {
+            double chest = SpoilageMath.climateFactor(celsius);
+            double barrel = SpoilageMath.insulatedClimate(celsius, 1);
+            assertTrue(barrel < chest, celsius + " °C: baú " + chest + ", barril " + barrel);
+            assertEquals(chest, SpoilageMath.insulatedClimate(celsius, 0), 1e-6, "sem o benefício na config");
+            assertTrue(SpoilageMath.insulatedClimate(celsius, 2) < barrel);
+        }
+        assertEquals(SpoilageMath.insulatedClimate(20, 1), SpoilageMath.insulatedClimate(60, 1), 1e-6, "o calor de fora não entra");
+    }
 }

@@ -4,7 +4,9 @@ import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.disaster.DisasterContent;
+import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.Diet;
+import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStacks;
 import com.terraviva.food.Freshness;
 import com.terraviva.food.NutritionGroup;
@@ -21,7 +23,10 @@ import com.terraviva.health.CanteenItem;
 import com.terraviva.health.HealthContent;
 import com.terraviva.health.WaterContent;
 import com.terraviva.season.Season;
+import com.terraviva.shelter.ShelterContent;
+import com.terraviva.thermal.ClimateSuit;
 import com.terraviva.thermal.Clothing;
+import com.terraviva.thermal.ClothingContent;
 import com.terraviva.thermal.Insulation;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +36,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +45,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.jspecify.annotations.Nullable;
 
-/** Dicas dos itens: validade, conservação, nutrição, água, isolamento, época de plantio, fio, têmpera e equipamentos de clima. */
+/** Dicas dos itens: validade, conservação, nutrição, água, isolamento, época de plantio, fio, têmpera e uso dos equipamentos. */
 final class ItemTooltips {
     private static final double TICKS_PER_DAY = 24000;
     private static final double AGING = 0.5;
@@ -48,6 +54,8 @@ final class ItemTooltips {
     /** Itens com uma linha que explica o uso. */
     private static final List<DeferredItem<?>> WEATHER_GEAR = List.of(DisasterContent.BAROMETER, DisasterContent.WEATHER_STATION_ITEM,
             DisasterContent.LIGHTNING_CONDENSER_ITEM, DisasterContent.SNOW_BOOTS, DisasterContent.SKIS);
+
+    private static final List<DeferredItem<?>> CLIMATE_SUIT = List.copyOf(ClothingContent.CLIMATE_SET);
 
     private ItemTooltips() {
     }
@@ -67,6 +75,7 @@ final class ItemTooltips {
         }
         if (ServerConfig.INSTANCE.thermal.isEnabled()) {
             addInsulation(lines, Clothing.of(stack));
+            addClimateSuit(lines, stack);
         }
         if (ServerConfig.INSTANCE.agriculture.isEnabled()) {
             addFarming(lines, stack);
@@ -75,12 +84,37 @@ final class ItemTooltips {
             addMetalwork(lines, stack, Minecraft.getInstance().level.getGameTime());
         }
         if (ServerConfig.INSTANCE.disaster.isEnabled()) {
-            WEATHER_GEAR.stream().filter(stack::is).forEach(item ->
-                    lines.add(Component.translatable("terraviva.tooltip." + item.getId().getPath()).withStyle(ChatFormatting.GRAY)));
+            WEATHER_GEAR.stream().filter(stack::is).forEach(item -> addUsage(lines, item.getId()));
+        }
+        if (ServerConfig.INSTANCE.engineering.isEnabled()) {
+            EngineeringContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
+        }
+        if (stack.is(ShelterContent.PORTABLE_TENT_ITEM)) {
+            addUsage(lines, ShelterContent.PORTABLE_TENT_ITEM.getId());
+        }
+    }
+
+    private static void addUsage(List<Component> lines, Identifier item) {
+        lines.add(Component.translatable("terraviva.tooltip." + item.getPath()).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static void addClimateSuit(List<Component> lines, ItemStack stack) {
+        if (CLIMATE_SUIT.stream().noneMatch(stack::is)) {
+            return;
+        }
+        if (ClimateSuit.isRechargeable(stack)) {
+            int percent = ClimateSuit.percent(stack);
+            lines.add(Component.translatable("terraviva.suit.charge", percent).withStyle(percent > 10 ? ChatFormatting.GREEN : ChatFormatting.RED));
+            addUsage(lines, ClothingContent.CLIMATE_CHESTPLATE.getId());
+        } else {
+            lines.add(Component.translatable("terraviva.tooltip.climate_suit").withStyle(ChatFormatting.GRAY));
         }
     }
 
     private static void addFood(List<Component> lines, ItemStack stack, long now) {
+        if (stack.is(FoodContent.THERMAL_BARREL_ITEM)) {
+            addUsage(lines, FoodContent.THERMAL_BARREL_ITEM.getId());
+        }
         long shelfLife = FoodStacks.shelfLife(stack);
         if (shelfLife > 0) {
             @Nullable Freshness freshness = stack.get(FoodStacks.FRESHNESS.get());

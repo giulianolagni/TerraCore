@@ -38,16 +38,22 @@ public final class FoodContent {
                     .lightLevel(state -> state.getValue(ImprovedSmokerBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<IceboxBlock> ICEBOX = BLOCKS.registerBlock("icebox", IceboxBlock::new, FoodContent::wooden);
 
+    public static final DeferredBlock<PreservationBlock> THERMAL_BARREL = BLOCKS.registerBlock("thermal_barrel",
+            properties -> new PreservationBlock(properties, FoodContent.THERMAL_BARREL_ENTITY), FoodContent::wooden);
+
     public static final Supplier<BlockEntityType<SaltingBarrelBlockEntity>> SALTING_BARREL_ENTITY =
             BLOCK_ENTITIES.register("salting_barrel", () -> new BlockEntityType<>(SaltingBarrelBlockEntity::new, Set.of(SALTING_BARREL.get())));
     public static final Supplier<BlockEntityType<ImprovedSmokerBlockEntity>> IMPROVED_SMOKER_ENTITY =
             BLOCK_ENTITIES.register("improved_smoker", () -> new BlockEntityType<>(ImprovedSmokerBlockEntity::new, Set.of(IMPROVED_SMOKER.get())));
     public static final Supplier<BlockEntityType<IceboxBlockEntity>> ICEBOX_ENTITY =
             BLOCK_ENTITIES.register("icebox", () -> new BlockEntityType<>(IceboxBlockEntity::new, Set.of(ICEBOX.get())));
+    public static final Supplier<BlockEntityType<ThermalBarrelBlockEntity>> THERMAL_BARREL_ENTITY =
+            BLOCK_ENTITIES.register("thermal_barrel", () -> new BlockEntityType<>(ThermalBarrelBlockEntity::new, Set.of(THERMAL_BARREL.get())));
 
     public static final DeferredItem<BlockItem> SALTING_BARREL_ITEM = ITEMS.registerSimpleBlockItem(SALTING_BARREL);
     public static final DeferredItem<BlockItem> IMPROVED_SMOKER_ITEM = ITEMS.registerSimpleBlockItem(IMPROVED_SMOKER);
     public static final DeferredItem<BlockItem> ICEBOX_ITEM = ITEMS.registerSimpleBlockItem(ICEBOX);
+    public static final DeferredItem<BlockItem> THERMAL_BARREL_ITEM = ITEMS.registerSimpleBlockItem(THERMAL_BARREL);
     public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("salt");
     /** O que resta de um alimento vencido: mata pouca fome e vira composto. */
     public static final DeferredItem<Item> SPOILED_FOOD = ITEMS.registerSimpleItem("spoiled_food",
@@ -66,7 +72,7 @@ public final class FoodContent {
 
     /** Blocos do módulo, na ordem em que aparecem no criativo. */
     public static List<DeferredBlock<? extends Block>> blocks() {
-        return List.of(SALTING_BARREL, IMPROVED_SMOKER, ICEBOX);
+        return List.of(SALTING_BARREL, IMPROVED_SMOKER, ICEBOX, THERMAL_BARREL);
     }
 
     private static BlockBehaviour.Properties wooden() {
@@ -76,6 +82,7 @@ public final class FoodContent {
     /** A caixa de gelo fica de fora, porque tubos poderiam tirar dela alimentos parados no tempo. */
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, SALTING_BARREL_ENTITY.get(), (entity, side) -> VanillaContainerWrapper.of(entity));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, THERMAL_BARREL_ENTITY.get(), (entity, side) -> VanillaContainerWrapper.of(entity));
         event.registerBlockEntity(Capabilities.Item.BLOCK, IMPROVED_SMOKER_ENTITY.get(), (entity, side) -> VanillaContainerWrapper.of(entity));
     }
 

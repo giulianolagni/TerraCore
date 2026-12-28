@@ -5,6 +5,11 @@
     "terraviva:sharpening_wheel",
     "terraviva:oil_cauldron",
     "terraviva:weather_station",
-    "terraviva:lightning_condenser"
+    "terraviva:lightning_condenser",
+    "terraviva:reinforced_campfire",
+    "terraviva:brick_oven",
+    "terraviva:steam_boiler",
+    "terraviva:heat_pipe",
+    "terraviva:radiator"
   ]
 }

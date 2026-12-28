@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:iron_boots",
+    "F": "terraviva:fur_pelt",
+    "M": "minecraft:redstone",
+    "P": "terraviva:heat_pipe"
+  },
+  "pattern": [
+    "FMF",
+    "PAP",
+    "FPF"
+  ],
+  "result": {
+    "id": "terraviva:climate_boots"
+  }
+}

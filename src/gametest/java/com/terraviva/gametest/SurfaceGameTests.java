@@ -347,7 +347,7 @@ public final class SurfaceGameTests {
         return state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : 0;
     }
 
-    private static void visit(ExtendedGameTestHelper helper, BlockPos column, SeasonPhase phase, boolean raining, int times) {
+    static void visit(ExtendedGameTestHelper helper, BlockPos column, SeasonPhase phase, boolean raining, int times) {
         visit(helper, column, SeasonState.of(new SeasonDate(0, 24).withPhase(phase, 0), 1), raining, times);
     }
 

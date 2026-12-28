@@ -26,7 +26,7 @@ public final class Frost {
         }
         BlockPos plant = soil.above();
         if (threatens(level, plant, level.getBlockState(plant))
-                && random.nextDouble() < FarmingMath.frostChance(Climate.airTemperature(level, plant))) {
+                && random.nextDouble() < FarmingMath.frostChance(Climate.localTemperature(level, plant))) {
             kill(level, plant);
         }
     }

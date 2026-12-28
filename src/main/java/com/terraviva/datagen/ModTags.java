@@ -1,5 +1,6 @@
 package com.terraviva.datagen;
 
+import com.terraviva.TerraViva;
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.agriculture.Greenhouses;
 import com.terraviva.climate.WindPush;
@@ -7,6 +8,7 @@ import com.terraviva.core.Hardship;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.SnowGearItem;
 import com.terraviva.disaster.Wildfire;
+import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.FoodStorage;
 import com.terraviva.food.FoodTags;
@@ -14,11 +16,15 @@ import com.terraviva.food.NutritionGroup;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.season.Season;
 import com.terraviva.shelter.Shelters;
+import com.terraviva.thermal.ClimateSuit;
 import com.terraviva.thermal.Clothing;
+import com.terraviva.thermal.ClothingContent;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
@@ -34,6 +40,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Tags de blocos, itens, entidades e tipos de dano. */
 final class ModTags {
@@ -63,10 +70,18 @@ final class ModTags {
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
-            this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get()));
+            this.tag(BlockTags.MINEABLE_WITH_AXE).addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.ICEBOX.get(),
+                    FoodContent.THERMAL_BARREL.get(), EngineeringContent.WATER_WHEEL.get()));
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).addAll(keys(FoodContent.IMPROVED_SMOKER.get(),
                     ForgeContent.FORGE.get(), ForgeContent.SHARPENING_WHEEL.get(), ForgeContent.OIL_CAULDRON.get(),
-                    DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get()));
+                    DisasterContent.WEATHER_STATION.get(), DisasterContent.LIGHTNING_CONDENSER.get(),
+                    EngineeringContent.REINFORCED_CAMPFIRE.get(), EngineeringContent.BRICK_OVEN.get(), EngineeringContent.STEAM_BOILER.get(),
+                    EngineeringContent.HEAT_PIPE.get(), EngineeringContent.RADIATOR.get()));
+            // Permite acendê-la com pederneira e flechas em chamas.
+            this.tag(BlockTags.CAMPFIRES).addAll(keys(EngineeringContent.REINFORCED_CAMPFIRE.get()));
+            // O mapa de altura, que decide onde chove, venta e neva, segue esta tag e não a forma do bloco.
+            this.tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addAll(BuiltInRegistries.BLOCK.listElements().map(Holder.Reference::key)
+                    .filter(block -> block.identifier().getNamespace().equals(TerraViva.MOD_ID)));
             this.tag(BlockTags.CAULDRONS).addAll(keys(ForgeContent.OIL_CAULDRON.get()));
             this.tag(FoodStorage.STORAGE).addTag(Tags.BlockItems.CHESTS.block()).addTag(Tags.BlockItems.BARRELS.block()).addTag(BlockTags.SHULKER_BOXES)
                     .addAll(keys(FoodContent.SALTING_BARREL.get(), FoodContent.IMPROVED_SMOKER.get()));
@@ -125,6 +140,7 @@ final class ModTags {
             this.tag(Clothing.WARM).addAll(keys(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS,
                     DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
             this.tag(ItemTags.FOOT_ARMOR).addAll(keys(DisasterContent.SNOW_BOOTS.get(), DisasterContent.SKIS.get()));
+            this.addClothes();
             this.tag(Clothing.METAL).addAll(keys(
                     Items.COPPER_HELMET, Items.COPPER_CHESTPLATE, Items.COPPER_LEGGINGS, Items.COPPER_BOOTS,
                     Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS,
@@ -145,6 +161,27 @@ final class ModTags {
                     Items.SHEARS, Items.MACE));
             this.tag(ForgeContent.FORGE_FUEL).addTag(ItemTags.COALS).addAll(keys(Items.COAL_BLOCK));
             this.tag(ForgeContent.HAND_PROTECTION).addAll(keys(Items.LEATHER, Items.RABBIT_HIDE));
+            this.tag(EngineeringContent.HEATING_FUEL).addTag(ItemTags.COALS).addTag(ItemTags.LOGS_THAT_BURN)
+                    .addAll(keys(Items.COAL_BLOCK, Items.DRIED_KELP_BLOCK, Items.BLAZE_ROD));
+        }
+
+        private void addClothes() {
+            this.tag(Clothing.FUR).addAll(pieces(ClothingContent.FUR_SET));
+            this.tag(Clothing.LINEN).addAll(pieces(ClothingContent.LINEN_SET));
+            this.tag(ClimateSuit.PIECES).addAll(pieces(ClothingContent.CLIMATE_SET));
+            // Como o couro, as peles e o traje impedem o congelamento na neve fofa.
+            this.tag(ItemTags.FREEZE_IMMUNE_WEARABLES).addAll(pieces(ClothingContent.FUR_SET)).addAll(pieces(ClothingContent.CLIMATE_SET));
+            this.tag(ClothingContent.REPAIRS_FUR).addAll(keys(ClothingContent.FUR_PELT.get()));
+            this.tag(ClothingContent.REPAIRS_LINEN).addAll(keys(ClothingContent.LINEN_CLOTH.get()));
+            var slots = List.of(ItemTags.HEAD_ARMOR, ItemTags.CHEST_ARMOR, ItemTags.LEG_ARMOR, ItemTags.FOOT_ARMOR);
+            for (int slot = 0; slot < slots.size(); slot++) {
+                this.tag(slots.get(slot)).addAll(keys(ClothingContent.FUR_SET.get(slot).get(), ClothingContent.LINEN_SET.get(slot).get(),
+                        ClothingContent.CLIMATE_SET.get(slot).get()));
+            }
+        }
+
+        private static Stream<ResourceKey<Item>> pieces(List<DeferredItem<? extends Item>> set) {
+            return set.stream().map(piece -> key(piece.get()));
         }
     }
 

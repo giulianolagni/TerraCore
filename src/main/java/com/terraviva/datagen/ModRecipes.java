@@ -3,14 +3,18 @@ package com.terraviva.datagen;
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.disaster.DisasterContent;
+import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.CanteenItem;
 import com.terraviva.health.FilterWaterRecipe;
 import com.terraviva.health.HealthContent;
 import com.terraviva.health.WaterContent;
+import com.terraviva.shelter.ShelterContent;
+import com.terraviva.thermal.ClothingContent;
 import com.terraviva.thermal.Insulation;
 import com.terraviva.thermal.LineClothingRecipe;
+import java.util.List;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
@@ -33,6 +37,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Receitas de fabricação, compostagem, fervura, filtragem e costura. */
 final class ModRecipes extends RecipeProvider {
@@ -106,6 +111,51 @@ final class ModRecipes extends RecipeProvider {
                 .define('B', DisasterContent.SNOW_BOOTS).define('I', Items.IRON_INGOT).define('P', ItemTags.PLANKS)
                 .unlockedBy("has_snow_boots", this.has(DisasterContent.SNOW_BOOTS.get())).save(this.output, id("skis"));
 
+        this.shapeless(RecipeCategory.MISC, ClothingContent.FUR_PELT, 2)
+                .requires(Ingredient.of(Items.LEATHER, Items.RABBIT_HIDE)).requires(this.tag(ItemTags.WOOL))
+                .unlockedBy("has_leather", this.has(Items.LEATHER)).save(this.output, id("fur_pelt"));
+        this.shapeless(RecipeCategory.MISC, ClothingContent.LINEN_CLOTH, 3)
+                .requires(Items.WHEAT, 3).requires(Items.STRING)
+                .unlockedBy("has_wheat", this.has(Items.WHEAT)).save(this.output, id("linen_cloth"));
+        this.armorSet(ClothingContent.FUR_SET, ClothingContent.FUR_PELT.get());
+        this.armorSet(ClothingContent.LINEN_SET, ClothingContent.LINEN_CLOTH.get());
+        this.climatePiece(ClothingContent.CLIMATE_HELMET, Items.IRON_HELMET, Items.GLASS_PANE);
+        this.climatePiece(ClothingContent.CLIMATE_CHESTPLATE, Items.IRON_CHESTPLATE, Items.BLAZE_ROD);
+        this.climatePiece(ClothingContent.CLIMATE_LEGGINGS, Items.IRON_LEGGINGS, Items.REDSTONE);
+        this.climatePiece(ClothingContent.CLIMATE_BOOTS, Items.IRON_BOOTS, Items.REDSTONE);
+        this.shaped(RecipeCategory.TOOLS, ShelterContent.PORTABLE_TENT_ITEM)
+                .pattern("CCC").pattern("CSC").pattern("T T")
+                .define('C', ClothingContent.LINEN_CLOTH).define('S', Items.STRING).define('T', Items.STICK)
+                .unlockedBy("has_linen_cloth", this.has(ClothingContent.LINEN_CLOTH.get())).save(this.output, id("portable_tent"));
+        this.shaped(RecipeCategory.DECORATIONS, EngineeringContent.REINFORCED_CAMPFIRE)
+                .pattern(" I ").pattern("SCS").pattern("SSS")
+                .define('I', Items.IRON_INGOT).define('S', Items.COBBLESTONE).define('C', Items.CAMPFIRE)
+                .unlockedBy("has_campfire", this.has(Items.CAMPFIRE)).save(this.output, id("reinforced_campfire"));
+        this.shaped(RecipeCategory.DECORATIONS, EngineeringContent.BRICK_OVEN)
+                .pattern("BBB").pattern("BFB").pattern("BBB")
+                .define('B', Items.BRICK).define('F', Items.FURNACE)
+                .unlockedBy("has_brick", this.has(Items.BRICK)).save(this.output, id("brick_oven"));
+        this.shaped(RecipeCategory.DECORATIONS, FoodContent.THERMAL_BARREL)
+                .pattern("WCW").pattern("CBC").pattern("WCW")
+                .define('W', ItemTags.WOOL).define('C', Items.COPPER_INGOT).define('B', Items.BARREL)
+                .unlockedBy("has_barrel", this.has(Items.BARREL)).save(this.output, id("thermal_barrel"));
+        this.shaped(RecipeCategory.REDSTONE, EngineeringContent.WATER_WHEEL)
+                .pattern("PSP").pattern("SIS").pattern("PSP")
+                .define('P', ItemTags.PLANKS).define('S', Items.STICK).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT)).save(this.output, id("water_wheel"));
+        this.shaped(RecipeCategory.DECORATIONS, EngineeringContent.STEAM_BOILER)
+                .pattern("ICI").pattern("CKC").pattern("IFI")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT).define('K', Items.CAULDRON).define('F', Items.FURNACE)
+                .unlockedBy("has_cauldron", this.has(Items.CAULDRON)).save(this.output, id("steam_boiler"));
+        this.shaped(RecipeCategory.DECORATIONS, EngineeringContent.HEAT_PIPE, 8)
+                .pattern("CCC").pattern(" I ").pattern("CCC")
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_boiler", this.has(EngineeringContent.STEAM_BOILER.get())).save(this.output, id("heat_pipe"));
+        this.shaped(RecipeCategory.DECORATIONS, EngineeringContent.RADIATOR)
+                .pattern("PPP").pattern("IRI").pattern("PPP")
+                .define('P', EngineeringContent.HEAT_PIPE).define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_heat_pipe", this.has(EngineeringContent.HEAT_PIPE.get())).save(this.output, id("radiator"));
+
         SpecialRecipeBuilder.special(() -> new FilterWaterRecipe(Ingredient.of(HealthContent.CHARCOAL_FILTER.get())))
                 .save(this.output, id("filter_water"));
         SpecialRecipeBuilder.special(() -> new LineClothingRecipe(this.tag(ItemTags.WOOL), WOOL_LINING)).save(this.output, id("wool_lining"));
@@ -119,6 +169,24 @@ final class ModRecipes extends RecipeProvider {
         this.boil("water_bottle", Items.POTION, bottle, DataComponentPatch.builder()
                 .set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
                 .set(HealthContent.WATER_CONTENT.get(), new WaterContent(1, true)).build());
+    }
+
+    /** As quatro peças, com os desenhos usuais das armaduras. */
+    private void armorSet(List<DeferredItem<? extends Item>> set, Item material) {
+        List<List<String>> patterns = List.of(List.of("MMM", "M M"), List.of("M M", "MMM", "MMM"), List.of("MMM", "M M", "M M"), List.of("M M", "M M"));
+        for (int slot = 0; slot < patterns.size(); slot++) {
+            var recipe = this.shaped(RecipeCategory.COMBAT, set.get(slot));
+            patterns.get(slot).forEach(recipe::pattern);
+            recipe.define('M', material).unlockedBy("has_material", this.has(material)).save(this.output, id(set.get(slot).getId().getPath()));
+        }
+    }
+
+    /** Uma peça de ferro forrada de pele, com tubos de calor e um mecanismo. */
+    private void climatePiece(DeferredItem<? extends Item> result, Item armor, Item mechanism) {
+        this.shaped(RecipeCategory.COMBAT, result)
+                .pattern("FMF").pattern("PAP").pattern("FPF")
+                .define('F', ClothingContent.FUR_PELT).define('M', mechanism).define('P', EngineeringContent.HEAT_PIPE).define('A', armor)
+                .unlockedBy("has_heat_pipe", this.has(EngineeringContent.HEAT_PIPE.get())).save(this.output, id(result.getId().getPath()));
     }
 
     private static DataComponentPatch water(int sips, boolean purified) {

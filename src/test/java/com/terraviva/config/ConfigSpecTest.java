@@ -34,7 +34,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Verifica a estrutura das specs, sem depender de arquivos de config carregados. */
 class ConfigSpecTest {
     private static final List<String> SERVER_SECTIONS = List.of("season", "climate", "shelter", "food", "agriculture",
-            "forge", "disaster", "thermal", "ecology", "health");
+            "forge", "disaster", "thermal", "engineering", "ecology", "health");
     private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual");
 
     @Test

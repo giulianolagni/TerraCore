@@ -22,6 +22,7 @@
     "minecraft:mud_bricks": 0.6,
     "minecraft:packed_mud": 0.6,
     "minecraft:snow_block": 0.6,
-    "minecraft:snow_bricks": 0.6
+    "minecraft:snow_bricks": 0.6,
+    "terraviva:portable_tent": 0.75
   }
 }

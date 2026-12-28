@@ -46,9 +46,10 @@ class SmokeMathTest {
 
     @Test
     void radiantHeatFadesWithDistance() {
-        assertEquals(1, RadiantHeat.falloff(0));
-        assertEquals(1, RadiantHeat.falloff(1));
-        assertTrue(RadiantHeat.falloff(3) > RadiantHeat.falloff(4));
-        assertEquals(0, RadiantHeat.falloff(RadiantHeat.RADIUS + 1));
+        assertEquals(1, RadiantHeat.falloff(0, 5));
+        assertEquals(1, RadiantHeat.falloff(1, 5));
+        assertTrue(RadiantHeat.falloff(3, 5) > RadiantHeat.falloff(4, 5));
+        assertEquals(0, RadiantHeat.falloff(6, 5));
+        assertTrue(RadiantHeat.falloff(6, 10) > 0, "uma fonte de longo alcance vai além das comuns");
     }
 }

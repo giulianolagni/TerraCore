@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:campfire",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:cobblestone"
+  },
+  "pattern": [
+    " I ",
+    "SCS",
+    "SSS"
+  ],
+  "result": {
+    "id": "terraviva:reinforced_campfire"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "values": {
+    "minecraft:blaze_powder": 12000,
+    "minecraft:blaze_rod": 24000,
+    "minecraft:charcoal": 8000,
+    "minecraft:coal": 8000,
+    "minecraft:coal_block": 64000,
+    "minecraft:magma_cream": 16000
+  }
+}

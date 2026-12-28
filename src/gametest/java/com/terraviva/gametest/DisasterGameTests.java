@@ -62,12 +62,12 @@ public final class DisasterGameTests {
     private static final String SIZE = "9x5x9";
     private static final BlockPos CENTER = new BlockPos(4, 1, 4);
     /** Os eventos chegam à força total em 600 ticks. */
-    private static final int FULL_STRENGTH = 610;
+    static final int FULL_STRENGTH = 610;
 
     private DisasterGameTests() {
     }
 
-    private static MinecraftServer server(ExtendedGameTestHelper helper) {
+    static MinecraftServer server(ExtendedGameTestHelper helper) {
         return helper.getLevel().getServer();
     }
 
@@ -75,13 +75,13 @@ public final class DisasterGameTests {
         server(helper).getCommands().performPrefixedCommand(server(helper).createCommandSourceStack(), command);
     }
 
-    private static <T> void setUntilEnd(ExtendedGameTestHelper helper, ModConfigSpec.ConfigValue<T> option, T value) {
+    static <T> void setUntilEnd(ExtendedGameTestHelper helper, ModConfigSpec.ConfigValue<T> option, T value) {
         T original = option.get();
         option.set(value);
         helper.addEndListener(success -> option.set(original));
     }
 
-    private static void restoreWorldAtEnd(ExtendedGameTestHelper helper) {
+    static void restoreWorldAtEnd(ExtendedGameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         SeasonDate date = Seasons.date(server);
@@ -96,7 +96,7 @@ public final class DisasterGameTests {
         });
     }
 
-    private static void setClock(MinecraftServer server, long ticks) {
+    static void setClock(MinecraftServer server, long ticks) {
         var overworld = server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
         server.clockManager().setTotalTicks(overworld, ticks);
     }
@@ -105,7 +105,7 @@ public final class DisasterGameTests {
         return Disasters.get(helper.getLevel()).active().map(ActiveDisaster::type);
     }
 
-    private static void floor(ExtendedGameTestHelper helper, Block block) {
+    static void floor(ExtendedGameTestHelper helper, Block block) {
         BlockPos.betweenClosed(0, 0, 0, 8, 0, 8).forEach(pos -> helper.setBlock(pos, block));
     }
 
@@ -123,7 +123,7 @@ public final class DisasterGameTests {
         helper.addEndListener(success -> helper.setBlock(pos, Blocks.AIR));
     }
 
-    private static int comparator(ExtendedGameTestHelper helper, BlockPos pos) {
+    static int comparator(ExtendedGameTestHelper helper, BlockPos pos) {
         return helper.getBlockState(pos).getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(pos), Direction.NORTH);
     }
 
@@ -274,13 +274,15 @@ public final class DisasterGameTests {
         });
     }
 
-    @GameTest(skyAccess = true, timeoutTicks = 6000, batch = "disaster_monsoon")
+    @GameTest(skyAccess = true, timeoutTicks = 30000, batch = "disaster_monsoon")
     @EmptyTemplate(SIZE)
     @TestHolder(description = "Durante a monção caem raios perto dos jogadores, e o condensador os recebe e guarda a carga")
     static void monsoonChargesTheCondenser(DynamicTest test) {
         test.onGameTest(helper -> {
             restoreWorldAtEnd(helper);
             setUntilEnd(helper, ServerConfig.INSTANCE.disaster.lightningFrequencyMultiplier, 10.0);
+            // Só valem os raios sorteados em chunks ativos, que são poucos aqui: a monção precisa durar o teste inteiro.
+            setUntilEnd(helper, ServerConfig.INSTANCE.disaster.event(DisasterType.MONSOON).durationTicks(), 48000);
             TestBiomes.set(helper, Biomes.PLAINS);
             Seasons.setPhase(server(helper), SeasonPhase.MID_SPRING);
             placeCondenser(helper, CENTER);
@@ -503,7 +505,7 @@ public final class DisasterGameTests {
         });
     }
 
-    private static int layers(ExtendedGameTestHelper helper, BlockPos pos) {
+    static int layers(ExtendedGameTestHelper helper, BlockPos pos) {
         BlockState state = helper.getBlockState(pos);
         return state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : 0;
     }

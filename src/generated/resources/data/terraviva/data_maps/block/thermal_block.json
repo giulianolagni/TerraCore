@@ -46,6 +46,10 @@
       "heat": 8.0,
       "smoke": 1.0
     },
+    "terraviva:brick_oven": {
+      "heat": 14.0,
+      "smoke": 0.35
+    },
     "terraviva:forge": {
       "heat": 12.0,
       "smoke": 0.5
@@ -53,6 +57,15 @@
     "terraviva:improved_smoker": {
       "heat": 8.0,
       "smoke": 0.6
+    },
+    "terraviva:reinforced_campfire": {
+      "heat": 18.0,
+      "radius": 10,
+      "smoke": 1.0
+    },
+    "terraviva:steam_boiler": {
+      "heat": 10.0,
+      "smoke": 0.5
     }
   }
 }

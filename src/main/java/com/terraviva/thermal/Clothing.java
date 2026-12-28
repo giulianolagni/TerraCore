@@ -33,9 +33,18 @@ public final class Clothing {
     /** Peças que aceitam forro. */
     public static final TagKey<Item> LINABLE = tag("clothing/linable");
 
+    /** Peles, que isolam o dobro do couro e abafam no calor. */
+    public static final TagKey<Item> FUR = tag("clothing/fur");
+    /** Linho, que protege do sol e não aquece. */
+    public static final TagKey<Item> LINEN = tag("clothing/linen");
+
     private static final Insulation WARM_PIECE = new Insulation(3, -1);
     private static final Insulation METAL_PIECE = new Insulation(-0.5F, -1);
     private static final Insulation BREATHABLE_PIECE = new Insulation(0, 1.5F);
+    private static final Insulation FUR_PIECE = new Insulation(6, -2);
+    private static final Insulation LINEN_PIECE = new Insulation(0, 3.5F);
+    /** O traje climatizado sem carga. */
+    private static final Insulation CLIMATE_PIECE = new Insulation(3, 1);
 
     private Clothing() {
     }
@@ -55,6 +64,15 @@ public final class Clothing {
         }
         if (stack.is(BREATHABLE)) {
             insulation = insulation.plus(BREATHABLE_PIECE);
+        }
+        if (stack.is(FUR)) {
+            insulation = insulation.plus(FUR_PIECE);
+        }
+        if (stack.is(LINEN)) {
+            insulation = insulation.plus(LINEN_PIECE);
+        }
+        if (stack.is(ClimateSuit.PIECES)) {
+            insulation = insulation.plus(CLIMATE_PIECE);
         }
         @Nullable Insulation lining = stack.get(LINING.get());
         return lining == null ? insulation : insulation.plus(lining);

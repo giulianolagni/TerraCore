@@ -5,22 +5,39 @@ import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.LightningCondenserBlock;
 import com.terraviva.disaster.WeatherStationBlock;
+import com.terraviva.engineering.BrickOvenBlock;
+import com.terraviva.engineering.EngineeringContent;
+import com.terraviva.engineering.HeatPipeBlock;
+import com.terraviva.engineering.RadiatorBlock;
+import com.terraviva.engineering.ReinforcedCampfireBlock;
+import com.terraviva.engineering.WaterWheelBlock;
 import com.terraviva.food.FoodContent;
 import com.terraviva.food.IceboxBlock;
 import com.terraviva.forge.ForgeBlock;
 import com.terraviva.forge.ForgeContent;
 import com.terraviva.health.HealthContent;
+import com.terraviva.shelter.ShelterContent;
+import com.terraviva.shelter.TentBlock;
+import com.terraviva.thermal.ClothingContent;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.blockstates.ConditionBuilder;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -53,6 +70,17 @@ final class ModModels extends ModelProvider {
         flat(items, DisasterContent.BAROMETER);
         flat(items, DisasterContent.SNOW_BOOTS);
         flat(items, DisasterContent.SKIS);
+        createReinforcedCampfire(blocks, EngineeringContent.REINFORCED_CAMPFIRE.get());
+        createBrickOven(blocks, EngineeringContent.BRICK_OVEN.get());
+        createWaterWheel(blocks, EngineeringContent.WATER_WHEEL.get());
+        blocks.createFurnace(EngineeringContent.STEAM_BOILER.get(), TexturedModel.ORIENTABLE);
+        createHeatPipe(blocks, EngineeringContent.HEAT_PIPE.get());
+        createRadiator(blocks, EngineeringContent.RADIATOR.get());
+        blocks.createTrivialBlock(FoodContent.THERMAL_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
+        createTent(blocks, ShelterContent.PORTABLE_TENT.get());
+        flat(items, ClothingContent.FUR_PELT);
+        flat(items, ClothingContent.LINEN_CLOTH);
+        Stream.of(ClothingContent.FUR_SET, ClothingContent.LINEN_SET, ClothingContent.CLIMATE_SET).flatMap(List::stream).forEach(piece -> flat(items, piece));
     }
 
     /** A luz do painel acende quando há algo na previsão. */
@@ -113,6 +141,105 @@ final class ModModels extends ModelProvider {
                 .select(1, BlockModelGenerators.plainVariant(ModelTemplates.CAULDRON_LEVEL1.createWithSuffix(cauldron, "_level1", textures, blocks.modelOutput)))
                 .select(2, BlockModelGenerators.plainVariant(ModelTemplates.CAULDRON_LEVEL2.createWithSuffix(cauldron, "_level2", textures, blocks.modelOutput)))
                 .select(3, BlockModelGenerators.plainVariant(ModelTemplates.CAULDRON_FULL.createWithSuffix(cauldron, "_full", textures, blocks.modelOutput)))));
+    }
+
+    private static MultiVariant model(String name) {
+        return BlockModelGenerators.plainVariant(TerraViva.id("block/" + name));
+    }
+
+    /** Gira um modelo desenhado para o norte. */
+    private static MultiVariant facing(MultiVariant north, Direction direction) {
+        return switch (direction) {
+            case EAST -> north.with(BlockModelGenerators.Y_ROT_90);
+            case SOUTH -> north.with(BlockModelGenerators.Y_ROT_180);
+            case WEST -> north.with(BlockModelGenerators.Y_ROT_270);
+            case UP -> north.with(BlockModelGenerators.X_ROT_270);
+            case DOWN -> north.with(BlockModelGenerators.X_ROT_90);
+            case NORTH -> north;
+        };
+    }
+
+    /** A fogueira do jogo dentro de um anel de pedra. */
+    private static void createReinforcedCampfire(BlockModelGenerators blocks, Block campfire) {
+        var lit = BlockModelGenerators.plainVariant(ModelLocationUtils.decorateBlockModelLocation("campfire"));
+        var unlit = BlockModelGenerators.plainVariant(ModelLocationUtils.decorateBlockModelLocation("campfire_off"));
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(campfire).with(model("reinforced_campfire_ring"));
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            // Os modelos do jogo são desenhados para o sul.
+            parts.with(new ConditionBuilder().term(ReinforcedCampfireBlock.FACING, direction).term(ReinforcedCampfireBlock.LIT, true), facing(lit, direction.getOpposite()));
+            parts.with(new ConditionBuilder().term(ReinforcedCampfireBlock.FACING, direction).term(ReinforcedCampfireBlock.LIT, false), facing(unlit, direction.getOpposite()));
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleFlatItemModel(campfire.asItem());
+    }
+
+    /** Apagado mas ainda quente, os tijolos da boca ficam em brasa. */
+    private static void createBrickOven(BlockModelGenerators blocks, Block oven) {
+        var cold = BlockModelGenerators.plainVariant(TexturedModel.ORIENTABLE.create(oven, blocks.modelOutput));
+        var warm = ovenFront(blocks, oven, "_warm");
+        var lit = ovenFront(blocks, oven, "_on");
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(oven)
+                .with(PropertyDispatch.initial(BrickOvenBlock.LIT, BrickOvenBlock.WARMTH).generate((burning, warmth) -> burning ? lit : warmth > 0 ? warm : cold))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+    }
+
+    private static MultiVariant ovenFront(BlockModelGenerators blocks, Block oven, String suffix) {
+        return BlockModelGenerators.plainVariant(TexturedModel.ORIENTABLE.get(oven)
+                .updateTextures(textures -> textures.put(TextureSlot.FRONT, TextureMapping.getBlockTexture(oven, "_front" + suffix)))
+                .createWithSuffix(oven, suffix, blocks.modelOutput));
+    }
+
+    /** Girando, as texturas são animadas. */
+    private static void createWaterWheel(BlockModelGenerators blocks, Block wheel) {
+        TextureSlot face = TextureSlot.create("face");
+        TextureSlot rim = TextureSlot.create("rim");
+        TextureSlot axle = TextureSlot.create("axle");
+        ModelTemplate template = new ModelTemplate(Optional.of(TerraViva.id("block/template_water_wheel")), Optional.empty(), face, rim, axle);
+        Function<String, MultiVariant> variant = suffix -> BlockModelGenerators.plainVariant(template.createWithSuffix(wheel, suffix, new TextureMapping()
+                .put(face, TextureMapping.getBlockTexture(wheel, "_face" + suffix)).put(rim, TextureMapping.getBlockTexture(wheel, "_rim" + suffix))
+                .put(axle, TextureMapping.getBlockTexture(wheel, "_axle")), blocks.modelOutput));
+        var still = variant.apply("");
+        var turning = variant.apply("_turning");
+        var frozen = variant.apply("_frozen");
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(wheel)
+                .with(PropertyDispatch.initial(WaterWheelBlock.FROZEN, WaterWheelBlock.FLOW).generate((ice, flow) -> ice ? frozen : flow > 0 ? turning : still))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+    }
+
+    private static void createHeatPipe(BlockModelGenerators blocks, Block pipe) {
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(pipe).with(model("heat_pipe_core"));
+        for (Direction direction : Direction.values()) {
+            parts.with(new ConditionBuilder().term(HeatPipeBlock.PROPERTY_BY_DIRECTION.get(direction), true), facing(model("heat_pipe_arm"), direction));
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleItemModel(pipe, TerraViva.id("block/heat_pipe_inventory"));
+    }
+
+    private static void createRadiator(BlockModelGenerators blocks, Block radiator) {
+        var cold = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.create(radiator, blocks.modelOutput));
+        var hot = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.get(radiator)
+                .updateTextures(textures -> textures.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(radiator, "_side_on")))
+                .createWithSuffix(radiator, "_on", blocks.modelOutput));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(radiator)
+                .with(BlockModelGenerators.createBooleanModelDispatch(RadiatorBlock.LIT, hot, cold)));
+    }
+
+    /** Cada célula mostra só os panos que dão para fora, como na forma de colisão. */
+    private static void createTent(BlockModelGenerators blocks, Block tent) {
+        var wall = model("portable_tent_wall");
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(tent).with(new ConditionBuilder().term(TentBlock.LAYER, 1), model("portable_tent_roof"));
+        for (Direction front : Direction.Plane.HORIZONTAL) {
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.DEPTH, 0).term(TentBlock.SIDE, 0, 2), facing(wall, front));
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.DEPTH, 0).term(TentBlock.SIDE, 1).term(TentBlock.OPEN, false),
+                    facing(model("portable_tent_door"), front));
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.DEPTH, 0).term(TentBlock.SIDE, 1).term(TentBlock.OPEN, true),
+                    facing(model("portable_tent_door_open"), front));
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.DEPTH, 2), facing(wall, front.getOpposite()));
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.SIDE, 0), facing(wall, front.getCounterClockWise()));
+            parts.with(new ConditionBuilder().term(TentBlock.FACING, front).term(TentBlock.SIDE, 2), facing(wall, front.getClockWise()));
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleFlatItemModel(tent.asItem());
     }
 
     /** Com gelo, a tampa mostra o frio. */

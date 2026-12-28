@@ -3,8 +3,11 @@ package com.terraviva.datagen;
 import com.terraviva.core.Hardship;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.LightningCondenserBlock;
+import com.terraviva.engineering.EngineeringContent;
 import com.terraviva.food.FoodContent;
 import com.terraviva.forge.ForgeContent;
+import com.terraviva.shelter.ShelterContent;
+import com.terraviva.thermal.ClothingContent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -84,7 +87,7 @@ public final class TerraVivaDatagen {
         }
     }
 
-    /** Aparência dos calçados no corpo. */
+    /** Aparência das roupas no corpo. */
     private static final class WearableAssets extends EquipmentAssetProvider {
         WearableAssets(PackOutput output) {
             super(output);
@@ -95,6 +98,11 @@ public final class TerraVivaDatagen {
             for (var asset : List.of(DisasterContent.SNOW_BOOTS_ASSET, DisasterContent.SKIS_ASSET)) {
                 output.accept(asset, EquipmentClientInfo.builder()
                         .addLayers(EquipmentClientInfo.LayerType.HUMANOID, new EquipmentClientInfo.Layer(asset.identifier())).build());
+            }
+            for (var asset : List.of(ClothingContent.FUR_ASSET, ClothingContent.LINEN_ASSET, ClothingContent.CLIMATE_ASSET)) {
+                var layer = new EquipmentClientInfo.Layer(asset.identifier());
+                output.accept(asset, EquipmentClientInfo.builder().addLayers(EquipmentClientInfo.LayerType.HUMANOID, layer)
+                        .addLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, layer).build());
             }
         }
     }
@@ -111,6 +119,9 @@ public final class TerraVivaDatagen {
             this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
             this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
+            EngineeringContent.blocks().forEach(block -> this.dropSelf(block.get()));
+            // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
+            this.add(ShelterContent.PORTABLE_TENT.get(), noDrop());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
         }
 
@@ -121,6 +132,8 @@ public final class TerraVivaDatagen {
             blocks.add(ForgeContent.OIL_CAULDRON.get());
             blocks.add(DisasterContent.LIGHTNING_CONDENSER.get());
             blocks.add(DisasterContent.WEATHER_STATION.get());
+            blocks.add(ShelterContent.PORTABLE_TENT.get());
+            EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
             return blocks;
         }
 

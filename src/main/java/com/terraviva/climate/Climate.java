@@ -1,6 +1,7 @@
 package com.terraviva.climate;
 
 import com.terraviva.config.ServerConfig;
+import com.terraviva.core.HeatZones;
 import com.terraviva.mixin.BiomeInvoker;
 import com.terraviva.season.SeasonState;
 import com.terraviva.season.SeasonalClimate;
@@ -42,6 +43,36 @@ public final class Climate {
             }
         }
         return celsius + config.ambientTemperatureOffset.getAsDouble();
+    }
+
+    /** Temperatura do ar com o aquecimento de área das máquinas, para o que vive ou cresce no lugar. */
+    public static double localTemperature(Level level, BlockPos pos) {
+        return HeatZones.warm(level, pos, airTemperature(level, pos));
+    }
+
+    /**
+     * Temperatura da água corrente: bioma, altitude, estação, anomalias e aquecimento de área. Ela não acompanha a hora do
+     * dia, então o que congela no inverno continua congelado ao meio-dia.
+     */
+    public static double waterTemperature(Level level, BlockPos pos) {
+        var config = ServerConfig.INSTANCE.climate;
+        Holder<Biome> biome = level.getBiome(pos);
+        double celsius;
+        if (!config.isEnabled()) {
+            celsius = ClimateMath.toCelsius(biome.value().getBaseTemperature());
+        } else {
+            boolean open = hasOpenClimate(level, biome);
+            SeasonState season = open ? Seasons.get(level) : SeasonState.INACTIVE;
+            celsius = ClimateMath.toCelsius(SeasonalClimate.applySeason(natural(level, biome.value(), pos), season));
+            if (open) {
+                celsius += ExtremeWeather.get(level).celsius();
+                if (!level.canSeeSky(pos)) {
+                    celsius = ClimateMath.underground(celsius, GroundLevel.depth(level, pos));
+                }
+            }
+            celsius += config.ambientTemperatureOffset.getAsDouble();
+        }
+        return HeatZones.warm(level, pos, celsius);
     }
 
     /**

@@ -10,13 +10,20 @@ import com.terraviva.season.Seasons;
 import com.terraviva.shelter.ShelterState;
 import com.terraviva.thermal.BodyState;
 import com.terraviva.thermal.BodyTemperature;
+import com.terraviva.thermal.ClimateSuit;
 import com.terraviva.thermal.Clothing;
+import com.terraviva.thermal.ClothingContent;
 import com.terraviva.thermal.Insulation;
 import com.terraviva.thermal.ThermalStage;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,6 +33,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.testframework.DynamicTest;
 import net.neoforged.testframework.annotation.ForEachTest;
 import net.neoforged.testframework.annotation.TestHolder;
@@ -188,6 +196,95 @@ public final class ThermalGameTests {
                     .thenIdle(60)
                     .thenExecute(() -> helper.assertTrue(player.getOutboundPayloads(VitalsPayload.class).count() < 10, "pacotes demais"))
                     .thenSucceed();
+        });
+    }
+
+    private static void dress(GameTestPlayer player, List<? extends DeferredItem<? extends Item>> set) {
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < slots.size(); i++) {
+            player.setItemSlot(slots.get(i), set.isEmpty() ? ItemStack.EMPTY : new ItemStack(set.get(i).get()));
+        }
+    }
+
+    /** Temperatura do corpo depois de uma hora no ambiente. */
+    private static double bodyAfterAnHour(GameTestPlayer player, double celsius) {
+        BodyTemperature.set(player, BodyState.NORMAL);
+        return BodyTemperature.update(player, celsius, ShelterState.NONE, 0, 3600).temperature();
+    }
+
+    @GameTest
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "Peles aquecem mais que couro no frio e atrapalham no calor; linho refresca")
+    static void furAndLinen(DynamicTest test) {
+        test.onGameTest(helper -> {
+            GameTestPlayer player = TestPlayers.survivalAt(helper, CENTER);
+            double leather = 4 * Clothing.of(new ItemStack(Items.LEATHER_CHESTPLATE)).cold();
+            double bareCold = bodyAfterAnHour(player, FREEZING_WIND);
+            double bareHeat = bodyAfterAnHour(player, 45);
+            dress(player, ClothingContent.FUR_SET);
+            double furCold = bodyAfterAnHour(player, FREEZING_WIND);
+            double furHeat = bodyAfterAnHour(player, 45);
+            double fur = ClothingContent.FUR_SET.stream().mapToDouble(piece -> Clothing.of(new ItemStack(piece.get())).cold()).sum();
+            dress(player, ClothingContent.LINEN_SET);
+            double linenCold = bodyAfterAnHour(player, FREEZING_WIND);
+            double linenHeat = bodyAfterAnHour(player, 45);
+            helper.assertTrue(fur > leather * 1.5, "peles " + fur + " °C, couro " + leather + " °C");
+            helper.assertTrue(furCold > bareCold + 2, "no frio: peles " + furCold + ", sem roupa " + bareCold);
+            helper.assertTrue(furHeat >= bareHeat, "no calor: peles " + furHeat + ", sem roupa " + bareHeat);
+            helper.assertTrue(linenHeat < bareHeat - 1, "no calor: linho " + linenHeat + ", sem roupa " + bareHeat);
+            helper.assertTrue(Math.abs(linenCold - bareCold) < 0.01, "o linho mudou o frio: " + linenCold + " e " + bareCold);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(batch = "thermal_suit")
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "O traje climatizado mantém o corpo confortável a -40 °C e a 55 °C gastando carga, para quando ela acaba e aceita combustível no inventário")
+    static void climateSuit(DynamicTest test) {
+        test.onGameTest(helper -> {
+            var consumption = ServerConfig.INSTANCE.thermal.climateSuitConsumptionMultiplier;
+            GameTestPlayer player = TestPlayers.survivalAt(helper, CENTER);
+            dress(player, ClothingContent.CLIMATE_SET);
+            ItemStack suit = player.getItemBySlot(EquipmentSlot.CHEST);
+            double empty = bodyAfterAnHour(player, -40);
+            helper.assertTrue(empty < 33, "o traje sem carga aqueceu: " + empty);
+
+            ItemStack coal = new ItemStack(Items.COAL, 10);
+            Container slots = new SimpleContainer(suit);
+            helper.assertTrue(suit.overrideOtherStackedOnMe(coal, new Slot(slots, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.SECONDARY, player, SlotAccess.of(() -> coal, stack -> {
+            })), "o clique com carvão não abasteceu");
+            helper.assertValueEqual(ClimateSuit.charge(suit), ClimateSuit.CAPACITY, "carga cheia");
+            helper.assertValueEqual(coal.getCount(), 2, "carvões que sobraram");
+
+            for (double celsius : new double[] {-40, 55}) {
+                ClimateSuit.setCharge(suit, ClimateSuit.CAPACITY);
+                BodyTemperature.set(player, BodyState.NORMAL);
+                for (int second = 0; second < 600; second++) {
+                    BodyTemperature.update(player, celsius, ShelterState.NONE, 0, 1);
+                }
+                helper.assertValueEqual(BodyTemperature.of(player).stage(), ThermalStage.COMFORTABLE, "estágio a " + celsius + " °C");
+                int spent = ClimateSuit.CAPACITY - ClimateSuit.charge(suit);
+                helper.assertTrue(spent > 1000 && spent < ClimateSuit.CAPACITY / 2, "dez minutos a " + celsius + " °C gastaram " + spent);
+            }
+            ClimateSuit.setCharge(suit, 100);
+            BodyTemperature.set(player, BodyState.NORMAL);
+            for (int second = 0; second < 900; second++) {
+                BodyTemperature.update(player, -40, ShelterState.NONE, 0, 1);
+            }
+            helper.assertValueEqual(ClimateSuit.charge(suit), 0, "carga no fim");
+            helper.assertTrue(BodyTemperature.of(player).temperature() < 35, "aqueceu sem carga: " + BodyTemperature.of(player));
+
+            ClimateSuit.setCharge(suit, 5000);
+            consumption.set(0.0);
+            try {
+                bodyAfterAnHour(player, -40);
+                helper.assertValueEqual(ClimateSuit.charge(suit), 5000, "carga com o consumo em zero");
+            } finally {
+                consumption.set(1.0);
+            }
+            bodyAfterAnHour(player, 20);
+            helper.assertValueEqual(ClimateSuit.charge(suit), 5000, "carga gasta no conforto");
+            helper.succeed();
         });
     }
 }

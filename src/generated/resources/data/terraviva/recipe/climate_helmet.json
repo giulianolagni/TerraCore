@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:iron_helmet",
+    "F": "terraviva:fur_pelt",
+    "M": "minecraft:glass_pane",
+    "P": "terraviva:heat_pipe"
+  },
+  "pattern": [
+    "FMF",
+    "PAP",
+    "FPF"
+  ],
+  "result": {
+    "id": "terraviva:climate_helmet"
+  }
+}

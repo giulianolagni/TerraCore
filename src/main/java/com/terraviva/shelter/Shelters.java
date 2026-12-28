@@ -57,6 +57,7 @@ public final class Shelters {
     }
 
     public static void register(IEventBus modBus) {
+        ShelterContent.register(modBus);
         ATTACHMENT_TYPES.register(modBus);
         modBus.addListener(Shelters::registerDataMaps);
         NeoForge.EVENT_BUS.addListener(Shelters::onServerStopped);
@@ -99,6 +100,12 @@ public final class Shelters {
     /** Varre o ambiente agora, sem usar o cache nem o orçamento por tick. */
     public static ShelterState scan(ServerLevel level, BlockPos pos) {
         return ServerConfig.INSTANCE.shelter.isEnabled() ? toState(level, pos, scanRoom(level, pos)) : ShelterState.NONE;
+    }
+
+    /** Graus somados pelas fontes de calor em volta de um bloco, como uma fogueira ao lado de uma máquina. */
+    public static double radiantHeat(ServerLevel level, BlockPos pos) {
+        var config = ServerConfig.INSTANCE.shelter;
+        return config.isEnabled() ? RadiantHeat.at(level, pos) * config.heatSourceMultiplier.getAsDouble() : 0;
     }
 
     /** Exposição do jogador à fumaça, de 0 a 1. */

@@ -144,6 +144,11 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `BlockEntityType` é criado com `new BlockEntityType<>(fábrica, Set.of(bloco))`, sem builder.
 - Data map: `stack.typeHolder().getData(tipo)`.
 - Caldeirão: `RegisterCauldronInteractionEvent.Interaction`, com o id `minecraft:water`. Um caldeirão próprio registra antes o seu em `RegisterCauldronInteractionEvent.Dispatcher`.
+- **O mapa de altura segue tags, não a forma do bloco.** Só o que está em `minecraft:blocks_motion_no_leaves` barra chuva, neve e vento; `forceSolidOn` não basta. `ModTags` inclui todos os blocos do mod.
+- `PushReaction` tem `PUSH_PULL`, `PUSH`, `POPPED`, `IMMOVEABLE` e `IGNORE_ENTITY`; `BLOCK` e `DESTROY` não existem mais.
+- Para usar uma entidade de bloco do jogo em um bloco próprio, acrescente-o em `BlockEntityTypeAddBlocksEvent`.
+- Tanques e inventários para tubos: `FluidStacksResourceHandler` e `ItemStacksResourceHandler`, em `Capabilities.Fluid.BLOCK` e `Item.BLOCK`, com `Transaction`. Balde na mão: `FluidUtil.interactWithFluidHandler`.
+- Um `DeferredRegister` preenchido por campos estáticos precisa ser ligado ao barramento pela própria classe. Uma referência a método (`Classe::metodo`) não a inicializa, e o registro falha depois do `RegisterEvent`.
 - `BlockBehaviour.Properties.ofFullCopy` copia também a loot table e o nome do original, se ele os tiver definido.
 - Fluidos: uma única instância de `Fluid` representa fonte e fluxo.
 - Renderers, telas de menu e partículas têm registros próprios do cliente (`BuiltInClientRegistries`).
@@ -213,6 +218,9 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 
 - **JUnit** (`src/test`): lógica pura e config. Para um servidor com datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` e receba `MinecraftServer` como parâmetro. Ele não serve para interagir com o mundo.
 - **GameTest** (`src/gametest`): tudo que depende de blocos, entidades ou ticks. É um mod à parte (`terraviva_gametest`), que nunca entra no jar final. Crie métodos `static` com `@GameTest`, `@EmptyTemplate("9x5x9")` e `@TestHolder(description = "...")`; a descrição é obrigatória. `ConfigGameTests` é o modelo.
+- Para rodar só alguns GameTests, passe o seletor junto com os argumentos do plugin: `./gradlew runGameTestServer --args="@<raiz>/build/moddev/gameTestServerRunProgramArgs.txt --tests terraviva_gametest:tests/engineering_*"`. Antes de concluir, rode todos.
+- Radiadores e fogueiras reforçadas aquecem além da área do teste: use um `batch` próprio e remova-os ao final, como `EngineeringGameTests.clearAtEnd`.
+- `VitalsPayload` só é enviado quando um valor muda: leia o último pacote em vez de limpar a fila e esperar outro.
 - Confirme no log de `runGameTestServer` a linha `All N required tests passed`, com N maior a cada teste novo.
 - **O mundo dos GameTests é um deserto** (temperatura 2,0, sem chuva). Testes de clima devem trocar o bioma com `TestBiomes.set`, ou passam sem provar nada.
 - O céu do teste é fechado por padrão: use `@GameTest(skyAccess = true)` no que depende dele.

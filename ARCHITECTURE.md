@@ -2,13 +2,13 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 4):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge` e `disaster`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 5):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster` e `engineering`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres; de `health`, a sede e a água não tratada. Os demais têm só a config. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Efeitos de estado, dano, versão da rede e contratos compartilhados | — |
+| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas e contratos compartilhados | — |
 | `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, umidade, vento, precipitação | `season` |
@@ -18,6 +18,7 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `agriculture` | Crescimento, estufas, solo, irrigação, geada | `season`, `climate`, `shelter` |
 | `forge` | Afiação, aquecimento e têmpera de ferramentas | `core` |
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
+| `engineering` | Fogueira reforçada, forno, roda d'água, caldeira, tubos e radiadores | `season`, `climate`, `shelter`, `thermal` |
 | `ecology` | Populações, migração, vegetação | `season`, `climate` |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
@@ -49,6 +50,7 @@ São records imutáveis com `Codec` (disco) e `StreamCodec` (rede), registrados 
 | `terraviva:freshness` | Instante de origem, idade acumulada e ritmo | `food` | implementado |
 | `terraviva:preservation` | Métodos aplicados: salgado, defumado | `food` | implementado |
 | `terraviva:insulation` | Isolamento somado à peça pelo forro | `thermal` | implementado |
+| `terraviva:thermal_charge` | Carga do peitoral climatizado | `thermal` | implementado |
 | `terraviva:water_content` | Goles e pureza da água | `health` | implementado |
 | `terraviva:sharpness` | Usos restantes do fio dado no rebolo | `forge` | implementado |
 | `terraviva:metal_heat` | Temperatura e instante da última medição | `forge` | implementado |
@@ -70,6 +72,7 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Jogador | `terraviva:shelter` | Última varredura do ambiente e exposição à fumaça | não | implementado |
 | Jogador | `terraviva:vitals_monitor` | Última amostra do ar e último pacote enviado | não | implementado |
 | Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
+| Entidade de bloco | `terraviva:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
 | Chunk | `terraviva:ecology` | População e vegetação da região | sim | planejado |
 
 - `body_temperature` e `hydration` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
@@ -110,7 +113,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 | Classe | Motivo |
 |---|---|
-| `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação ou uma nevasca esfriou o bioma: na lógica, no desenho e nos caldeirões. `ServerLevelMixin` também inclui os condensadores na busca por para-raios |
+| `LevelMixin`, `ClientLevelMixin`, `ServerLevelMixin` | A chuva vira neve onde a estação ou uma nevasca esfriou o bioma: na lógica, no desenho e nos caldeirões. `ServerLevelMixin` também inclui os condensadores na busca por para-raios e impede o gelo e a neve do jogo nas zonas aquecidas |
 | `ServerLevelInvoker` | Escolhe o alvo de um raio com as regras do jogo |
 | `BiomeInvoker` | Lê a temperatura corrigida pela altitude, que é privada |
 | `CompoundContainerAccessor` | Lê as duas metades de um baú duplo, que são privadas, para achar o lugar de cada uma |
@@ -136,15 +139,18 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 - O corpo caminha devagar até um equilíbrio (`BodyMath`). Entre 10 °C e 30 °C não há efeito, e a recuperação é três vezes mais rápida que a piora.
 - A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terraviva:clothing/*` mais o componente do forro. Estar molhado esfria.
+- **Peles** dão 6 °C por peça contra o frio, o dobro do couro, e atrapalham no calor. **Linho** dá 3,5 °C por peça contra o calor.
+- **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terraviva:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
 - São três estágios de frio e três de calor. Só o último fere, e o tipo de dano é próprio.
 
 ### Abrigo e fumaça
 
 - `RoomScan` faz uma busca em largura pelo ar, barrada pelas faces cheias da forma de colisão. A tag `terraviva:airtight` cobre blocos que vedam sem encher a face, como vidraças.
 - Uma célula que vê o céu é uma abertura, e a busca não continua por ela. Um poço vertical conta como chaminé; as demais aberturas, como vão. Acima de 4 chaminés ou 2 vãos, ou do volume máximo, é ar livre. Um poço ou vala sem nenhuma célula coberta também.
-- O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está a até 5 blocos.
+- O calor das fontes se dilui pelo volume e pelas aberturas. Ao ar livre, `RadiantHeat` soma só o que está ao alcance de cada fonte: 5 blocos, salvo se o data map disser outro raio.
 - A fumaça sai por uma chaminé ou por qualquer abertura 2 blocos acima do fogo; com só uma abertura baixa, fica 30%. A exposição sobe aos poucos, causa tosse a partir de 40% e só fere em 100%.
 - Um cômodo varrido serve a todos que estão nele até vencer `scanIntervalTicks`.
+- **Tenda portátil:** 3×3 e 2 de altura, armada por um item. Cada bloco guarda no estado qual célula é, então de qualquer um se acha a tenda inteira; só a célula da porta tem entidade de bloco, com o item. A varredura não a conhece: os panos têm faces cheias e barram o ar como qualquer parede.
 
 ### Deterioração
 
@@ -152,6 +158,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 - Cada pilha guarda o próprio ritmo, que depende do lugar (clima típico e porão) e da conservação. Ele é atualizado no inventário a cada 5 segundos e, nos baús, ao abrir e fechar.
 - **Porão:** um recipiente da tag `terraviva:food_storage` a pelo menos `cellarMinDepth` blocos da superfície e sem luz do céu.
 - **Barril de salga** e **defumador** aplicam `preservation` aos itens de `terraviva:saltable` e `terraviva:smokable`. Os dois métodos se somam.
+- **Barril térmico:** o calor de fora não entra (acima de 12 °C, vale 12 °C) e o ritmo ainda cai para 60%, sem gelo nem combustível.
 - **Caixa de gelo:** ritmo zero enquanto há gelo, que só derrete quando há o que conservar. Ela não expõe itens a tubos.
 - O que vence vira `spoiled_food`. Pilhas de idade parecida são igualadas pela média, para continuarem empilháveis.
 
@@ -233,6 +240,34 @@ Cada estação tem um evento, e só um acontece por vez. Ele vale para todas as 
 
 `DisasterEffects` aproxima a neblina atmosférica do jogo pelos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. Ela só reduz distâncias, some em lugares fechados e não age na água, na lava nem com Cegueira. O mesmo arquivo cuida das partículas e do balanço da câmera, e `WindSound`, do som.
 
+## Engenharia térmica (implementado)
+
+### Zonas aquecidas
+
+`core.HeatZones` guarda, só no servidor e em memória, as áreas esféricas aquecidas de cada dimensão, indexadas por chunk. `engineering` as publica; os outros módulos consultam sem saber o que as produz.
+
+- `warm` aproxima o ar do alvo conforme a força da zona. Nunca esfria nem passa do alvo, e zonas sobrepostas não se somam: vale a mais quente.
+- A partir de 50% de força a zona impede gelo e neve, tanto os do mod (`SurfaceUpdater`) quanto os do jogo (`ServerLevelMixin`).
+- Uma zona vence em 40 ticks se não for renovada. Assim o calor não sobrevive a um chunk descarregado.
+- Leem as zonas: a temperatura do corpo (`VitalsTicker`), a geada (`Frost`), a roda d'água e a superfície. `Climate.airTemperature` continua sendo o ar de fora; `localTemperature` inclui as zonas.
+
+### Rede de calor
+
+- `HeatGraph` acha a rede com uma busca em largura por tubos, caldeiras e radiadores vizinhos por uma face. `HeatNetworks` guarda o resultado para todos os blocos da rede e o descarta quando um deles muda, quando um chunk tocado é carregado ou descarregado e a cada 10 segundos.
+- A busca para em chunks não carregados. Uma rede acima de `maxNetworkSize` não conduz nada, para que o resultado não dependa de onde a busca começou.
+- Uma vez por segundo, a primeira caldeira da rede resolve o fluxo por todas (`HeatMath.solve`). A perda dos tubos sai primeiro; o resto é dividido na mesma proporção entre os radiadores e cobrado das caldeiras conforme a pressão. Sem pedido de calor não há perda.
+
+| Bloco | Regra |
+|---|---|
+| Caldeira | Queima `terraviva:heating_fuel` e evapora água (8 baldes). Cheia de pressão ou sem água, o combustível espera; ela não explode. Sustenta cerca de dois radiadores de raio 8 a -30 °C |
+| Tubo de calor | Perde 0,4 unidade por segundo cada um; a caldeira produz 200 |
+| Radiador | Quatro raios, até `maxRadiatorRadius`. O gasto cresce com a área e com o frio. Mantém `radiatorTargetCelsius`, derrete neve e gelo contido, e um sinal de redstone o fecha |
+| Fogueira reforçada | Aquece a até 10 blocos. Cada combustível dura oito vezes o que duraria na fornalha; sem ele, apaga |
+| Forno de tijolo | Guarda o calor: leva um minuto para esquentar e dez horas do jogo para esfriar, contadas mesmo com o chunk descarregado. Assa o que o defumador do jogo assa enquanto estiver morno |
+| Roda d'água | Um lado com correnteza dá sinal 5, até 15, e 50 mB de água por segundo ao tanque vizinho. Congela abaixo de 0 °C e volta a 2 °C, pela temperatura da água, que não muda com a hora do dia |
+
+O mod não usa energia (FE): a roda entrega sinal de redstone e água.
+
 ## Rede
 
 | Payload | Direção | Quando |
@@ -255,8 +290,10 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 |---|---|---|
 | `season` | — | Calendário de parede e de mão |
 | `climate` | — | Termômetro |
-| `food` | Barril de salga, defumador aprimorado, caixa de gelo, sal, comida estragada | Varal de secagem |
-| `thermal` | Forros de lã (frio) e de cana (calor), por receita | Roupas próprias |
+| `food` | Barril de salga, defumador aprimorado, caixa de gelo, barril térmico, sal, comida estragada | Varal de secagem |
+| `shelter` | Tenda portátil | — |
+| `thermal` | Forros de lã (frio) e de cana (calor), por receita; roupas de pele e de linho, traje climatizado | — |
+| `engineering` | Fogueira reforçada, forno de tijolo, roda d'água, caldeira a vapor, tubo de calor, radiador | — |
 | `health` | Cantil de couro, filtro de carvão | Bandagens, remédios |
 | `agriculture` | Composto orgânico | Aspersor, plantas próprias |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
@@ -268,7 +305,8 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 
 | Data map | Chave | Valor |
 |---|---|---|
-| `terraviva:thermal_block` | bloco | Graus somados ao ambiente e fumaça emitida (1 é uma fogueira) |
+| `terraviva:thermal_block` | bloco | Graus somados ao ambiente, fumaça emitida (1 é uma fogueira) e alcance ao ar livre (5 por padrão, até 12) |
+| `terraviva:suit_fuel` | item | Carga que o item dá ao traje climatizado |
 | `terraviva:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
 | `terraviva:shelf_life` | item | Validade em dias; sem valor, não estraga |
 | `terraviva:coolant` | item | Duração do gelo na caixa, em relação a um bloco de gelo |
@@ -279,13 +317,13 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terraviva-synced.toml` | `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `ecology`, `health` |
+| `ServerConfig` | `SYNCED` | `terraviva-synced.toml` | `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health` |
 | `ClientConfig` | `CLIENT` | `terraviva-client.toml` | `hud`, `visual` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`.
 - O padrão dos multiplicadores é `1.0`, o comportamento planejado do módulo. A exceção é `agriculture.outOfSeasonGrowthMultiplier`, um fator de 0 a 1.
-- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; e a seção `ecology`.
+- Têm efeito hoje todas as opções de `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `hud` e `visual`. Ainda esperam a mecânica: `climate.humidityMultiplier` e `precipitationFrequencyMultiplier`; `health.injurySeverityMultiplier`; e a seção `ecology`.
 - A tela de config do NeoForge está registrada em `TerraVivaClient`.
 
 Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip` nos dois idiomas e rode os testes.

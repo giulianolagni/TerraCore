@@ -287,4 +287,30 @@ public final class FoodGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(timeoutTicks = 400)
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "No calor do deserto, a comida no barril térmico estraga bem mais devagar que no baú")
+    static void thermalBarrel(DynamicTest test) {
+        test.onGameTest(helper -> {
+            var level = helper.getLevel();
+            BlockPos chestPos = CENTER.east(2);
+            helper.setBlock(CENTER, FoodContent.THERMAL_BARREL.get());
+            helper.setBlock(chestPos, Blocks.CHEST);
+            Container barrel = container(helper, CENTER);
+            Container chest = container(helper, chestPos);
+            barrel.setItem(0, new ItemStack(Items.BEEF));
+            chest.setItem(0, new ItemStack(Items.BEEF));
+            BlockPos absolute = helper.absolutePos(chestPos);
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertTrue(rate(barrel.getItem(0)) > 0, "o barril não atualizou a comida"))
+                    .thenExecute(() -> {
+                        FoodStorage.refresh(chest, FoodStorage.placeAt(level, absolute), SpoilageClock.now(level));
+                        int inBarrel = rate(barrel.getItem(0));
+                        int inChest = rate(chest.getItem(0));
+                        helper.assertTrue(inBarrel * 2 < inChest, "ritmo no barril " + inBarrel + ", no baú " + inChest);
+                    })
+                    .thenSucceed();
+        });
+    }
 }

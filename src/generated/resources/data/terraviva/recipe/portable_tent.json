@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "terraviva:linen_cloth",
+    "S": "minecraft:string",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    "CCC",
+    "CSC",
+    "T T"
+  ],
+  "result": {
+    "id": "terraviva:portable_tent"
+  }
+}
