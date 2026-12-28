@@ -1,0 +1,18 @@
+package com.terraviva.client;
+
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.common.TranslatableEnum;
+
+/** Canto da tela em que o HUD é ancorado. Não referencia classes exclusivas do cliente. */
+public enum HudAnchor implements TranslatableEnum {
+    TOP_LEFT,
+    TOP_RIGHT,
+    BOTTOM_LEFT,
+    BOTTOM_RIGHT;
+
+    @Override
+    public Component getTranslatedName() {
+        return Component.translatable("terraviva.hud_anchor." + this.name().toLowerCase(Locale.ROOT));
+    }
+}

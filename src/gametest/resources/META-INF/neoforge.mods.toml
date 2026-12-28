@@ -1,0 +1,16 @@
+license="All Rights Reserved"
+
+[[mods]]
+modId="terraviva_gametest"
+version="0.0.0"
+displayName="TerraViva GameTests"
+description='''
+Testes in-game do TerraViva. Existe apenas em desenvolvimento.
+'''
+
+[[dependencies.terraviva_gametest]]
+modId="terraviva"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
