@@ -1,0 +1,10 @@
+STATUS: PASS
+COMMIT: d0b2c27
+BUILD_TESTS: build OK; JUnit 307/307; GameTests 107/107 (All 107 required tests passed, em 2 rodadas seguidas)
+ITENS_ENTREGUES: Pressão de caça por região 8x8 chunks (SavedData), que corta surgimentos naturais até a primavera; /terraviva wildlife.
+  Animais passivos se abrigam de tempestades; lobos em matilha caçam e defendem território no inverno; pegadas só no cliente.
+  Fratura, sangramento e resfriado, que nunca matam e passam sozinhos; tala, bandagem e chás; tudo na config.
+  Erva medicinal, framboesa e cantarelo com biome modifiers, nutrição, validade e calendário agrícola; traduções en_us/pt_br.
+ERROS_OU_PENDENCIAS: Nenhum erro conhecido. Chunks gerados antes da Fase 6 não recebem plantas silvestres, só por plantio.
+  Migração sazonal não foi feita (não estava no pedido); a opção migrationEnabled, que não fazia nada, foi removida.
+  Vistos no jogo: plantas, geração e pegadas. Só por GameTest: caça, abrigo, lobos, ferimentos e curas.
