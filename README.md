@@ -6,6 +6,16 @@ The year has four seasons that change the climate, day length, crops and wildlif
 
 Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
 
+## Download
+
+**[Baixar TerraCore-latest.jar (sempre atualizado)](https://github.com/giulianolagni/TerraCore/releases/latest/download/TerraCore-latest.jar)**
+
+1. Instale o **NeoForge** para **Minecraft 26.4.1** (com **Java 25**).
+2. Coloque o `TerraCore-latest.jar` na pasta `mods`.
+3. Inicie o jogo.
+
+
+
 ## Requirements
 
 | Item | Version |
