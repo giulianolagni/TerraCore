@@ -1,10 +1,10 @@
 STATUS: PASS
-COMMIT: 2d48e32
-BUILD_TESTS: gradlew build + test OK (152/152 JUnit) e runGameTestServer OK (44/44 GameTests, 43 do mod + 1 vanilla)
+COMMIT: e3bc39d
+BUILD_TESTS: gradlew build + test OK (155/155 JUnit) e runGameTestServer OK (45/45 GameTests, 44 do mod + 1 vanilla)
 ITENS_ENTREGUES: Temperatura do ar e corporal (3 estagios de frio, 3 de calor), roupas por tags e forros por DataComponent.
 Abrigo por BFS com cache e limites: isolamento, calor das fontes, chamine e fumaca com sufocamento gradual.
 Frescor por DataComponent ligado a estacao; barril de salga, defumador aprimorado, caixa de gelo e porao.
 Sede, cantil de couro, fervura, filtro de carvao e 4 grupos nutricionais com bonus; estado sincronizado por CustomPacketPayload.
 HUD, tooltips, datagen, en_us + pt_br; CLAUDE.md e ARCHITECTURE.md atualizados.
 ERROS_OU_PENDENCIAS: nenhum erro. Cliente conferido por runClient com roteiro (blocos, HUD, cabana com fumaca, caixa de gelo, tooltips).
-Sem conferencia no cliente: beber com a mao, tremor da camera, telas do barril e do defumador, equilibrio em jogo longo e multiplayer real.
+Sem conferencia no cliente: cores finais do HUD, beber com a mao, tremor da camera, telas do barril e do defumador, equilibrio em jogo longo e multiplayer real.
