@@ -61,4 +61,17 @@ Keep machine-specific paths out of tracked files, including `gradle.properties`.
 
 - `scripts/check.sh` passes, and so does `runGameTestServer` if in-game behavior changed.
 - Generated resources are up to date and committed.
-- Pushes to `main`, tags, releases and merges are left to the maintainer.
+- The change is merged and local `main` is synced, as described below.
+
+## Git & Commits
+
+- Write commit messages, PR titles and descriptions, and new documentation in English. `ARCHITECTURE.md` stays in Portuguese.
+- Use Conventional Commits: `feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `refactor:`, `test:`.
+- This applies going forward. Never rewrite existing history to translate old commits.
+- Never add `Co-Authored-By` trailers or AI tool footers.
+
+## Autonomous Delivery
+
+- Complete tasks end to end on a feature branch: run the local checks, commit, push, open a PR (`gh pr create`), wait for CI (`gh pr checks --watch`), merge once it is green (`gh pr merge --merge --delete-branch`), then sync (`git switch main && git pull origin main`).
+- Never push directly to `main`; changes reach it only through a PR.
+- Do not hand the user a list of `!` shell commands for routine git, PR, merge or release steps that `.claude/settings.json` allows. Stop and ask only when CI still fails after fix attempts, a destructive operation is genuinely needed, or a safety rule blocks the action.
