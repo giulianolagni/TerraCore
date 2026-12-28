@@ -11,6 +11,7 @@ public final class SeasonConfig extends ConfigSection {
     public final ModConfigSpec.DoubleValue dayLengthVariationMultiplier;
     public final ModConfigSpec.IntValue surfaceUpdatesPerTick;
     public final ModConfigSpec.IntValue maxSnowLayers;
+    public final ModConfigSpec.BooleanValue giveAlmanacOnFirstJoin;
 
     public SeasonConfig(ModConfigSpec.Builder builder) {
         super(builder, "season", "Seasonal cycle: calendar, day length and seasonal temperature swing.", "Enables this module.");
@@ -26,6 +27,8 @@ public final class SeasonConfig extends ConfigSection {
                 .defineInRange("surfaceUpdatesPerTick", 64, 0, 1024);
         this.maxSnowLayers = option(builder, "maxSnowLayers", "Snow layers that build up in midwinter. The max_snow_accumulation_height game rule still applies when it is higher, and 0 there disables snow.")
                 .defineInRange("maxSnowLayers", 4, 1, 8);
+        this.giveAlmanacOnFirstJoin = option(builder, "giveAlmanacOnFirstJoin", "Whether each player receives a Survivor's Almanac the first time they join the world.")
+                .define("giveAlmanacOnFirstJoin", true);
         builder.pop();
     }
 }

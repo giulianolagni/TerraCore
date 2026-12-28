@@ -1,0 +1,32 @@
+{
+  "parent": "terraviva:survival/root",
+  "criteria": {
+    "barometer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:barometer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terraviva.barometer.description"
+    },
+    "icon": {
+      "id": "terraviva:barometer"
+    },
+    "title": {
+      "translate": "advancements.terraviva.barometer.title"
+    }
+  },
+  "requirements": [
+    [
+      "barometer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

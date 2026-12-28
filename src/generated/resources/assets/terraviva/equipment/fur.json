@@ -5,6 +5,11 @@
         "texture": "terraviva:fur"
       }
     ],
+    "humanoid_baby": [
+      {
+        "texture": "terraviva:fur"
+      }
+    ],
     "humanoid_leggings": [
       {
         "texture": "terraviva:fur"

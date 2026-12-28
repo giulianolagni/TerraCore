@@ -27,6 +27,10 @@ public final class TerraVivaGameTests {
                 .create()
                 .init(modBus, container);
         // O servidor de testes percorre dias inteiros: sem isto, um desastre natural começaria no meio de outros testes.
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ServerConfig.INSTANCE.disaster.frequencyMultiplier.set(0.0));
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+            ServerConfig.INSTANCE.disaster.frequencyMultiplier.set(0.0);
+            // Os jogadores de teste entram no mundo como os outros, e o livro ocuparia a mão deles.
+            ServerConfig.INSTANCE.season.giveAlmanacOnFirstJoin.set(false);
+        });
     }
 }

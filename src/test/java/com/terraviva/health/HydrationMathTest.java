@@ -53,9 +53,9 @@ class HydrationMathTest {
 
     @Test
     void payloadRoundsAndSurvivesTheNetwork() {
-        VitalsPayload payload = VitalsPayload.of(-7.6, new BodyState(35.04, 0.333), new ShelterState(true, false, 0.5, 3, 1, 20), 0.504, 11.2F,
+        VitalsPayload payload = VitalsPayload.of(-7.6, new BodyState(35.04, 0.333), new ShelterState(true, false, 0.5, 3, 1, 20), true, 0.504, 11.2F,
                 new Nutrition(1.4F, 99.6F, 0, 50));
-        assertEquals(new VitalsPayload(-8, 350, 33, true, false, 50, 12, new Nutrition(1, 100, 0, 50)), payload);
+        assertEquals(new VitalsPayload(-8, 350, 33, true, false, true, 50, 12, new Nutrition(1, 100, 0, 50)), payload);
         var buffer = Unpooled.buffer();
         VitalsPayload.STREAM_CODEC.encode(buffer, payload);
         assertEquals(payload, VitalsPayload.STREAM_CODEC.decode(buffer));

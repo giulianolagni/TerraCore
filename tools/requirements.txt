@@ -1,0 +1,2 @@
+# Dependências de tools/generate_assets.py
+pillow>=11

@@ -1,0 +1,54 @@
+{
+  "parent": "terraviva:survival/clean_water",
+  "criteria": {
+    "bandage": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:bandage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "herbal_tea": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:herbal_tea"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "splint": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:splint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terraviva.first_aid.description"
+    },
+    "icon": {
+      "id": "terraviva:bandage"
+    },
+    "title": {
+      "translate": "advancements.terraviva.first_aid.title"
+    }
+  },
+  "requirements": [
+    [
+      "bandage",
+      "splint",
+      "herbal_tea"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

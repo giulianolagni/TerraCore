@@ -55,6 +55,19 @@ Se a pasta não existir mais, o JDK foi atualizado: procure `jdk-25*` em `C:\Pro
 | `runClient` / `runServer` | Abre o jogo / servidor dedicado |
 | `runData` | Datagen, com saída em `src/generated/resources` |
 
+### Texturas
+
+Nunca edite os PNG à mão: mude `tools/generate_assets.py` e rode-o. Ele precisa do Pillow, que fica em um ambiente virtual ignorado pelo Git.
+
+```bash
+python -m venv .gradle/venv && .gradle/venv/Scripts/python -m pip install -r tools/requirements.txt   # uma vez
+.gradle/venv/Scripts/python tools/generate_assets.py                                                   # grava o que mudou
+.gradle/venv/Scripts/python tools/generate_assets.py --check                                           # só confere
+.gradle/venv/Scripts/python tools/generate_assets.py --sheet build/itens.png --only item/ --cell 96    # folha ampliada
+```
+
+### Tarefas em paralelo
+
 Passe as tarefas em uma única invocação: o configuration cache as executa em paralelo. Dois `gradlew` simultâneos no mesmo projeto disputam locks.
 
 ## Onde estão os fontes reais
@@ -131,6 +144,10 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - HUD: `RegisterHudLayersEvent`, `HudLayer#render(GuiGraphicsExtractor)` e `VanillaHudLayers`. **Os antigos `RegisterGuiLayersEvent`, `LayeredDraw.Layer` e `VanillaGuiLayers` não existem.**
 - `Minecraft#screen` → `minecraft.gui.screen()`. O HUD vanilla fica em `minecraft.gui.hud`; some a altura da sua barra em `rightHeight` ou `leftHeight`.
 
+- Abrir uma tela: `minecraft.gui.setScreen(tela)`. `LocalPlayer#openItemGui` só atende o livro de escrever: um item com tela própria precisa de um gancho do cliente, como `AlmanacItem.setScreenOpener`.
+- Botão próprio: `AbstractButton#extractContents` e `onPress(InputWithModifiers)`. Texto que rola: `AbstractTextAreaWidget`, com `getInnerHeight()` e `extractContents`, já recortado e deslocado.
+- Parte de um sprite: `blitSprite(pipeline, id, larguraSprite, alturaSprite, texX, texY, x, y, largura, altura, cor)`. A opacidade é um `float` no fim da versão simples ou `ARGB.white(alfa)`.
+
 ### Itens e DataComponents
 - `ItemStackTemplate` é a versão imutável de `ItemStack`, usada em receitas, loot e codecs. Converta com `create()` e `ItemStackTemplate.fromNonEmptyStack(stack)`. As duas implementam `ItemInstance`.
 - Componentes são ligados ao `Holder` no carregamento dos dados. Para valores que dependem de registros de datapack, use `Item.Properties#delayedComponent` ou `delayedHolderComponent`.
@@ -194,6 +211,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - `NeutralMob#stopBeingAngry` também esquece quem feriu a criatura.
 - Armadura: `Item.Properties#humanoidArmor(ArmorMaterial, ArmorType)`, com um `ResourceKey<EquipmentAsset>`. O asset é gerado por uma subclasse de `EquipmentAssetProvider`.
 - `Block#getSignal` → `ownSignal(state, level, pos)`, sem direção. `getAnalogOutputSignal` ganhou a direção.
+- `EquipmentClientInfo` tem uma camada própria para filhotes (`humanoid_baby`, textura de 64×64). Use `addHumanoidLayers` ou `addMainHumanoidLayer`, que a incluem.
+- Devolver um item ao jogador: `getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`, que o derruba se não couber.
 - Um `PoiType` registrado associa sozinho os estados do bloco.
 
 ### Geração de mundo e biomas
@@ -211,6 +230,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 
 ### Datagen
 - Receitas, loot e registros de datapack são gerados em `GatherDataRegistryEntriesEvent`; tags, data maps e modelos, em `GatherDataEvent.Client`. Veja `TerraVivaDatagen`.
+- Avanços: `event.advancement(Classe::new)`, com `AdvancementSubProvider`. Convive com os avanços que `event.recipe` gera. O fundo da aba é um id sem `textures/` nem `.png`.
 - Rode `runData` depois de mudar algo em `datagen` e versione `src/generated/resources`.
 
 ### GameTests
@@ -227,6 +247,8 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 ## Testes
 
 - **JUnit** (`src/test`): lógica pura e config. Para um servidor com datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` e receba `MinecraftServer` como parâmetro. Ele não serve para interagir com o mundo.
+- `AssetIntegrityTest` falha se um bloco, item, efeito ou roupa novo ficar sem modelo, textura, receita, loot ou nome. O que não se fabrica entra em `isFound`.
+- No JUnit, os codecs do cliente funcionam depois de `ClientBootstrap.bootstrap()`, menos `BlockStateModelDispatcher.CODEC`. Os assets do jogo não estão no classpath: `AssetPack` os lê do jar.
 - **GameTest** (`src/gametest`): tudo que depende de blocos, entidades ou ticks. É um mod à parte (`terraviva_gametest`), que nunca entra no jar final. Crie métodos `static` com `@GameTest`, `@EmptyTemplate("9x5x9")` e `@TestHolder(description = "...")`; a descrição é obrigatória. `ConfigGameTests` é o modelo.
 - Para rodar só alguns GameTests, passe o seletor junto com os argumentos do plugin: `./gradlew runGameTestServer --args="@<raiz>/build/moddev/gameTestServerRunProgramArgs.txt --tests terraviva_gametest:tests/engineering_*"`. Antes de concluir, rode todos.
 - Radiadores e fogueiras reforçadas aquecem além da área do teste: use um `batch` próprio e remova-os ao final, como `EngineeringGameTests.clearAtEnd`.
@@ -236,7 +258,7 @@ Tudo aqui foi conferido nos fontes da 26.4.1. A lista não é completa.
 - O céu do teste é fechado por padrão: use `@GameTest(skyAccess = true)` no que depende dele.
 - `ExtendedGameTestHelper#blocksBetween` recebe tamanhos, não a posição final, e devolve posições **absolutas**. Para posições relativas, use `BlockPos.betweenClosedStream`.
 - **A área do teste tem paredes de barreira**, que contam como quebra-vento, e a água posta nela escorre. Fogo só se espalha com um jogador por perto.
-- Um desastre vale para o mundo inteiro: use um `batch` próprio e restaure o tempo como `DisasterGameTests.restoreWorldAtEnd`. O mod de testes zera `frequencyMultiplier`, para nenhum começar sozinho.
+- Um desastre vale para o mundo inteiro: use um `batch` próprio e restaure o tempo como `DisasterGameTests.restoreWorldAtEnd`. O mod de testes zera `frequencyMultiplier`, para nenhum começar sozinho, e desliga `giveAlmanacOnFirstJoin`, para os jogadores de teste virem de mãos vazias.
 - `helper.useBlock(pos, player, stack, direction)` pula o `useItemOn` do bloco. Use `player.setItemInHand` e `helper.useBlock(pos, player)`.
 - Em testes longos ao ar livre, um jogador em modo de sobrevivência morre de frio, calor ou sede: use o criativo se ele só precisa estar presente.
 - Um jogador de teste não sofre dano até `player.connection.markClientLoaded()`. Entre dois golpes, zere `damageCooldownTime`.

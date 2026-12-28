@@ -11,6 +11,14 @@ public enum HudAnchor implements TranslatableEnum {
     BOTTOM_LEFT,
     BOTTOM_RIGHT;
 
+    boolean isRight() {
+        return this == TOP_RIGHT || this == BOTTOM_RIGHT;
+    }
+
+    boolean isBottom() {
+        return this == BOTTOM_LEFT || this == BOTTOM_RIGHT;
+    }
+
     @Override
     public Component getTranslatedName() {
         return Component.translatable("terraviva.hud_anchor." + this.name().toLowerCase(Locale.ROOT));

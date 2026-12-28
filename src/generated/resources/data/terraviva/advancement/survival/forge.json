@@ -1,0 +1,32 @@
+{
+  "parent": "terraviva:survival/root",
+  "criteria": {
+    "forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terraviva.forge.description"
+    },
+    "icon": {
+      "id": "terraviva:forge"
+    },
+    "title": {
+      "translate": "advancements.terraviva.forge.title"
+    }
+  },
+  "requirements": [
+    [
+      "forge"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

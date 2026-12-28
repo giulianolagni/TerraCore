@@ -2,6 +2,7 @@ package com.terraviva.datagen;
 
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
+import com.terraviva.almanac.AlmanacModule;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.ecology.FloraContent;
 import com.terraviva.engineering.EngineeringContent;
@@ -51,6 +52,9 @@ final class ModRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        this.shapeless(RecipeCategory.TOOLS, AlmanacModule.ALMANAC)
+                .requires(Items.BOOK).requires(this.tag(ItemTags.COALS)).requires(this.tag(Tags.Items.SEEDS))
+                .unlockedBy("has_book", this.has(Items.BOOK)).save(this.output, id("almanac"));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIED_KELP), RecipeCategory.MISC, CookingBookCategory.MISC, FoodContent.SALT, 0.1F, 200)
                 .unlockedBy("has_dried_kelp", this.has(Items.DRIED_KELP)).save(this.output, id("salt_from_dried_kelp"));
         this.shaped(RecipeCategory.DECORATIONS, FoodContent.SALTING_BARREL)

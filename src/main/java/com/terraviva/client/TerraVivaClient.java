@@ -1,6 +1,7 @@
 package com.terraviva.client;
 
 import com.terraviva.TerraViva;
+import com.terraviva.almanac.AlmanacItem;
 import com.terraviva.datagen.TerraVivaDatagen;
 import com.terraviva.disaster.DisasterState;
 import com.terraviva.disaster.DisasterSyncPayload;
@@ -31,6 +32,7 @@ public final class TerraVivaClient {
     public TerraVivaClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
+        AlmanacItem.setScreenOpener(AlmanacScreen::open);
         SeasonalColors.register(modBus);
         TerraVivaDatagen.register(modBus);
         modBus.addListener(TerraVivaClient::registerPayloadHandlers);

@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "almanac": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:almanac"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "terraviva:gui/advancements/backgrounds/wilds",
+    "description": {
+      "translate": "advancements.terraviva.root.description"
+    },
+    "icon": {
+      "id": "terraviva:almanac"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.terraviva.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "almanac"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

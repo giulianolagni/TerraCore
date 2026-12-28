@@ -1,6 +1,7 @@
 package com.terraviva.config.section;
 
 import com.terraviva.client.HudAnchor;
+import com.terraviva.client.HydrationStyle;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Indicadores na tela. */
@@ -10,9 +11,12 @@ public final class HudConfig extends ConfigSection {
     public final ModConfigSpec.EnumValue<HudAnchor> anchor;
     public final ModConfigSpec.IntValue offsetX;
     public final ModConfigSpec.IntValue offsetY;
+    public final ModConfigSpec.BooleanValue showBackground;
     public final ModConfigSpec.BooleanValue showSeason;
     public final ModConfigSpec.BooleanValue showAmbientTemperature;
     public final ModConfigSpec.BooleanValue showBodyStatus;
+    public final ModConfigSpec.EnumValue<HydrationStyle> hydrationStyle;
+    public final ModConfigSpec.BooleanValue showInjuries;
     public final ModConfigSpec.BooleanValue showNutrition;
     public final ModConfigSpec.BooleanValue showDisasterWarnings;
 
@@ -28,14 +32,20 @@ public final class HudConfig extends ConfigSection {
                 .defineInRange("offsetX", 4, 0, 1000);
         this.offsetY = option(builder, "offsetY", "Distance from the top or bottom edge of the screen, in GUI pixels.")
                 .defineInRange("offsetY", 4, 0, 1000);
+        this.showBackground = option(builder, "showBackground", "Whether to draw a translucent background behind the indicators.")
+                .define("showBackground", true);
         this.showSeason = option(builder, "showSeason", "Whether to show the current season and day.")
                 .define("showSeason", true);
         this.showAmbientTemperature = option(builder, "showAmbientTemperature", "Whether to show the ambient temperature.")
                 .define("showAmbientTemperature", true);
         this.showBodyStatus = option(builder, "showBodyStatus", "Whether to show body temperature, shelter, smoke and thirst.")
                 .define("showBodyStatus", true);
+        this.hydrationStyle = option(builder, "hydrationStyle", "How thirst is shown: PANEL is one droplet next to the other indicators, BAR is ten droplets above the hunger bar.")
+                .defineEnum("hydrationStyle", HydrationStyle.PANEL);
+        this.showInjuries = option(builder, "showInjuries", "Whether to show fractures, bleeding and colds.")
+                .define("showInjuries", true);
         this.showNutrition = option(builder, "showNutrition", "Whether to show the nutrition groups.")
-                .define("showNutrition", true);
+                .define("showNutrition", false);
         this.showDisasterWarnings = option(builder, "showDisasterWarnings", "Whether to show disaster warnings.")
                 .define("showDisasterWarnings", true);
         builder.pop();

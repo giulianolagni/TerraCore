@@ -8,6 +8,7 @@ import com.terraviva.agriculture.Soils;
 import com.terraviva.climate.Climate;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.food.FoodContent;
+import com.terraviva.health.VitalsPayload;
 import com.terraviva.season.SeasonDate;
 import com.terraviva.season.SeasonPhase;
 import com.terraviva.season.Seasons;
@@ -254,6 +255,31 @@ public final class AgricultureGameTests {
                     .thenExecute(() -> helper.assertFalse(isGreenhouse(helper), "uma claraboia só contou como estufa"))
                     .thenSucceed();
         });
+    }
+
+    @GameTest(skyAccess = true, timeoutTicks = 400, batch = "agriculture_greenhouse_indicator")
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "Quem entra em uma estufa recebe o indicador dela, que some quando o vidro é trocado por madeira")
+    static void greenhouseReachesTheClient(DynamicTest test) {
+        test.onGameTest(helper -> {
+            buildField(helper);
+            buildGreenhouse(helper, Blocks.GLASS);
+            helper.startSequence()
+                    .thenWaitUntil(() -> assertSunlit(helper))
+                    .thenExecute(() -> {
+                        GameTestPlayer player = TestPlayers.survivalAt(helper, PLANT);
+                        helper.startSequence()
+                                .thenWaitUntil(() -> helper.assertTrue(seesGreenhouse(player), "nenhum pacote com a estufa"))
+                                .thenExecute(() -> buildGreenhouse(helper, Blocks.OAK_PLANKS))
+                                .thenWaitUntil(() -> helper.assertFalse(seesGreenhouse(player), "o indicador continuou aceso"))
+                                .thenSucceed();
+                    });
+        });
+    }
+
+    /** O pacote só é enviado quando algo muda: vale o último. */
+    private static boolean seesGreenhouse(GameTestPlayer player) {
+        return player.getOutboundPayloads(VitalsPayload.class).reduce((first, last) -> last).filter(VitalsPayload::greenhouse).isPresent();
     }
 
     private static boolean survivesFrost(ExtendedGameTestHelper helper, BlockState crop) {

@@ -4,6 +4,11 @@
       {
         "texture": "terraviva:skis"
       }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "terraviva:skis"
+      }
     ]
   }
 }

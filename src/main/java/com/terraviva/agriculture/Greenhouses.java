@@ -40,7 +40,7 @@ public final class Greenhouses {
     }
 
     /** Se a posição fica em uma estufa, reaproveitando varreduras recentes. */
-    static boolean covers(ServerLevel level, BlockPos pos) {
+    public static boolean covers(ServerLevel level, BlockPos pos) {
         return mayCover(level, pos) && CACHES.computeIfAbsent(level, key -> new Cache()).covers(level, pos);
     }
 

@@ -1,0 +1,54 @@
+{
+  "parent": "terraviva:survival/root",
+  "criteria": {
+    "golden_chanterelle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:golden_chanterelle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "medicinal_herb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:medicinal_herb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "wild_raspberry": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraviva:wild_raspberry"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terraviva.forager.description"
+    },
+    "icon": {
+      "id": "terraviva:medicinal_herb"
+    },
+    "title": {
+      "translate": "advancements.terraviva.forager.title"
+    }
+  },
+  "requirements": [
+    [
+      "medicinal_herb",
+      "wild_raspberry",
+      "golden_chanterelle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

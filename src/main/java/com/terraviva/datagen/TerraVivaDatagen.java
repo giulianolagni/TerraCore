@@ -58,6 +58,7 @@ public final class TerraVivaDatagen {
 
     private static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.recipe(ModRecipes::new)
+                .advancement(ModAdvancements::new)
                 .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK),
                         new LootTableProvider.SubProviderEntry(HarvestLoot::new, LootContextParamSets.BLOCK_INTERACT))
                 .add(Registries.DAMAGE_TYPE, context -> {
@@ -115,13 +116,10 @@ public final class TerraVivaDatagen {
         @Override
         protected void registerModels(BiConsumer<ResourceKey<EquipmentAsset>, EquipmentClientInfo> output) {
             for (var asset : List.of(DisasterContent.SNOW_BOOTS_ASSET, DisasterContent.SKIS_ASSET)) {
-                output.accept(asset, EquipmentClientInfo.builder()
-                        .addLayers(EquipmentClientInfo.LayerType.HUMANOID, new EquipmentClientInfo.Layer(asset.identifier())).build());
+                output.accept(asset, EquipmentClientInfo.builder().addMainHumanoidLayer(asset.identifier(), false).build());
             }
             for (var asset : List.of(ClothingContent.FUR_ASSET, ClothingContent.LINEN_ASSET, ClothingContent.CLIMATE_ASSET)) {
-                var layer = new EquipmentClientInfo.Layer(asset.identifier());
-                output.accept(asset, EquipmentClientInfo.builder().addLayers(EquipmentClientInfo.LayerType.HUMANOID, layer)
-                        .addLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, layer).build());
+                output.accept(asset, EquipmentClientInfo.builder().addHumanoidLayers(asset.identifier()).build());
             }
         }
     }

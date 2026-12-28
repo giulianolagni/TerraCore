@@ -1,5 +1,6 @@
 package com.terraviva.health;
 
+import com.terraviva.agriculture.Greenhouses;
 import com.terraviva.climate.Climate;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.core.Hardship;
@@ -99,9 +100,11 @@ public final class VitalsTicker {
             Thirst.update(player, surroundings, Climate.dryness(player.level(), player.blockPosition()), 1);
             Thirst.tickDamage(player, tick / SECOND);
             Diet.update(player, 1);
+            // Os olhos, como nos abrigos: os pés podem estar em um bloco que ocupa a célula.
+            monitor.greenhouse = Greenhouses.covers(player.level(), BlockPos.containing(player.getEyePosition()));
             Injuries.update(player, wetness(player), surroundings + Clothing.wornBy(player).cold(), tick / SECOND);
         }
-        monitor.sync(player, VitalsPayload.of(surroundings, BodyTemperature.of(player), shelter, Shelters.smokeExposure(player),
+        monitor.sync(player, VitalsPayload.of(surroundings, BodyTemperature.of(player), shelter, monitor.greenhouse, Shelters.smokeExposure(player),
                 Thirst.of(player), Diet.of(player)));
     }
 
@@ -151,6 +154,7 @@ public final class VitalsTicker {
         private double air;
         private long sampledAt = Long.MIN_VALUE;
         private BlockPos sampledFrom = BlockPos.ZERO;
+        private boolean greenhouse;
         private long nextSip;
         private @Nullable VitalsPayload lastSent;
 

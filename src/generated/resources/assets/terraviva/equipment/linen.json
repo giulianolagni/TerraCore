@@ -5,6 +5,11 @@
         "texture": "terraviva:linen"
       }
     ],
+    "humanoid_baby": [
+      {
+        "texture": "terraviva:linen"
+      }
+    ],
     "humanoid_leggings": [
       {
         "texture": "terraviva:linen"

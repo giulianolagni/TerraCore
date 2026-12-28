@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-/** Barra de sede: dez gotas acima da fome. */
+/** Barra de sede opcional: dez gotas acima da fome, no lugar da gota do painel. */
 final class HydrationBar {
     private static final Identifier EMPTY = TerraViva.id("hud/droplet_empty");
     private static final Identifier HALF = TerraViva.id("hud/droplet_half");
@@ -29,7 +29,8 @@ final class HydrationBar {
     static void render(GuiGraphicsExtractor graphics) {
         var config = ClientConfig.INSTANCE.hud;
         @Nullable VitalsPayload vitals = ClientVitals.get();
-        if (vitals == null || !config.isEnabled() || !config.showBodyStatus.getAsBoolean() || !hasThirst()) {
+        if (vitals == null || !config.isEnabled() || !config.showBodyStatus.getAsBoolean()
+                || config.hydrationStyle.get() != HydrationStyle.BAR || !hasThirst()) {
             return;
         }
         var hud = Minecraft.getInstance().gui.hud;
@@ -51,7 +52,7 @@ final class HydrationBar {
         hud.rightHeight += ROW_HEIGHT;
     }
 
-    private static boolean hasThirst() {
+    static boolean hasThirst() {
         var health = ServerConfig.INSTANCE.health;
         return health.isEnabled() && health.thirstRateMultiplier.getAsDouble() > 0;
     }

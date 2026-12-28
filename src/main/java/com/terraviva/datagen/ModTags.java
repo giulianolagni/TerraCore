@@ -3,6 +3,7 @@ package com.terraviva.datagen;
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.CropCalendar;
 import com.terraviva.agriculture.Greenhouses;
+import com.terraviva.almanac.AlmanacModule;
 import com.terraviva.climate.WindPush;
 import com.terraviva.core.Hardship;
 import com.terraviva.disaster.DisasterContent;
@@ -137,6 +138,7 @@ final class ModTags {
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
+            this.tag(ItemTags.BOOKSHELF_BOOKS).addAll(keys(AlmanacModule.ALMANAC.get()));
             this.tag(FoodTags.SALT).addAll(keys(FoodContent.SALT.get()));
             this.tag(FoodTags.SALTABLE).addTag(Tags.Items.FOODS_RAW_MEAT).addTag(Tags.Items.FOODS_RAW_FISH)
                     .addTag(Tags.Items.FOODS_COOKED_MEAT).addTag(Tags.Items.FOODS_COOKED_FISH);

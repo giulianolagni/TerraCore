@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [CLAUDE.md](CLAUDE.md).
 
-**Estado atual (Fase 6):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 7):** estão completos os módulos `season`, `shelter`, `thermal`, `food`, `agriculture`, `forge`, `disaster`, `engineering`, `ecology` e `health`; de `climate`, a temperatura do ar, o vento e as anomalias dos desastres. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -20,7 +20,8 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `disaster` | Previsão e execução dos eventos extremos, equipamentos de clima | `season`, `climate` |
 | `engineering` | Fogueira reforçada, forno, roda d'água, caldeira, tubos e radiadores | `season`, `climate`, `shelter`, `thermal` |
 | `ecology` | Pressão de caça, comportamento da fauna, plantas silvestres | `season`, `climate`, `agriculture` |
-| `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food` |
+| `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
+| `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
 | `command` | Comandos `/terraviva` | todos |
 | `datagen` | Receitas, loot, tags, data maps e modelos (só em `runData`) | todos |
@@ -75,8 +76,9 @@ Registrados em `NeoForgeRegistries.ATTACHMENT_TYPES`. "Persistente" usa `seriali
 | Chunk | `terraviva:soil` | Fertilidade, última cultura e início do descanso de cada terra que difere de uma recém-arada | sim | implementado |
 | Entidade de bloco | `terraviva:campfire_fuel` | Ticks de fogo da fogueira reforçada, que usa a entidade de bloco da fogueira do jogo | sim | implementado |
 | Jogador | `terraviva:cold_exposure` | Quanto falta para um resfriado, de 0 a 1 | sim | implementado |
+| Jogador | `terraviva:almanac_received` | Se já recebeu o almanaque | sim, com `copyOnDeath` | implementado |
 
-- `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` usa `copyOnDeath`.
+- `body_temperature`, `hydration` e `cold_exposure` voltam ao padrão após a morte; só `nutrition` e `almanac_received` usam `copyOnDeath`.
 - Os attachments são records imutáveis trocados com `setData`, que já marca o chunk como alterado.
 - O estado do jogador não usa `sync(...)`: ele muda em frações a cada segundo. `VitalsPayload` reúne tudo arredondado e só é enviado quando algum valor visível muda.
 
@@ -126,7 +128,7 @@ A velocidade é salva com o mundo pelo jogo. Por isso o mod a devolve a 1 quando
 
 - `SeasonalColors` registra `ColorResolver` próprios para grama, folhas e bétula. Abeto, selva, acácia e mangue não mudam. A cor avança em 96 passos por ano, e os chunks são redesenhados aos poucos.
 - `AutumnLeaves` solta folhas e alterna calmaria e rajadas de vento.
-- `StatusHud` mostra a estação, a data e o estado do corpo; `HydrationBar`, as gotas acima da fome.
+- O HUD está em "Interface".
 
 ## Corpo, abrigo e alimentos (implementado)
 
@@ -318,12 +320,41 @@ São partículas só do cliente (`client.Footprints`), nas tags `terraviva:footp
 - A tala e a bandagem não são gastas em quem não precisa. Os chás aquecem o corpo em 1 °C e zeram a exposição ao frio; o de ervas também cura o mal-estar. Só água fervida serve para fazê-los.
 - Os multiplicadores são `injurySeverityMultiplier` (fratura e sangramento), `diseaseChanceMultiplier` (resfriado) e `recoveryRateMultiplier`, e cada mal tem o próprio interruptor.
 
+## Interface (implementado)
+
+### HUD
+
+`StatusHud` decide o que mostrar, `HudPanel` desenha e `HudMath` faz as contas, sem depender da tela. O painel é uma pilha de linhas, cada uma com ícones de 16×16 e até duas linhas curtas de texto.
+
+| Linha | Quando aparece |
+|---|---|
+| Estação, dia e ano | Com o módulo `season` ligado |
+| Termômetro, com a temperatura do ar e a do corpo | Sobrevivência. O ícone segue o ar; a cor do texto do corpo, o estágio |
+| Gota, que esvazia com a hidratação | Com a sede ligada. Pulsa a partir de 30% |
+| Abrigo ventilado, vedado ou estufa; umidade; fumaça; ferimentos | Só o que vale no momento. Fumaça perigosa e ferimentos pulsam |
+| Desastre | Pulsa enquanto se aproxima e fica fixo durante o evento |
+
+- A posição vem de `anchor`, `offsetX`, `offsetY` e `scale`. O painel nunca sai da tela, e no canto superior direito desce para não cobrir os ícones de efeito do jogo.
+- `hydrationStyle` troca a gota do painel pelas dez gotas acima da fome (`HydrationBar`). `showNutrition` vem desligado.
+- Os ferimentos são lidos dos efeitos do próprio jogador, sem pacote novo.
+
+### Almanaque
+
+- `AlmanacTopic` lista as abas (estações, abrigo, forja, caldeiras, desastres e medicina) e as seções de cada uma, com um ícone. O texto fica nos idiomas, em `terraviva.almanac.<aba>.<seção>` e `.text`. Os números que a config muda não são citados.
+- `AlmanacItem` abre `client.AlmanacScreen` por uma ação que o ponto de entrada do cliente define. Um módulo desligado ganha um aviso no topo da página.
+- `season.giveAlmanacOnFirstJoin` entrega um exemplar a cada jogador na primeira entrada. Também pode ser fabricado com livro, carvão e sementes.
+- `ModAdvancements` gera uma trilha de avanços com os mesmos assuntos, em `terraviva:survival/*`.
+
+### Texturas
+
+Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Não edite os PNG: mude o script e rode-o. O resultado é sempre o mesmo, e `--check` acusa arquivos desatualizados ou sem gerador.
+
 ## Rede
 
 | Payload | Direção | Quando |
 |---|---|---|
 | `terraviva:season_sync` (**implementado**) | servidor → cliente | Login e mudança de dia, fase ou config da estação |
-| `terraviva:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, fumaça, sede ou nutrição do próprio jogador |
+| `terraviva:vitals` (**implementado**) | servidor → cliente | Mudança visível de temperatura, abrigo, estufa, fumaça, sede ou nutrição do próprio jogador |
 | `terraviva:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
 | `terraviva:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
 | `terraviva:disaster_sync` (**implementado**) | servidor → cliente | Login e quando um evento é anunciado, começa, encurta ou termina |
@@ -348,11 +379,12 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terraviva`, e os
 | `ecology` | Erva medicinal, framboesa silvestre, cantarelo dourado, ervas secas, ensopado da floresta | — |
 | `agriculture` | Composto orgânico | Aspersor |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
+| `almanac` | Almanaque do Sobrevivente | — |
 | `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
 
 - **Registros nunca dependem da config.** Ids diferentes entre cliente e servidor impedem a conexão. Um módulo desativado mantém os blocos e itens e só desliga o comportamento.
 - Valores por bloco ou item ficam em data maps, para que datapacks deem suporte a outros mods sem código. A estação de cultivo usa tags pelo mesmo motivo.
-- Receitas, loot, tags, data maps, tipos de dano, geração de mundo e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
+- Receitas, avanços, loot, tags, data maps, tipos de dano, geração de mundo e modelos são gerados por `runData` em `src/generated/resources`. Mude o código em `datagen`, nunca os JSON.
 
 | Data map | Chave | Valor |
 |---|---|---|
@@ -390,6 +422,7 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 | Tipo | Local | Cobre |
 |---|---|---|
 | JUnit | `src/test` | Fórmulas, codecs, config e traduções |
+| `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo |
 | JUnit com servidor | `src/test`, com `EphemeralTestServerProvider` | Carregamento de config, datapacks e registros |
 | GameTest | `src/gametest`, mod `terraviva_gametest` | Comportamento no mundo: blocos, entidades, ticks |
 

@@ -2,6 +2,7 @@ package com.terraviva.client;
 
 import com.terraviva.agriculture.AgricultureModule;
 import com.terraviva.agriculture.CropCalendar;
+import com.terraviva.almanac.AlmanacModule;
 import com.terraviva.config.ServerConfig;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.ecology.FloraContent;
@@ -97,6 +98,9 @@ final class ItemTooltips {
         }
         if (ServerConfig.INSTANCE.engineering.isEnabled()) {
             EngineeringContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
+        }
+        if (stack.is(AlmanacModule.ALMANAC)) {
+            addUsage(lines, AlmanacModule.ALMANAC.getId());
         }
         if (stack.is(ShelterContent.PORTABLE_TENT_ITEM)) {
             addUsage(lines, ShelterContent.PORTABLE_TENT_ITEM.getId());

@@ -2,6 +2,7 @@ package com.terraviva.datagen;
 
 import com.terraviva.TerraViva;
 import com.terraviva.agriculture.AgricultureModule;
+import com.terraviva.almanac.AlmanacModule;
 import com.terraviva.disaster.DisasterContent;
 import com.terraviva.disaster.LightningCondenserBlock;
 import com.terraviva.disaster.WeatherStationBlock;
@@ -58,6 +59,7 @@ final class ModModels extends ModelProvider {
         blocks.createTrivialBlock(FoodContent.SALTING_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
         blocks.createFurnace(FoodContent.IMPROVED_SMOKER.get(), TexturedModel.ORIENTABLE);
         createIcebox(blocks, FoodContent.ICEBOX.get());
+        flat(items, AlmanacModule.ALMANAC);
         flat(items, FoodContent.SALT);
         flat(items, FoodContent.SPOILED_FOOD);
         flat(items, HealthContent.LEATHER_CANTEEN);
