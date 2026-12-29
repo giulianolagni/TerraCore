@@ -5,7 +5,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Realismo e estações do ano: clima, abrigo, conservação de alimentos, agricultura, forja, desastres naturais, temperatura corporal, ecologia e saúde.
+Realism and seasons: climate, shelter, food preservation, farming, forging, natural disasters, body temperature, livestock, expeditions, wildlife and health. Includes a block inspector, a recipe guide and a map with waypoints.
 '''
 
 [[mixins]]

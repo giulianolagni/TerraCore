@@ -16,6 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.jspecify.annotations.Nullable;
 
 /** API do módulo térmico: temperatura corporal, roupas molhadas e seus efeitos. */
@@ -40,6 +41,7 @@ public final class BodyTemperature {
         ClothingContent.register(modBus);
         ClimateSuit.register(modBus);
         Clothing.COMPONENTS.register(modBus);
+        modBus.addListener(RegisterDataMapTypesEvent.class, event -> event.register(Clothing.INSULATION));
         LineClothingRecipe.SERIALIZERS.register(modBus);
     }
 

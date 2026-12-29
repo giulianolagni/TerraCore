@@ -165,7 +165,9 @@ Common options:
 | `hud.anchor` | `TOP_LEFT` | Screen corner for the HUD |
 | `hud.chatBehavior` | `HIDE` | What a HUD in a bottom corner does while the chat is open: `HIDE`, `RAISE` or `KEEP` |
 
-Datapacks can adjust crops, shelf life, insulation, heat sources and more through tags and data maps, listed in [ARCHITECTURE.md](ARCHITECTURE.md) (in Portuguese).
+## Datapacks and other mods
+
+Datapacks and other mods can set shelf life, nutrition groups, crop seasons, clothing insulation, heat and cold sources, recipes and more, without code. [DATAPACKS.md](DATAPACKS.md) has the full reference, with examples to copy.
 
 ## Building
 

@@ -26,12 +26,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
-/** Tela do almanaque: uma aba por assunto, à esquerda, e a página, que rola quando o texto não cabe. */
+/** Tela do almanaque: uma aba por assunto, dos dois lados, e a página, que rola quando o texto não cabe. */
 final class AlmanacScreen extends Screen {
     private static final Identifier PAGE = TerraCore.id("almanac/page");
-    private static final Identifier TAB = TerraCore.id("almanac/tab");
-    private static final Identifier TAB_HIGHLIGHTED = TerraCore.id("almanac/tab_highlighted");
-    private static final Identifier TAB_SELECTED = TerraCore.id("almanac/tab_selected");
+    private static final TabSprites LEFT_TABS = TabSprites.of("tab_left");
+    private static final TabSprites RIGHT_TABS = TabSprites.of("tab_right");
 
     private static final int MAX_PAGE_WIDTH = 290;
     private static final int MAX_PAGE_HEIGHT = 210;
@@ -65,14 +64,16 @@ final class AlmanacScreen extends Screen {
 
     @Override
     protected void init() {
-        this.pageWidth = Math.min(MAX_PAGE_WIDTH, this.width - 2 * MARGIN - TAB_SIZE + TAB_OVERLAP);
+        this.pageWidth = Math.min(MAX_PAGE_WIDTH, this.width - 2 * (MARGIN + TAB_SIZE - TAB_OVERLAP));
         this.pageHeight = Math.min(MAX_PAGE_HEIGHT, this.height - 3 * MARGIN - BUTTON_HEIGHT);
-        this.left = (this.width - this.pageWidth + TAB_SIZE - TAB_OVERLAP) / 2;
+        this.left = (this.width - this.pageWidth) / 2;
         this.top = (this.height - this.pageHeight - MARGIN - BUTTON_HEIGHT) / 2;
-        int tabY = this.top + PAGE_BORDER;
-        for (AlmanacTopic each : AlmanacTopic.values()) {
-            this.addRenderableWidget(new TopicTab(this.left - TAB_SIZE + TAB_OVERLAP, tabY, each));
-            tabY += TAB_SIZE + TAB_SPACING;
+        AlmanacTopic[] topics = AlmanacTopic.values();
+        int perSide = (topics.length + 1) / 2;
+        for (int i = 0; i < topics.length; i++) {
+            boolean isLeft = i < perSide;
+            int x = isLeft ? this.left - TAB_SIZE + TAB_OVERLAP : this.left + this.pageWidth - TAB_OVERLAP;
+            this.addRenderableWidget(new TopicTab(x, this.top + PAGE_BORDER + i % perSide * (TAB_SIZE + TAB_SPACING), topics[i], isLeft ? LEFT_TABS : RIGHT_TABS));
         }
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
                 .pos(this.left + (this.pageWidth - BUTTON_WIDTH) / 2, this.top + this.pageHeight + MARGIN).width(BUTTON_WIDTH).build());
@@ -119,13 +120,22 @@ final class AlmanacScreen extends Screen {
         }
     }
 
+    /** As abas de um lado, com os cantos arredondados para fora da página. */
+    private record TabSprites(Identifier normal, Identifier highlighted, Identifier selected) {
+        static TabSprites of(String name) {
+            return new TabSprites(TerraCore.id("almanac/" + name), TerraCore.id("almanac/" + name + "_highlighted"), TerraCore.id("almanac/" + name + "_selected"));
+        }
+    }
+
     /** Uma aba com o ícone do assunto. O nome aparece como dica e é lido pelo narrador. */
     private final class TopicTab extends AbstractButton {
         private final AlmanacTopic target;
+        private final TabSprites sprites;
 
-        TopicTab(int x, int y, AlmanacTopic target) {
+        TopicTab(int x, int y, AlmanacTopic target, TabSprites sprites) {
             super(x, y, TAB_SIZE, TAB_SIZE, target.title());
             this.target = target;
+            this.sprites = sprites;
             this.setTooltip(Tooltip.create(target.title()));
         }
 
@@ -136,7 +146,7 @@ final class AlmanacScreen extends Screen {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics) {
-            Identifier sprite = topic == this.target ? TAB_SELECTED : this.isHighlighted() ? TAB_HIGHLIGHTED : TAB;
+            Identifier sprite = topic == this.target ? this.sprites.selected : this.isHighlighted() ? this.sprites.highlighted : this.sprites.normal;
             graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             int margin = (TAB_SIZE - HudMath.ICON) / 2;
             drawIcon(graphics, this.target.icon(), this.getX() + margin, this.getY() + margin);

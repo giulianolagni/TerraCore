@@ -1,0 +1,58 @@
+{
+  "parent": "terracore:survival/barometer",
+  "criteria": {
+    "wall_calendar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:wall_calendar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "wall_thermometer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:wall_thermometer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "weathervane": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:weathervane"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.instruments.description"
+    },
+    "icon": {
+      "id": "terracore:weathervane"
+    },
+    "title": {
+      "translate": "advancements.terracore.instruments.title"
+    }
+  },
+  "requirements": [
+    [
+      "weathervane"
+    ],
+    [
+      "wall_calendar"
+    ],
+    [
+      "wall_thermometer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

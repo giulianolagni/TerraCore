@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 15):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. A Fase 14 trouxe o inspetor TerraLens e o guia de receitas TerraRecipes. A Fase 15 trouxe o Atlas, com o minimapa, o mapa do mundo e os marcadores. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 16):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. A Fase 14 trouxe o inspetor TerraLens e o guia de receitas TerraRecipes. A Fase 15 trouxe o Atlas, com o minimapa, o mapa do mundo e os marcadores. A Fase 16 abriu o mod a datapacks, com o guia [DATAPACKS.md](DATAPACKS.md), ampliou o almanaque e tornou a revisão dos textos e recursos automática. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -190,7 +190,7 @@ O ar do Nether fica sempre a `netherTemperature` (50 °C) e o do End, a `endTemp
 ### Temperatura corporal
 
 - O corpo caminha devagar até um equilíbrio (`BodyMath`). Entre 10 °C e 30 °C não há efeito, e a recuperação é três vezes mais rápida que a piora.
-- A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem das tags `terracore:clothing/*` mais o componente do forro. Estar molhado esfria.
+- A roupa aproxima o ambiente do conforto sem passar dele. O isolamento vem do data map `terracore:clothing_insulation` ou, sem valor nele, das tags `terracore:clothing/*`, e soma o componente do forro. Estar molhado esfria.
 - **Peles** dão 6 °C por peça contra o frio, o dobro do couro, e atrapalham no calor. **Linho** dá 3,5 °C por peça contra o calor.
 - **Traje climatizado:** cada peça corrige até 12,5 °C do que o isolamento comum não cobre, no frio e no calor. O gasto é medido em graus vezes segundos e sai do peitoral, que guarda 64000. No conforto não gasta nada. A carga vem de itens do data map `terracore:suit_fuel`, com um clique no inventário, ou de uma caldeira com pressão.
 - **Núcleo criogênico no traje:** entra no peitoral pela bancada (`minecraft:crafting_transmute`), que mantém carga, dano e encantamentos, e não sai mais. No calor, cada peça corrige o dobro e gasta a metade; assim, só o peitoral já basta no Nether. No frio nada muda.
@@ -240,7 +240,7 @@ O que o mod usa da versão 26.4 do jogo: a bola de gelo (`minecraft:ice_ball`), 
 ### Calendário agrícola
 
 - As tags de bloco `terracore:crops/{spring,summer,autumn,winter}` dizem em que estações cada planta cresce. São tags, e não um data map, porque uma planta pode ter várias estações e datapacks as somam sem repetir valores. A planta fora de todas cresce o ano todo.
-- `terracore:crops` lista as plantas controladas; todo `CropBlock` conta mesmo sem a tag. `terracore:crops/frost_hardy` lista as que atravessam a geada.
+- `terracore:crops` lista as plantas controladas e inclui as quatro tags de estação, então pôr uma planta em uma delas basta; todo `CropBlock` conta mesmo sem a tag. `terracore:crops/frost_hardy` lista as que atravessam a geada.
 - `CropGrowth` usa o `CropGrowEvent`. Um fator abaixo de 1 anula parte dos sorteios do jogo e um acima de 1 os repete, o que vale para qualquer planta sem conhecer a regra dela. O fator é config × época × fertilidade.
 - Fora de época a farinha de osso não funciona nem é gasta.
 - As plantas silvestres (`ecology`) entram no calendário pelas mesmas tags.
@@ -460,8 +460,8 @@ Só mostram o que os outros módulos calculam. Não tapam a chuva nem o vento: f
 
 ### Almanaque
 
-- `AlmanacTopic` lista as abas (estações, abrigo, forja, caldeiras, desastres e medicina) e as seções de cada uma, com um ícone. O texto fica nos idiomas, em `terracore.almanac.<aba>.<seção>` e `.text`. Os números que a config muda não são citados.
-- `AlmanacItem` abre `client.AlmanacScreen` por uma ação que o ponto de entrada do cliente define. Um módulo desligado ganha um aviso no topo da página.
+- `AlmanacTopic` lista as 13 abas, uma por assunto, e as seções de cada uma, com um ícone. `AlmanacScreen` as divide entre os dois lados da página, para caberem na menor janela do jogo. O texto fica nos idiomas, em `terracore.almanac.<aba>.<seção>` e `.text`. Os números que a config muda não são citados, e as teclas entram como parâmetros, para o texto mostrar as que o jogador configurou.
+- `AlmanacItem` abre `client.AlmanacScreen` por uma ação que o ponto de entrada do cliente define. Uma aba cujos módulos estão todos desligados ganha um aviso no topo da página.
 - `season.giveAlmanacOnFirstJoin` entrega um exemplar a cada jogador na primeira entrada. Também pode ser fabricado com livro, carvão e sementes.
 - `ModAdvancements` gera uma trilha de avanços com os mesmos assuntos, em `terracore:survival/*`.
 
@@ -555,6 +555,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | Data map | Chave | Valor |
 |---|---|---|
 | `terracore:thermal_block` | bloco | Graus somados ao ambiente, fumaça emitida (1 é uma fogueira) e alcance ao ar livre (5 por padrão, até 12) |
+| `terracore:clothing_insulation` | item | Graus de proteção contra o frio e o calor; substitui o das tags `terracore:clothing/*`. O mod não define nenhum |
 | `terracore:suit_fuel` | item | Carga que o item dá ao traje climatizado |
 | `terracore:block_insulation` | bloco | Isolamento de 0 a 1; sem valor, 0,35 |
 | `terracore:shelf_life` | item | Validade em dias; sem valor, não estraga, salvo as conservas |
@@ -563,6 +564,8 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `terracore:trough_feed` | item | Porções que o item põe no cocho de feno |
 | `terracore:hydration` | item | Pontos de hidratação ao consumir |
 | `terracore:soil_demand` | bloco | Fertilidade que cada colheita consome; sem valor, 5 |
+
+**Datapacks e outros mods:** o [DATAPACKS.md](DATAPACKS.md) é a referência pública, em inglês, de todos os data maps e tags. O `DatapackGuideTest` lê cada exemplo dele com os leitores do jogo e falha se um data map ou uma tag ficar de fora. Os arquivos em `src/gametest/resources/data/terracore` são o suporte de um mod fictício, conferido por `DatapackGameTests`.
 
 ## Configuração (implementado)
 
@@ -590,8 +593,9 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 | Tipo | Local | Cobre |
 |---|---|---|
 | JUnit | `src/test` | Fórmulas, codecs e config |
-| `LanguageFilesTest` | `src/test` | Os dois idiomas têm as mesmas chaves e estão traduzidos, e o código não tem texto fixo |
-| `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo |
+| `I18nIntegrityTest` | `src/test` | Os dois idiomas têm as mesmas chaves, todas usadas e traduzidas; registros, telas de config, teclas, sons, avanços, mortes e almanaque têm nome; e o código não tem texto fixo |
+| `AssetIntegrityTest` | `src/test` | Tudo o que está registrado tem modelo, textura desenhada, receita, loot e nome. As listas saem dos registros, e os JSON são lidos com os codecs do jogo. Também acusa arquivos sem uso e tags ou data maps que não carregam |
+| `DatapackGuideTest` | `src/test` | Os exemplos do DATAPACKS.md carregam, e ele cita todas as tags e data maps |
 | `SoundIntegrityTest` | `src/test` | Cada som tem definição, legenda nos dois idiomas e um `.ogg` que o jogo decodifica e repete sem estalo |
 | JUnit com servidor | `src/test`, com `EphemeralTestServerProvider` | Carregamento de config, datapacks e registros |
 | GameTest | `src/gametest`, mod `terracore_gametest` | Comportamento no mundo: blocos, entidades, ticks |

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "terracore_gametest:scarf",
+    "terracore_gametest:parka",
+    {
+      "id": "missingmod:sweater",
+      "required": false
+    }
+  ]
+}

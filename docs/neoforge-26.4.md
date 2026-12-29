@@ -59,6 +59,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `minecraft.gui.pushScreenLayer(screen)` opens a screen over a container without closing its menu; `popScreenLayer()` returns to it. `ScreenEvent.Closing` does not fire for either.
 - `KeyMapping` takes a `KeyMapping.Category`, a record with an `Identifier` whose name is `key.category.<namespace>.<path>`. Register it with `RegisterKeyMappingsEvent#registerCategory`.
 - In the config screen, an `IntValue` whose range spans less than 256 is a slider; a `DoubleValue` is a text box.
+- The Mods screen reads the mod description from the key `neoforge.screen.mods.info.description.<modid>`, and falls back to `neoforge.mods.toml`.
 - `AbstractWidget#visible` is protected, and `isHighlighted()` replaces `isHoveredOrFocused()`.
 - Mouse buttons start at 1: left is 1, middle 2 and right 3. Use `event.isLeftMouse()` and the like instead of numbers.
 - Text that may not fit: `graphics.textRenderer().acceptScrolling(text, centerX, left, right, top, bottom)` scrolls it like a button label.
@@ -104,6 +105,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - A `DeferredRegister` filled by static fields must be attached to the bus by its own class. A method reference (`Class::method`) does not initialize the class, and registration then fails after `RegisterEvent`.
 - `new ItemStack(deferredItem)` is ambiguous: pass `deferredItem.get()`.
 - Blocks have no `codec()` or `MapCodec` anymore: a subclass needs only its constructor.
+- A tag file with one unknown ID is discarded whole, with only a log message, unless the entry has `"required": false`. A data map skips just the unknown entry.
 - `BlockBehaviour.Properties.ofFullCopy` also copies the original's loot table and name, if it set them.
 - Deep Freeze IDs: the Frostbite (`minecraft:frostbite`) drops `minecraft:ice_ball`; the `minecraft:ice_caves` biome has `minecraft:icicle`, `minecraft:packed_ice` and `minecraft:calcite`. `minecraft:brittle_ice` needs Silk Touch.
 - Fluids: a single `Fluid` instance represents both source and flow.

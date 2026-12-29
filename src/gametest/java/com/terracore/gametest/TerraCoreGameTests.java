@@ -26,6 +26,7 @@ public final class TerraCoreGameTests {
                 .build()
                 .create()
                 .init(modBus, container);
+        OtherModContent.register(modBus);
         // O servidor de testes percorre dias inteiros: sem isto, um desastre natural começaria no meio de outros testes.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             ServerConfig.INSTANCE.disaster.frequencyMultiplier.set(0.0);

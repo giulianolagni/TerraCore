@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Uma planta pode estar em várias tags. A que não está em nenhuma, como a de outro mod sem suporte, cresce o ano todo.
  */
 public final class CropCalendar {
-    /** Plantas que o módulo de agricultura controla. Todo {@link CropBlock} também conta, mesmo fora da tag. */
+    /** Plantas que o módulo de agricultura controla, com as das estações. Todo {@link CropBlock} também conta, mesmo fora da tag. */
     public static final TagKey<Block> CROPS = tag("crops");
     /** Plantas que atravessam a geada. */
     public static final TagKey<Block> FROST_HARDY = tag("crops/frost_hardy");

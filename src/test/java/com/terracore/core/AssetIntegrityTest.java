@@ -25,9 +25,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.renderer.block.dispatch.Variant;
@@ -46,11 +48,13 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.neoforge.registries.RegistryManager;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -268,28 +272,110 @@ class AssetIntegrityTest {
         });
     }
 
-    /** O cliente busca estes sprites pelo nome, montado no código. */
+    /** O cliente busca estes sprites pelo nome, montado no código. Um que ninguém busca também é um erro. */
     @Test
     void spritesUsedByCodeExist() {
+        Set<String> used = new TreeSet<>();
+        BiConsumer<String, Integer> square = (texture, side) -> {
+            assertSize(texture, side, side);
+            used.add(texture + ".png");
+        };
         List<String> hud = new ArrayList<>(List.of("thermometer_freezing", "thermometer_cold", "thermometer_mild", "thermometer_warm", "thermometer_hot",
                 "water_empty", "water_full", "nutrition", "greenhouse", "shelter_vented", "shelter_sealed", "wet", "smoke",
                 "fracture", "bleeding", "common_cold"));
         Stream.of(Season.values()).forEach(season -> hud.add("season_" + season.name().toLowerCase(Locale.ROOT)));
         Stream.of(DisasterType.values()).forEach(type -> hud.add(type.getSerializedName()));
-        forEach(hud, name -> assertSize("gui/sprites/hud/" + name, 16, 16));
-        forEach(List.of("droplet_empty", "droplet_half", "droplet_full"), name -> assertSize("gui/sprites/hud/" + name, 9, 9));
-        forEach(List.of("page", "tab", "tab_highlighted", "tab_selected"),
-                name -> assertTrue(pack.exists("assets/terracore/textures/gui/sprites/almanac/" + name + ".png"), name));
-        forEach(List.of("footprint_boot", "footprint_paw", "breath"),
-                name -> assertTrue(pack.exists("assets/terracore/textures/particle/" + name + ".png"), name));
-        forEach(List.of("frost_vignette", "heat_vignette"), name -> assertSize("misc/" + name, 256, 144));
+        forEach(hud, name -> square.accept("gui/sprites/hud/" + name, 16));
+        forEach(List.of("droplet_empty", "droplet_half", "droplet_full"), name -> square.accept("gui/sprites/hud/" + name, 9));
+        square.accept("gui/sprites/almanac/page", 64);
+        forEach(List.of("tab_left", "tab_right"), side -> forEach(List.of("", "_highlighted", "_selected"),
+                state -> square.accept("gui/sprites/almanac/" + side + state, 24)));
+        forEach(List.of(AlmanacTopic.values()), topic -> Stream.concat(Stream.of(topic.icon()), topic.sections().stream().map(AlmanacTopic.Section::icon))
+                .forEach(icon -> {
+                    if (icon instanceof AlmanacTopic.SpriteIcon sprite) {
+                        square.accept("gui/sprites/" + sprite.sprite().getPath(), 16);
+                    }
+                }));
+        forEach(List.of("footprint_boot", "footprint_paw", "breath"), name -> {
+            assertTrue(pack.exists("assets/terracore/textures/particle/" + name + ".png"), name);
+            used.add("particle/" + name + ".png");
+        });
+        forEach(List.of("frost_vignette", "heat_vignette"), name -> {
+            assertSize("misc/" + name, 256, 144);
+            used.add("misc/" + name + ".png");
+        });
         forEach(List.of("badge", "player_arrow", "wind_arrow", "weather_clear", "weather_night", "weather_cloudy", "weather_rain", "weather_snow",
                 "weather_storm", "action_shown", "action_hidden", "action_edit", "action_share", "action_delete"),
-                name -> assertSize("gui/sprites/map/" + name, 16, 16));
-        forEach(List.of(WaypointIcon.values()), icon -> assertSize("gui/sprites/" + icon.sprite().getPath(), 16, 16));
+                name -> square.accept("gui/sprites/map/" + name, 16));
+        forEach(List.of(WaypointIcon.values()), icon -> square.accept("gui/sprites/" + icon.sprite().getPath(), 16));
         assertSize("entity/weathervane", 32, 16);
         assertSize("entity/cargo_sled", 112, 64);
         assertSize("gui/container/preparation", 176, 166);
+        used.addAll(List.of("entity/weathervane.png", "entity/cargo_sled.png", "gui/container/preparation.png", "gui/advancements/backgrounds/wilds.png"));
+        // Os outros testes cuidam dos blocos, dos itens, dos efeitos e das roupas.
+        Set<String> drawn = new TreeSet<>(AssetPack.list("assets/terracore/textures", ".png"));
+        drawn.removeIf(file -> Stream.of("block/", "item/", "mob_effect/", "entity/equipment/").anyMatch(file::startsWith));
+        assertEquals(drawn, used);
+    }
+
+    private static Set<String> namesOf(Registry<?> registry) {
+        return registry.keySet().stream().filter(id -> id.getNamespace().equals(TerraCore.MOD_ID)).map(id -> id.getPath() + ".json")
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /** O inverso dos outros testes: nenhum arquivo ficou para trás de algo que mudou de nome ou saiu do mod. */
+    @Test
+    void noFileIsOrphaned() {
+        assertEquals(namesOf(BuiltInRegistries.BLOCK), new TreeSet<>(AssetPack.list("assets/terracore/blockstates", ".json")));
+        assertEquals(namesOf(BuiltInRegistries.ITEM), new TreeSet<>(AssetPack.list("assets/terracore/items", ".json")));
+        assertEquals(namesOf(BuiltInRegistries.MOB_EFFECT), new TreeSet<>(AssetPack.list("assets/terracore/textures/mob_effect", ".png").stream()
+                .map(file -> file.replace(".png", ".json")).toList()));
+        Set<String> models = new TreeSet<>();
+        Stream.concat(ours(BuiltInRegistries.BLOCK).stream().map(AssetIntegrityTest::blockModels), ours(BuiltInRegistries.ITEM).stream().map(AssetIntegrityTest::itemModels))
+                .flatMap(Set::stream).forEach(model -> pack.familyOf(model).forEach(id -> models.add(id.getPath() + ".json")));
+        assertEquals(models, new TreeSet<>(AssetPack.list("assets/terracore/models", ".json")));
+    }
+
+    /** Uma tag com uma entrada que não existe é descartada inteira pelo jogo, só com um aviso no log. */
+    @Test
+    void tagsLoad(MinecraftServer server) {
+        assertTagsLoad(server, Registries.BLOCK);
+        assertTagsLoad(server, Registries.ITEM);
+        assertTagsLoad(server, Registries.ENTITY_TYPE);
+        assertTagsLoad(server, Registries.DAMAGE_TYPE);
+        assertTagsLoad(server, Registries.BIOME);
+    }
+
+    private static <T> void assertTagsLoad(MinecraftServer server, ResourceKey<Registry<T>> registry) {
+        Registry<T> entries = server.registryAccess().lookupOrThrow(registry);
+        for (String namespace : List.of("terracore", "minecraft", "c")) {
+            String folder = "data/" + namespace + "/" + Registries.tagsDirPath(registry);
+            if (!AssetPack.hasFolder(folder)) {
+                continue;
+            }
+            forEach(AssetPack.list(folder, ".json"), file -> {
+                var tag = TagKey.create(registry, Identifier.fromNamespaceAndPath(namespace, file.substring(0, file.length() - ".json".length())));
+                var loaded = entries.get(tag);
+                assertTrue(loaded.isPresent(), tag + " não carregou");
+                boolean empty = pack.json(folder + "/" + file).getAsJsonArray("values").isEmpty();
+                assertEquals(empty, loaded.get().size() == 0, tag.toString());
+            });
+        }
+    }
+
+    @Test
+    void dataMapsLoad(MinecraftServer server) {
+        assertDataMapsLoad(server, Registries.BLOCK);
+        assertDataMapsLoad(server, Registries.ITEM);
+    }
+
+    private static <T> void assertDataMapsLoad(MinecraftServer server, ResourceKey<Registry<T>> registry) {
+        String folder = "data/terracore/data_maps/" + registry.identifier().getPath();
+        forEach(AssetPack.list(folder, ".json"), file -> {
+            var type = RegistryManager.getDataMap(registry, TerraCore.id(file.substring(0, file.length() - ".json".length())));
+            assertNotNull(type, file + " não é de um data map registrado");
+            assertFalse(server.registryAccess().lookupOrThrow(registry).getDataMap(type).isEmpty(), file + " não carregou");
+        });
     }
 
     @Test

@@ -2697,21 +2697,83 @@ def preparation_screen(t: Texture) -> None:
         t.fill(90 + step, 22 + step, 91 + step, 37 - step, "stone", 2.5)
 
 
-def almanac_tab(ramp: str, tone: float) -> Painter:
+def almanac_tab(ramp: str, tone: float, outer: int) -> Painter:
+    """Aba da página. outer é a coluna de fora, em que os cantos são arredondados."""
+
     def paint(t: Texture) -> None:
         t.fill(0, 0, 24, 24, ramp, lambda x, y: tone + t.noise(0.15))
         t.frame(0, 0, 24, 24, "leaf", 1.2)
         t.fill(1, 1, 23, 2, ramp, tone + 0.8)
         t.fill(1, 1, 2, 23, ramp, tone + 0.5)
-        for x, y in ((0, 0), (0, 23)):
-            t.clear(x, y, x + 1, y + 1)
+        for y in (0, 23):
+            t.clear(outer, y, outer + 1, y + 1)
 
     return paint
 
 
-for state, (ramp, tone) in {"tab": ("paper", 1.0), "tab_highlighted": ("paper", 1.7), "tab_selected": ("paper", 2.5)}.items():
-    texture("gui/sprites/almanac/" + state, 24, 24)(almanac_tab(ramp, tone))
-    nine_slice("gui/sprites/almanac/" + state, 24, 24, 4)
+for side, outer in {"tab_left": 0, "tab_right": 23}.items():
+    for state, tone in {"": 1.0, "_highlighted": 1.7, "_selected": 2.5}.items():
+        texture("gui/sprites/almanac/" + side + state, 24, 24)(almanac_tab("paper", tone, outer))
+        nine_slice("gui/sprites/almanac/" + side + state, 24, 24, 4)
+
+# Ícones das abas e seções que não têm um item próprio.
+
+sprite("gui/sprites/almanac/icon_recipes", "a=darkwood0 b=leaf0 c=leaf2 d=paper1 e=paper3 f=paper4 g=wood1 h=wood3 i=gold2 j=blood2", """
+    ................
+    .aaaaaa..aaaaaa.
+    abeeeeeaaeeeeeba
+    abeffffddffffeba
+    abegggeddeeeeeba
+    abeghgeddeiieeba
+    abegggeddeiieeba
+    abeeeeeddeeeeeba
+    abegggeddejjjeba
+    abeghgeddejjjeba
+    abegggeddeeeeeba
+    abeeeeeddeeeeeba
+    abdddddaadddddba
+    abccccccccccccba
+    .aaaaaaaaaaaaaa.
+    ................
+    """)
+
+sprite("gui/sprites/almanac/icon_lens", "a=darkwood0 b=copper1 c=copper3 d=glass2 e=glass3 f=glass4 g=wood1 h=wood3", """
+    ................
+    ....aaaaa.......
+    ..aacccccaa.....
+    .accdddddbba....
+    .acdffeedeba....
+    acdffeeeddeba...
+    acdfeeeedddba...
+    acdeeeedddeba...
+    acdeeedddeeba...
+    acddeddddeeba...
+    .abdddddeeba....
+    .abbdeeeebba....
+    ..aabbbbbahga...
+    ....aaaaa.ahga..
+    ...........ahga.
+    ............aa..
+    """)
+
+sprite("gui/sprites/almanac/icon_datapacks", "a=darkwood0 b=wood1 c=wood2 d=wood3 e=wood4 f=paper2 g=paper4 h=water2 i=leaf3 j=gold2", """
+    ................
+    .....aaaaaa.....
+    ....agggggfa....
+    ....aghhggfa....
+    ....aggggjfa....
+    ....agiiggfa....
+    .aaaaggggjfaaaa.
+    .aeeaghhggfaeda.
+    .aedaaaaaaaadca.
+    .aeddddddddddca.
+    .addcccaacccdca.
+    .addccajjaccdba.
+    .addcccaacccdba.
+    .accccccccccbba.
+    .aaaaaaaaaaaaaa.
+    ................
+    """)
 
 
 @texture("gui/advancements/backgrounds/wilds")

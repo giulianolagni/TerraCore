@@ -1,0 +1,9 @@
+{
+  "values": [
+    "terracore_gametest:cabbage",
+    {
+      "id": "missingmod:winter_cabbage",
+      "required": false
+    }
+  ]
+}

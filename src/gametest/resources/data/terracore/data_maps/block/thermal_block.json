@@ -1,0 +1,11 @@
+{
+  "values": {
+    "terracore_gametest:heater": {
+      "heat": 14,
+      "radius": 8
+    },
+    "terracore_gametest:cooler": {
+      "heat": -4
+    }
+  }
+}

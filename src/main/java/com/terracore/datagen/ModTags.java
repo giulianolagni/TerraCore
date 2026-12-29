@@ -127,6 +127,10 @@ final class ModTags {
         private void addCrops() {
             this.tag(CropCalendar.CROPS).addTag(BlockTags.CROPS).addAll(keys(Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM,
                     Blocks.SWEET_BERRY_BUSH, Blocks.SUGAR_CANE, Blocks.COCOA, Blocks.NETHER_WART)).addAll(plants());
+            // Pôr uma planta em uma estação basta para o módulo cuidar dela, mesmo que não seja um CropBlock.
+            for (Season season : Season.values()) {
+                this.tag(CropCalendar.CROPS).addTag(CropCalendar.fertileIn(season));
+            }
             this.tag(CropCalendar.fertileIn(Season.SPRING)).addAll(keys(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS,
                     Blocks.PITCHER_CROP, Blocks.SUGAR_CANE, FloraContent.MEDICINAL_HERB.get()));
             this.tag(CropCalendar.fertileIn(Season.SUMMER)).addAll(keys(Blocks.WHEAT, Blocks.MELON_STEM, Blocks.ATTACHED_MELON_STEM,

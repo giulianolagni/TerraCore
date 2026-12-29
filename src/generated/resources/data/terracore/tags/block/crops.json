@@ -9,6 +9,10 @@
     "minecraft:nether_wart",
     "terracore:medicinal_herb",
     "terracore:wild_raspberry",
-    "terracore:golden_chanterelle"
+    "terracore:golden_chanterelle",
+    "#terracore:crops/spring",
+    "#terracore:crops/summer",
+    "#terracore:crops/autumn",
+    "#terracore:crops/winter"
   ]
 }
