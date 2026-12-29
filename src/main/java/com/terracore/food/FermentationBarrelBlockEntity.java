@@ -18,6 +18,12 @@ public final class FermentationBarrelBlockEntity extends PreparationBlockEntity 
     }
 
     @Override
+    protected long ticksFor(int work) {
+        double speed = ServerConfig.INSTANCE.food.fermentationSpeedMultiplier.getAsDouble();
+        return speed > 0 ? (long) Math.ceil(work / speed) : Process.STOPPED;
+    }
+
+    @Override
     protected PreparationStatus conditionsFor(PreparationMethod method, ServerLevel level, BlockPos pos) {
         return PreparationStatus.WORKING;
     }

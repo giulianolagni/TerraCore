@@ -39,7 +39,8 @@ class LanguageFilesTest {
 
     /** Textos iguais nos dois idiomas de propósito: siglas, unidades e palavras que o português também usa. */
     private static final Set<String> SAME_IN_BOTH = Set.of("terracore.configuration.hud", "terracore.metal.heat", "terracore.forecast.hours",
-            "terracore.forecast.days", "terracore.barometer.reading", "commands.terracore.disaster.list.entry");
+            "terracore.forecast.days", "terracore.barometer.reading", "commands.terracore.disaster.list.entry", "terracore.duration.seconds",
+            "terracore.duration.minutes", "terracore.duration.days", "key.category.terracore.main");
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?[sd%]");
     private static final Pattern WORD = Pattern.compile("\\p{L}+");
@@ -51,7 +52,7 @@ class LanguageFilesTest {
     private static final Pattern LITERAL = Pattern.compile("Component\\s*\\.\\s*(?:literal|nullToEmpty)\\(\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|[^\"])");
     private static final Pattern APPENDED_TEXT = Pattern.compile("\\.append\\((\"(?:[^\"\\\\]|\\\\.)*\")\\)");
     private static final Pattern KEY = Pattern.compile(
-            "\"((?:terracore|(?:commands|block|item|effect|death\\.attack|advancements)\\.terracore)\\.[A-Za-z0-9_.]+)\"");
+            "\"((?:terracore|(?:commands|block|item|effect|key|death\\.attack|advancements)\\.terracore)\\.[A-Za-z0-9_.]+)\"");
 
     private static Path file(String language) {
         String name = "/assets/terracore/lang/" + language + ".json";

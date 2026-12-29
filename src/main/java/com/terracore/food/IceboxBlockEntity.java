@@ -80,6 +80,11 @@ public final class IceboxBlockEntity extends PreservationBlockEntity {
         this.setChanged();
     }
 
+    /** Tempo de frio que resta, somando a unidade em uso e o gelo guardado. Não se aplica com o núcleo criogênico. */
+    public long coldTicks() {
+        return this.reserve + this.getItems().stream().mapToLong(stack -> coolingTicks(stack) * stack.getCount()).sum();
+    }
+
     private void refreshFood(ServerLevel level, BlockPos pos, long now, boolean cold, long exposed) {
         FoodStorage.Place place = FoodStorage.placeAt(level, pos);
         // Com o benefício zerado na config, o gelo também não conserva.
@@ -97,7 +102,8 @@ public final class IceboxBlockEntity extends PreservationBlockEntity {
         FoodStorage.refresh(this, paused ? FoodStorage.Place.FROZEN : place, now);
     }
 
-    private static long coolingTicks(ItemStack stack) {
+    /** Por quanto tempo um item mantém a caixa fria, ou zero se ele não é gelo. */
+    public static long coolingTicks(ItemStack stack) {
         @Nullable Float days = stack.isEmpty() ? null : stack.typeHolder().getData(COOLANT);
         return days == null ? 0 : (long) (days * TICKS_PER_DAY);
     }

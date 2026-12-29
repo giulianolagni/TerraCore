@@ -22,6 +22,11 @@ public record Sharpness(int edge) {
         return stack.getOrDefault(ForgeContent.SHARPNESS.get(), NONE);
     }
 
+    /** O fio máximo que o rebolo dá à peça. */
+    public static Sharpness full(ItemStack stack) {
+        return new Sharpness(ForgeMath.edgeCapacity(stack.getMaxDamage()));
+    }
+
     /** Fio restante, de 0 a 1. */
     public static double remaining(ItemStack stack) {
         return Math.clamp((double) of(stack).edge / ForgeMath.edgeCapacity(stack.getMaxDamage()), 0, 1);

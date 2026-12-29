@@ -1,6 +1,7 @@
 package com.terracore.food;
 
 import com.terracore.config.ServerConfig;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /** Inventário comum aos blocos de conservação. Alimento e insumo (sal, lenha ou gelo) dividem os mesmos espaços. */
 public abstract class PreservationBlockEntity extends BaseContainerBlockEntity {
@@ -34,6 +36,16 @@ public abstract class PreservationBlockEntity extends BaseContainerBlockEntity {
 
     /** Trata os alimentos. Chamado a cada tick, só com o módulo ativado. */
     protected abstract void preserve(ServerLevel level, BlockPos pos, BlockState state);
+
+    /** O trabalho em andamento, ou nulo se o bloco só guarda ou não tem o que fazer. */
+    public @Nullable Process process(ServerLevel level) {
+        return null;
+    }
+
+    /** Quantos itens atendem ao filtro, somando as pilhas. */
+    final int count(Predicate<ItemStack> filter) {
+        return this.items.stream().filter(filter).mapToInt(ItemStack::getCount).sum();
+    }
 
     /**
      * Troca {@code count} itens de um espaço pelo resultado, que se junta a uma pilha igual ou ocupa um espaço livre.

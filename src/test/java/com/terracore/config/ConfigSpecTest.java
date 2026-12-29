@@ -38,7 +38,7 @@ class ConfigSpecTest {
             "forge", "disaster", "thermal", "engineering", "ecology", "health", "livestock", "village", "expedition");
     /** Regras que não pertencem a um módulo, sem toggle nem multiplicador. */
     private static final String GENERAL_SECTION = "server";
-    private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual");
+    private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual", "lens", "recipes");
 
     @Test
     void everyModuleHasItsSection() {

@@ -2,7 +2,7 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 13):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 14):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. A Fase 14 trouxe o inspetor TerraLens e o guia de receitas TerraRecipes. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
@@ -25,6 +25,8 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `village` | Abrigo dos aldeões nos desastres, trocas da estação, Guardião do Inverno | `season`, `climate`, `disaster` |
 | `instrument` | Catavento, calendário e termômetro de parede | `season`, `climate`, `shelter`, `thermal`, `disaster` |
 | `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
+| `lens` | TerraLens: o que o servidor responde a quem olha para um bloco ou uma criatura | os módulos que descreve |
+| `guide` | TerraRecipes: índice de receitas, busca, favoritos, preenchimento da bancada | os módulos que descreve |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
 | `command` | Comandos `/terracore` | todos |
@@ -462,6 +464,24 @@ Só mostram o que os outros módulos calculam. Não tapam a chuva nem o vento: f
 - `season.giveAlmanacOnFirstJoin` entrega um exemplar a cada jogador na primeira entrada. Também pode ser fabricado com livro, carvão e sementes.
 - `ModAdvancements` gera uma trilha de avanços com os mesmos assuntos, em `terracore:survival/*`.
 
+### TerraLens (inspetor)
+
+- `LensHud` descobre o alvo pela mira e monta o painel; `LensPanel` desenha e `LensMath` faz as contas. É uma camada registrada em `RegisterHudLayersEvent`, sem mixin de renderização, para conviver com Sodium e Iris. Abaixo das barras de chefe ele desce para não cobri-las.
+- O cliente já sabe o nome, o mod, a ferramenta (`HarvestTool`, pelas tags do jogo), o andamento da quebra, o redstone (`RedstoneReading`), a vida e a armadura. O resto é pedido com `lens_request`: ao trocar de alvo, no máximo a cada 3 ticks, e a cada 10 enquanto o jogador olha para o mesmo lugar. O servidor não guarda quem olha para o quê.
+- `LensModule` confere o alcance e a frequência antes de responder. `BlockInspector` e `EntityInspector` escrevem as linhas (`LensLine`), já com os textos traduzíveis e a barra opcional. Um módulo desligado, um recipiente trancado e uma criatura invisível não revelam nada.
+- Para um bloco novo aparecer, acrescente a leitura em `BlockInspector`, usando a API pública do módulo dele.
+
+### TerraRecipes (guia de receitas)
+
+- **O cliente não conhece as receitas.** `GuideBuilder` monta o índice no servidor: as do jogo e de outros mods vêm de `Recipe#display()`, e as mecânicas do mod, das mesmas tags, data maps e constantes que o jogo usa (`FoodGuide`, `ForgeGuide`, `CropGuide`). Um módulo desligado não gera páginas, e uma receita quebrada de outro mod é pulada.
+- `GuideSync` envia o índice em `OnDatapackSyncEvent`, ao entrar e a cada `/reload`. Ele é montado uma vez e guardado em bytes. `GuideCodec` escreve cada lista de alternativas, como "qualquer tábua", uma vez só, e `RecipeIndexPayload` divide o total em pedaços que `GuideReceiver` junta.
+- As páginas já vêm com os itens no lugar das tags, porque o índice chega ao cliente antes delas.
+- `GuidePanel` põe a lista de itens e os favoritos ao lado de qualquer inventário, só com os eventos `ScreenEvent`. `GuideScreen` é uma camada sobre o inventário, que continua aberto no servidor. As contas ficam em `GuideLayout` e `GuidePages`.
+- `GuideSearch` ignora acentos e maiúsculas, no idioma do jogo, e entende `@mod` e `#tag`. Os favoritos ficam em `config/terracore-bookmarks.json`.
+- **O botão `+` só pede.** `RecipeTransfer` confere a janela, a distância, a receita, o tamanho da grade e os ingredientes, e preenche pelo mesmo caminho do livro de receitas do jogo. Uma receita especial não se transfere.
+- `CheatMode` entrega itens da lista a quem está no criativo ou é operador, só com `server.recipeGuideCheatMode`, que vem desligado. Cada entrega vai para o log.
+- As duas ferramentas se desligam se um mod parecido estiver instalado (`OtherMods`), salvo se a config disser o contrário.
+
 ### Texturas
 
 Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Não edite os PNG: mude o script e rode-o. O resultado é sempre o mesmo, e `--check` acusa arquivos desatualizados ou sem gerador.
@@ -475,6 +495,11 @@ Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Nã
 | `terracore:spoilage_clock` (**implementado**) | servidor → cliente | Login e a cada 10 segundos, para as dicas de validade |
 | `terracore:drink_water` (**implementado**) | cliente → servidor | Agachado e de mão vazia, clique na água |
 | `terracore:disaster_sync` (**implementado**) | servidor → cliente | Login e quando um evento é anunciado, começa, encurta ou termina |
+| `terracore:lens_request` (**implementado**) | cliente → servidor | Enquanto o jogador olha para um bloco ou uma criatura |
+| `terracore:lens_data` (**implementado**) | servidor → cliente | Resposta a cada `lens_request`, com o alvo |
+| `terracore:recipe_index` (**implementado**) | servidor → cliente | Login e `/reload`, em um ou mais pedaços |
+| `terracore:transfer_recipe` (**implementado**) | cliente → servidor | Botão `+` da tela de receitas |
+| `terracore:cheat_item` (**implementado**) | cliente → servidor | Clique na lista com o modo de pegar itens ligado |
 
 - Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraCoreNetwork`. Mude a versão a cada quebra de formato.
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
@@ -523,7 +548,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
 | `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village`, `expedition` |
-| `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual` |
+| `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual`, `lens`, `recipes` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`. A exceção é `server` (`GeneralConfig`), que não é um módulo.

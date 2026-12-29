@@ -55,6 +55,9 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - Part of a sprite: `blitSprite(pipeline, id, spriteWidth, spriteHeight, texX, texY, x, y, width, height, color)`. Opacity is a trailing `float` in the simple overload, or `ARGB.white(alpha)`.
 
 - Full-screen overlay below the HUD: register the layer above `VanillaHudLayers.CAMERA_OVERLAYS` and draw it with `graphics.blit(pipeline, texture, 0, 0, 0, 0, width, height, width, height, ARGB.white(alpha))`.
+- Widgets on another mod's or the game's screen: `ScreenEvent.Init.Post#addListener`, and `ScreenEvent.Render.Foreground` to draw. In a container, cancel both `MouseButtonPressed.Pre` and `MouseButtonReleased.Pre`, or the release outside the inventory drops the held item.
+- `minecraft.gui.pushScreenLayer(screen)` opens a screen over a container without closing its menu; `popScreenLayer()` returns to it. `ScreenEvent.Closing` does not fire for either.
+- `KeyMapping` takes a `KeyMapping.Category`, a record with an `Identifier` whose name is `key.category.<namespace>.<path>`. Register it with `RegisterKeyMappingsEvent#registerCategory`.
 - In the config screen, an `IntValue` whose range spans less than 256 is a slider; a `DoubleValue` is a text box.
 
 ## Block entity renderers and sounds
@@ -113,6 +116,9 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 
 - `SpecialRecipeBuilder.special(() -> recipe).save(output, id)` writes any `Recipe`, including custom types. A custom type returns `isSpecial() = true` and `PlacementInfo.NOT_PLACEABLE` to stay out of the recipe book.
 - `TransmuteRecipeBuilder` upgrades an item and keeps its components: the `ItemStackTemplate` result is applied over them. It does not match when the result would equal the input, so an upgrade cannot be applied twice.
+- The client does not receive recipes, only what the recipe book shows. The server resolves any recipe to items with `Recipe#display()` and `SlotDisplay#resolveForStacks(SlotDisplayContext.fromLevel(level))`.
+- Send custom recipe data in `OnDatapackSyncEvent`: it fires on login, with a player, and on `/reload`, without one. On `/reload` it fires before the tags packet.
+- `AbstractCraftingMenu#handlePlacement` empties the grid when an ingredient is missing. Check with `StackedItemContents#canCraft` first.
 - `RecipeManager.createCheck(type)` caches the last match for a block entity.
 
 ## Networking
@@ -189,7 +195,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 
 ## JUnit
 
-- For a server with datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` and take `MinecraftServer` as a parameter. It cannot interact with the world.
+- For a server with datapacks, use `@ExtendWith(EphemeralTestServerProvider.class)` and take `MinecraftServer` as a parameter. It has no levels: `server.overworld()` is null.
 - Client codecs work after `ClientBootstrap.bootstrap()`, except `BlockStateModelDispatcher.CODEC`. Game assets are not on the classpath: `AssetPack` reads them from the jar.
 - In `AssetIntegrityTest`, items that cannot be crafted go in `isFound`.
 
@@ -214,6 +220,7 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - A test player takes no damage until `player.connection.markClientLoaded()`. Between two hits, reset `damageCooldownTime`.
 - To simulate finishing a meal, use `EventHooks.onItemUseFinish(entity, stack, 0, result)`.
 - Trigger random ticks with `state.randomTick(level, pos, random)` instead of waiting. Light is computed on another thread while the test server runs flat out: wait for it with `thenWaitUntil`, not a fixed number of ticks.
+- To test a client → server payload through its registered handler: `player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(payload))`.
 - `helper.assertValueEqual` with a null value throws `NullPointerException` and takes down the whole server. For components that may be missing, use `assertTrue`.
 
 ## Running a dedicated server

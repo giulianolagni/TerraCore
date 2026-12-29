@@ -47,7 +47,7 @@ public final class WeatherStationBlock extends BaseEntityBlock {
     }
 
     /** Se a estação enxerga o céu e há o que prever nesta dimensão. */
-    private static boolean works(Level level, BlockPos pos) {
+    public static boolean works(Level level, BlockPos pos) {
         return ServerConfig.INSTANCE.disaster.isEnabled() && Seasons.hasSeasons(level) && Climate.isUnderOpenSky(level, pos.above());
     }
 

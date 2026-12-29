@@ -4,6 +4,8 @@ A realism and seasons mod for **Minecraft Java Edition 26.4.1** on **NeoForge**.
 
 The year has four seasons that change the climate, day length, crops and wildlife. Players manage body temperature, thirst and injuries, preserve food, build shelters that hold heat, and prepare for monsoons, heat waves, gales and blizzards. Seasonal sounds, visible breath, fireflies and working instruments, such as a weathervane and a wall thermometer, show the weather around them.
 
+It also includes **TerraLens**, which describes the block or creature you look at, and **TerraRecipes**, an item list and recipe guide beside every inventory.
+
 Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
 
 ## Download
@@ -70,6 +72,26 @@ Every player receives the **Survivor's Almanac** on first join. It explains each
 4. **Winter:** wear furs and grow food in a greenhouse. With iron and copper, heat your base with a boiler, pipes and radiators.
 5. **Beyond the Overworld:** take linen and iced drinks to the Nether, and furs lined with wool to the End. Climatized armor works in both. A cryogenic core, made from ice cave materials and the ice balls Frostbites drop, reinforces its cooling or keeps an icebox cold without ice.
 
+## TerraLens and TerraRecipes
+
+**TerraLens** shows a small panel for whatever you look at: name, mod, right tool and whether yours harvests it, breaking progress, redstone, health, armor and owner. TerraCore blocks add their own readings, such as growth, soil fertility, boiler pressure, cooking progress, ice left and the forecast.
+
+**TerraRecipes** lists every item beside inventories, with a search box and pinned items. It covers crafting, furnaces, the stonecutter and smithing, plus salting, smoking, the iron pot, fermentation, sharpening, tempering, the icebox and a farming calendar.
+
+| Key | Where | What it does |
+|---|---|---|
+| `J` | In the world | Turns TerraLens on or off |
+| `O` | In an inventory | Turns TerraRecipes on or off |
+| `R` or left-click | Over an item | Shows how to make it |
+| `U` or right-click | Over an item | Shows what it is used for |
+| `A` | Over an item | Pins or unpins it |
+| `Backspace` | In the recipe screen | Goes back to the previous item |
+
+- `R`, `U` and `A` also work over items in the inventory. All keys can be changed in the game's controls.
+- Search by name in the game's language, with or without accents. `@mod` filters by mod and `#tag` by tag.
+- The `+` button fills the open crafting grid with your items. Hold Shift to fill it with as many as fit.
+- Each tool turns itself off if a similar mod is installed: Jade, WTHIT or The One Probe for TerraLens; JEI, EMI or REI for TerraRecipes. The config can keep both.
+
 ## Commands
 
 All commands require game master permission (operator level 2).
@@ -92,7 +114,7 @@ Files are created in `config` on first run. Every option is described in the fil
 | File | Contents |
 |---|---|
 | `terracore-synced.toml` | Game rules. A server's values are sent to its clients |
-| `terracore-client.toml` | Each player's HUD and visual effects |
+| `terracore-client.toml` | Each player's HUD, TerraLens, TerraRecipes and visual effects |
 
 Common options:
 
@@ -113,6 +135,10 @@ Common options:
 | `disaster.frequencyMultiplier` | `1.0` | Disaster frequency; 0 leaves only those started by command |
 | `disaster.blockDamageEnabled` | `true` | Lets disasters cause fires and extra snow |
 | `ecology.wildRegrowthMultiplier` | `1.0` | How many chunks sprout wild plants on their own; 0 disables it |
+| `server.recipeGuideCheatMode` | `false` | Lets creative players and operators take items from the recipe guide's list |
+| `lens.enabled`, `recipes.enabled` | `true` | Turns TerraLens or TerraRecipes on or off |
+| `lens.positionX`, `lens.positionY`, `lens.scale` | `0.5`, `0.01`, `1.0` | Where the TerraLens panel appears, as a share of the screen, and its size |
+| `lens.disableWithJade`, `recipes.disableWithJei` | `true` | Gives way to a similar mod |
 | `hud.anchor` | `TOP_LEFT` | Screen corner for the HUD |
 | `hud.chatBehavior` | `HIDE` | What a HUD in a bottom corner does while the chat is open: `HIDE`, `RAISE` or `KEEP` |
 

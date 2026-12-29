@@ -44,7 +44,7 @@ public final class KitchenContent {
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, TerraCore.MOD_ID);
 
-    static final Supplier<RecipeType<PreparationRecipe>> PREPARATION = RECIPE_TYPES.register("preparation", id -> RecipeType.simple(id));
+    public static final Supplier<RecipeType<PreparationRecipe>> PREPARATION = RECIPE_TYPES.register("preparation", id -> RecipeType.simple(id));
     static final Supplier<RecipeSerializer<PreparationRecipe>> PREPARATION_SERIALIZER = SERIALIZERS.register("preparation",
             () -> new RecipeSerializer<>(PreparationRecipe.CODEC, PreparationRecipe.STREAM_CODEC));
     public static final DeferredHolder<MenuType<?>, MenuType<PreparationMenu>> PREPARATION_MENU = MENUS.register("preparation",

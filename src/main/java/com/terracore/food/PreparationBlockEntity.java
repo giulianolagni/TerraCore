@@ -101,6 +101,22 @@ public abstract class PreparationBlockEntity extends BaseContainerBlockEntity im
         return this.status;
     }
 
+    /** O recipiente que falta quando o estado é {@link PreparationStatus#NEEDS_CONTAINER}. */
+    public final ItemStack wantedContainer() {
+        return this.wantedContainer;
+    }
+
+    /** O preparo em andamento, ou nulo se ele está parado. */
+    public final @Nullable Process process() {
+        return this.status != PreparationStatus.WORKING || this.total == 0 ? null
+                : new Process((double) this.progress / this.total, this.ticksFor(this.total - this.progress));
+    }
+
+    /** Tempo de jogo que este trabalho leva com o ritmo da config. */
+    protected long ticksFor(int work) {
+        return work;
+    }
+
     final void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         long now = level.getGameTime();
         if (now % INTERVAL_TICKS != 0) {

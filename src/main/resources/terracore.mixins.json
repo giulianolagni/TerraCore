@@ -12,6 +12,7 @@
     "ServerLevelInvoker",
     "ServerLevelMixin",
     "SheepMixin",
+    "StemBlockAccessor",
     "VillagerMixin"
   ],
   "client": [

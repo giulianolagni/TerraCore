@@ -15,8 +15,10 @@ import com.terracore.engineering.EngineeringModule;
 import com.terracore.expedition.ExpeditionModule;
 import com.terracore.food.FoodModule;
 import com.terracore.forge.ForgeModule;
+import com.terracore.guide.GuideModule;
 import com.terracore.health.VitalsTicker;
 import com.terracore.instrument.InstrumentContent;
+import com.terracore.lens.LensModule;
 import com.terracore.livestock.LivestockModule;
 import com.terracore.season.SeasonTicker;
 import com.terracore.shelter.Shelters;
@@ -57,6 +59,8 @@ public final class TerraCore {
         ExpeditionModule.register(modBus);
         InstrumentContent.register(modBus);
         AlmanacModule.register(modBus);
+        GuideModule.register(modBus);
+        LensModule.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraCoreCommand::register);
     }
 

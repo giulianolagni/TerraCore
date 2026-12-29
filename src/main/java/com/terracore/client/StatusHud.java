@@ -56,7 +56,7 @@ final class StatusHud {
         Minecraft minecraft = Minecraft.getInstance();
         HudConfig config = ClientConfig.INSTANCE.hud;
         @Nullable LocalPlayer player = minecraft.player;
-        if (!config.isEnabled() || player == null || minecraft.level == null
+        if (!config.isEnabled() || player == null || minecraft.level == null || GuidePanel.occupies(config.anchor.get().isRight())
                 || minecraft.gui.hud.isHidden() || minecraft.getDebugOverlay().showDebugScreen()) {
             return;
         }
