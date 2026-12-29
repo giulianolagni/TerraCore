@@ -6,7 +6,7 @@ The year has four seasons that change the climate, day length, crops and wildlif
 
 It also includes **TerraLens**, which describes the block or creature you look at, **TerraRecipes**, an item list and recipe guide beside every inventory, and the **Atlas**, a seasonal minimap and world map with waypoints.
 
-Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
+Current version: **1.1.0** ([changelog](CHANGELOG.md)). Fully available in English and Brazilian Portuguese.
 
 ## Download
 
@@ -29,7 +29,7 @@ TerraCore depends on no other mod. Install the same version on the **server and 
 
 ## Installation
 
-**Client:** install NeoForge for 26.4.1 from [neoforged.net](https://neoforged.net/), copy `terracore-neoforge-26.4.1-1.0.0.jar` to the game's `mods` folder, and start the NeoForge profile.
+**Client:** install NeoForge for 26.4.1 from [neoforged.net](https://neoforged.net/), copy the TerraCore jar to the game's `mods` folder, and start the NeoForge profile.
 
 **Dedicated server:**
 
@@ -111,6 +111,8 @@ The minimap and the world map draw the terrain you have seen with its real color
 - The share button in the waypoint list sends the place to the chat, where other players can save it with one click.
 - Operators and players in creative mode can click a place and teleport to it.
 - The frame of the minimap shows the season, the weather and where the wind blows to.
+
+## Commands
 
 All commands require game master permission (operator level 2).
 
