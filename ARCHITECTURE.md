@@ -2,13 +2,13 @@
 
 Este documento define onde cada dado vive e como os módulos conversam. As assinaturas da API estão no [docs/neoforge-26.4.md](docs/neoforge-26.4.md).
 
-**Estado atual (Fase 14):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. A Fase 14 trouxe o inspetor TerraLens e o guia de receitas TerraRecipes. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
+**Estado atual (Fase 15):** estão completos todos os módulos da tabela. A Fase 9, a primeira da 1.1.0, ligou a umidade e a frequência de precipitação, a brotação em chunks antigos e a pausa com o servidor vazio. A Fase 10 trouxe os sons do ambiente, os efeitos de frio e calor na tela e os instrumentos de parede e de telhado. A Fase 11 trouxe o rebanho no inverno, com o cocho de feno, e a vida nas vilas. A Fase 12 trouxe a panela de ferro, as conservas e as viagens de inverno, com o saco de dormir e o trenó. A Fase 13 trouxe o clima extremo do Nether e do End e o núcleo criogênico. A Fase 14 trouxe o inspetor TerraLens e o guia de receitas TerraRecipes. A Fase 15 trouxe o Atlas, com o minimapa, o mapa do mundo e os marcadores. O que está marcado como *planejado* é o contrato das próximas fases, não código existente. Ao implementar um item, atualize a tabela.
 
 ## Módulos
 
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
-| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar, sons, núcleo criogênico e contratos compartilhados | `config` |
+| `core` | Efeitos de estado, dano, versão da rede, zonas aquecidas, umidade do ar, sons, núcleo criogênico, registro de tendas e trenós (`Landmarks`) e contratos compartilhados | `config` |
 | `config` | Specs do servidor e do cliente | `season`, `disaster` e `client` (só enums) |
 | `season` | Calendário, estação atual, duração do dia | `core` |
 | `climate` | Temperatura ambiente, vento, ciclo da precipitação | `core`, `season` |
@@ -27,6 +27,7 @@ Este documento define onde cada dado vive e como os módulos conversam. As assin
 | `almanac` | O livro que explica os sistemas, e a entrega dele | os módulos que descreve |
 | `lens` | TerraLens: o que o servidor responde a quem olha para um bloco ou uma criatura | os módulos que descreve |
 | `guide` | TerraRecipes: índice de receitas, busca, favoritos, preenchimento da bancada | os módulos que descreve |
+| `atlas` | Formato e gravação do mapa, marcadores, compartilhamento, teleporte e a Bússola do Cartógrafo | `core` |
 | `health` | Sede, doenças, ferimentos; atualiza as necessidades do jogador e as envia ao cliente | `climate`, `shelter`, `thermal`, `food`, `agriculture` (só a estufa) |
 | `client` | HUD, telas, partículas, handlers de rede | todos |
 | `command` | Comandos `/terracore` | todos |
@@ -482,6 +483,22 @@ Só mostram o que os outros módulos calculam. Não tapam a chuva nem o vento: f
 - `CheatMode` entrega itens da lista a quem está no criativo ou é operador, só com `server.recipeGuideCheatMode`, que vem desligado. Cada entrega vai para o log.
 - As duas ferramentas se desligam se um mod parecido estiver instalado (`OtherMods`), salvo se a config disser o contrário.
 
+### Atlas (mapa e marcadores)
+
+O mapa é do cliente: ele desenha só o que o jogador já viu, e o servidor não envia terreno. O pacote comum `atlas` tem o formato e as regras; o desenho fica em `client`.
+
+- **Captura:** `MapCapture` guarda em `ScanQueue` os chunks carregados ou alterados e lê até `map.columnsPerTick` colunas por tick. Como o cliente não avisa que um bloco mudou, o sinal é `AddSectionGeometryEvent`. `MapSampler` lê cada coluna, e `BlockPalette` tira a cor média da textura em uso, inclusive a de outros mods e pacotes de recursos.
+- **Estação:** a região guarda a cor natural e quanto a estação pesa em cada coluna. `MapShading` mistura o tom na hora de desenhar, com as cores de `SeasonalTint`, e assim uma área distante também muda com o ano. Neve e gelo são os blocos que estavam no mundo na última visita.
+- **Cavernas:** `CaveDetector` percebe o teto e troca a superfície por uma fatia de 16 blocos (`MapLayers`). No Nether vale sempre a fatia. O chão aparece até 96 blocos abaixo dela, para que o mar de lava seja visto do alto.
+- **Disco:** `MapRegion` cobre 256×256 colunas e `MapRegionCodec` a grava comprimida, com versão, em `terracore/atlas/<mundo>/<dimensão>/<camada>/<x>.<z>.tcmap`, na pasta do jogo. Um arquivo corrompido é ignorado, e o lugar volta a ser explorado. A leitura e a gravação não ocorrem na thread do jogo.
+- **Que mundo é este:** `Landmarks` (`SavedData` `terracore:landmarks`) sorteia um UUID por mundo, enviado em `atlas_sync`. O endereço do servidor não serviria: o mesmo endereço pode trocar de mundo.
+- **Desenho:** `MapTextures` mantém uma textura por região, e `MapQuads` as entrega à interface como geometria comum. `WaypointMarkers` projeta os marcadores do mundo na tela com a matriz da câmera (`ScreenProjection`). Não há mixin de renderização, para conviver com Sodium e Iris.
+- **Lugar na tela:** `HudLayout` conhece os retângulos do minimapa e do painel. No mesmo canto, o painel vai para baixo do minimapa; o TerraLens desvia dos dois; e os ícones de efeito do jogo empurram o minimapa.
+- **Marcadores:** `WaypointStore` os guarda em `waypoints.json`, ao lado do mapa. A tenda e o trenó vêm de `Landmarks`, em que `TentItem`, `TentBlock` e `CargoSled` anotam onde estão; a morte vem do próprio jogador. Um marcador automático que o jogador apagou não volta para o mesmo lugar.
+- **Compartilhar:** `WaypointShare` escreve o marcador em um texto curto. O servidor o confere e envia a mensagem, traduzida no idioma de quem lê; o clique roda `/terracore_waypoint`, um comando que só existe no cliente.
+- **Teleporte:** `MapTeleport` confere permissão, limites do mundo e frequência no servidor, e procura um lugar seguro na coluna.
+- **Modo imersivo:** com `atlas.requireCompass`, no servidor, ou `map.requireCompass`, no cliente, o mapa e os marcadores só aparecem para quem leva a bússola.
+
 ### Texturas
 
 Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Não edite os PNG: mude o script e rode-o. O resultado é sempre o mesmo, e `--check` acusa arquivos desatualizados ou sem gerador.
@@ -500,6 +517,9 @@ Todas são desenhadas por `tools/generate_assets.py`, com uma paleta única. Nã
 | `terracore:recipe_index` (**implementado**) | servidor → cliente | Login e `/reload`, em um ou mais pedaços |
 | `terracore:transfer_recipe` (**implementado**) | cliente → servidor | Botão `+` da tela de receitas |
 | `terracore:cheat_item` (**implementado**) | cliente → servidor | Clique na lista com o modo de pegar itens ligado |
+| `terracore:atlas_sync` (**implementado**) | servidor → cliente | Login e quando a tenda ou o trenó do jogador muda de lugar |
+| `terracore:share_waypoint` (**implementado**) | cliente → servidor | Botão de compartilhar um marcador |
+| `terracore:map_teleport` (**implementado**) | cliente → servidor | Botão de teleporte do mapa |
 
 - Cada módulo registra os próprios payloads em `RegisterPayloadHandlersEvent`, com a versão de `core.TerraCoreNetwork`. Mude a versão a cada quebra de formato.
 - Os handlers do cliente ficam em `client` e são registrados por `RegisterClientPayloadHandlersEvent`.
@@ -523,6 +543,7 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 | `agriculture` | Composto orgânico | Aspersor |
 | `forge` | Forja, rebolo de afiação, caldeirão com óleo, óleo de têmpera | Tenaz |
 | `almanac` | Almanaque do Sobrevivente | — |
+| `atlas` | Bússola do Cartógrafo | — |
 | `livestock` | Cocho de feno | — |
 | `instrument` | Catavento, calendário de parede, termômetro de parede | — |
 | `disaster` | Estação meteorológica, barômetro, condensador de raios, botas de neve, esquis | Tornado (entidade) |
@@ -547,8 +568,8 @@ Cada módulo tem os próprios `DeferredRegister`, no namespace `terracore`, e os
 
 | Classe | Tipo no FML | Arquivo | Seções |
 |---|---|---|---|
-| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village`, `expedition` |
-| `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual`, `lens`, `recipes` |
+| `ServerConfig` | `SYNCED` | `terracore-synced.toml` | `server`, `season`, `climate`, `shelter`, `food`, `agriculture`, `forge`, `disaster`, `thermal`, `engineering`, `ecology`, `health`, `livestock`, `village`, `expedition`, `atlas` |
+| `ClientConfig` | `CLIENT` | `terracore-client.toml` | `hud`, `visual`, `lens`, `recipes`, `map`, `minimap`, `waypoints` |
 
 - `SYNCED` é o tipo que substituiu `SERVER`: o servidor decide e o NeoForge envia os valores aos clientes.
 - Cada seção é uma classe em `config.section` que herda o toggle `enabled` de `ConfigSection`. Uso: `ServerConfig.INSTANCE.food.spoilageRateMultiplier.getAsDouble()`. A exceção é `server` (`GeneralConfig`), que não é um módulo.
@@ -562,7 +583,7 @@ Para criar uma opção: declare o campo na seção, acrescente nome e `.tooltip`
 
 - Nenhum módulo percorre todos os chunks ou entidades a cada tick. O trabalho periódico usa os intervalos da config e é distribuído entre os ticks.
 - `shelter` limita as varreduras por tick (`maxScansPerTick`) e o volume (`maxRoomVolume`), e reaproveita o último resultado.
-- O mod nunca carrega chunks. Quando o efeito depende do tempo decorrido, o chunk é compensado ao ser carregado.
+- O mod nunca carrega chunks, com uma exceção: o teleporte pelo mapa, um pedido explícito que age como o `/tp`. Quando o efeito depende do tempo decorrido, o chunk é compensado ao ser carregado.
 
 ## Testes
 

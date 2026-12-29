@@ -125,8 +125,10 @@ final class LensPanel {
         int textHeight = this.rows.stream().mapToInt(Row::height).sum();
         int width = textX + textWidth + PADDING;
         int height = Math.max(textHeight - 1, this.icon.isEmpty() ? 0 : HudMath.ICON) + 2 * PADDING;
-        HudMath.Position position = LensMath.place(positionX, positionY, graphics.guiWidth(), graphics.guiHeight(), (int) Math.ceil(width * scale),
-                (int) Math.ceil(height * scale), reserved);
+        int shownWidth = (int) Math.ceil(width * scale);
+        int shownHeight = (int) Math.ceil(height * scale);
+        HudMath.Position wanted = LensMath.place(positionX, positionY, graphics.guiWidth(), graphics.guiHeight(), shownWidth, shownHeight, reserved);
+        HudMath.Position position = LensMath.avoid(wanted, shownWidth, shownHeight, graphics.guiWidth(), graphics.guiHeight(), HudLayout.panels());
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(position.x(), position.y());

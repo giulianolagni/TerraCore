@@ -2,12 +2,15 @@ package com.terracore.expedition;
 
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
+import com.terracore.core.Landmarks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -48,9 +51,14 @@ public final class CargoSled extends AbstractChestBoat {
     private static final double PROBE_DISTANCE = 1.5;
     private static final double SPRAY_SPEED = 0.15;
     private static final float TURN_TO_ROPE = 0.2F;
+    /** Intervalo em que o lugar marcado acompanha um trenó puxado sem condutor. */
+    private static final int LANDMARK_INTERVAL_TICKS = 40;
+    private static final double LANDMARK_STEP = 2;
 
     private List<Mob> team = List.of();
     private int steering;
+    /** Posição do último lugar marcado, para não mexer nos dados do mundo com o trenó parado. */
+    private Vec3 landmark = Vec3.ZERO;
 
     CargoSled(EntityType<? extends CargoSled> type, Level level) {
         super(type, level, ExpeditionContent.CARGO_SLED_ITEM::asItem);
@@ -114,6 +122,49 @@ public final class CargoSled extends AbstractChestBoat {
         super.tick();
         if (this.level().isClientSide()) {
             this.spray();
+        } else if (this.tickCount % LANDMARK_INTERVAL_TICKS == 0 && !this.landmark.closerThan(this.position(), LANDMARK_STEP)) {
+            this.moveLandmark();
+        }
+    }
+
+    /** Quem desce do trenó o deixa estacionado ali. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (passenger instanceof Player driver && this.level() instanceof ServerLevel level) {
+            this.landmark = this.position();
+            Landmarks.get(level.getServer()).put(new Landmarks.Landmark(this.getUUID(), driver.getUUID(), Landmarks.Kind.SLED,
+                    GlobalPos.of(level.dimension(), this.blockPosition())));
+        }
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (passenger instanceof Player) {
+            this.forgetLandmark();
+        }
+    }
+
+    /** Destruído, o trenó sai do mapa. Descarregado com o chunk, continua onde ficou. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        super.remove(reason);
+        if (reason.shouldDestroy()) {
+            this.forgetLandmark();
+        }
+    }
+
+    private void moveLandmark() {
+        if (this.level() instanceof ServerLevel level) {
+            this.landmark = this.position();
+            Landmarks.get(level.getServer()).move(this.getUUID(), GlobalPos.of(level.dimension(), this.blockPosition()));
+        }
+    }
+
+    private void forgetLandmark() {
+        if (this.level() instanceof ServerLevel level) {
+            Landmarks.get(level.getServer()).remove(this.getUUID());
         }
     }
 

@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.terracore.TerraCore;
 import com.terracore.almanac.AlmanacTopic;
+import com.terracore.atlas.WaypointIcon;
 import com.terracore.disaster.DisasterType;
 import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.food.FoodContent;
@@ -282,6 +283,10 @@ class AssetIntegrityTest {
         forEach(List.of("footprint_boot", "footprint_paw", "breath"),
                 name -> assertTrue(pack.exists("assets/terracore/textures/particle/" + name + ".png"), name));
         forEach(List.of("frost_vignette", "heat_vignette"), name -> assertSize("misc/" + name, 256, 144));
+        forEach(List.of("badge", "player_arrow", "wind_arrow", "weather_clear", "weather_night", "weather_cloudy", "weather_rain", "weather_snow",
+                "weather_storm", "action_shown", "action_hidden", "action_edit", "action_share", "action_delete"),
+                name -> assertSize("gui/sprites/map/" + name, 16, 16));
+        forEach(List.of(WaypointIcon.values()), icon -> assertSize("gui/sprites/" + icon.sprite().getPath(), 16, 16));
         assertSize("entity/weathervane", 32, 16);
         assertSize("entity/cargo_sled", 112, 64);
         assertSize("gui/container/preparation", 176, 166);
@@ -368,7 +373,7 @@ class AssetIntegrityTest {
                 "reinforced_campfire", "brick_oven", "water_wheel", "steam_boiler", "heat_pipe", "radiator", "portable_tent", "thermal_barrel",
                 "climate_chestplate", "climate_suit", "splint", "bandage", "herbal_tea", "berry_tea", "dried_herbs",
                 "weathervane", "wall_calendar", "wall_thermometer", "hay_trough", "iron_pot", "fermentation_barrel", "preserve_jar",
-                "sleeping_bag", "cargo_sled", "icebox", "cryogenic_core"),
+                "sleeping_bag", "cargo_sled", "icebox", "cryogenic_core", "cartographer_compass"),
                 item -> assertTranslated("terracore.tooltip." + item));
     }
 

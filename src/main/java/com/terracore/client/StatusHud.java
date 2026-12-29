@@ -53,6 +53,7 @@ final class StatusHud {
     }
 
     static void render(GuiGraphicsExtractor graphics) {
+        HudLayout.setStatus(null);
         Minecraft minecraft = Minecraft.getInstance();
         HudConfig config = ClientConfig.INSTANCE.hud;
         @Nullable LocalPlayer player = minecraft.player;
@@ -76,15 +77,16 @@ final class StatusHud {
         }
         if (!panel.isEmpty()) {
             HudAnchor anchor = config.anchor.get();
-            int offsetY = config.offsetY.getAsInt() + (anchor == HudAnchor.TOP_RIGHT ? effectIconsHeight(player) : 0);
+            int offsetY = HudMath.stackedOffset(anchor, ClientConfig.INSTANCE.minimap.anchor.get(), HudLayout.minimap(),
+                    config.offsetY.getAsInt() + (anchor == HudAnchor.TOP_RIGHT ? effectIconsHeight(player) : 0), graphics.guiHeight());
             panel.draw(graphics, anchor, config.offsetX.getAsInt(), offsetY, (float) config.scale.getAsDouble(),
                     config.opacity.getAsDouble(), config.showBackground.getAsBoolean(),
                     Math.max(minecraft.gui.hud.leftHeight, minecraft.gui.hud.rightHeight), config.chatBehavior.get(), chat(minecraft));
         }
     }
 
-    /** Área do chat com o tamanho escolhido nas opções do jogo. Avança a transição, então só pode ser lida uma vez por quadro. */
-    private static HudMath.Chat chat(Minecraft minecraft) {
+    /** Área do chat com o tamanho escolhido nas opções do jogo. Avança a transição pelo tempo desde a última leitura. */
+    static HudMath.Chat chat(Minecraft minecraft) {
         long now = Util.getMillis();
         ChatComponent chat = minecraft.gui.hud.getChat();
         chatProgress = HudMath.chatProgress(chatProgress, chat.isChatFocused(), now - lastFrame);
@@ -204,7 +206,7 @@ final class StatusHud {
     }
 
     /** Espaço que o jogo ocupa com os ícones de efeito: os benéficos na primeira fileira, os demais na segunda. */
-    private static int effectIconsHeight(LocalPlayer player) {
+    static int effectIconsHeight(LocalPlayer player) {
         int height = 0;
         for (MobEffectInstance effect : player.getActiveEffects()) {
             if (effect.showIcon()) {

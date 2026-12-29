@@ -3,6 +3,7 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
 import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
@@ -66,6 +67,9 @@ final class ModRecipes extends RecipeProvider {
         this.shapeless(RecipeCategory.TOOLS, AlmanacModule.ALMANAC)
                 .requires(Items.BOOK).requires(this.tag(ItemTags.COALS)).requires(this.tag(Tags.Items.SEEDS))
                 .unlockedBy("has_book", this.has(Items.BOOK)).save(this.output, id("almanac"));
+        this.shapeless(RecipeCategory.TOOLS, AtlasModule.CARTOGRAPHER_COMPASS)
+                .requires(Items.PAPER).requires(this.tag(Tags.Items.INGOTS_COPPER)).requires(Items.IRON_NUGGET)
+                .unlockedBy("has_paper", this.has(Items.PAPER)).save(this.output, id("cartographer_compass"));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIED_KELP), RecipeCategory.MISC, CookingBookCategory.MISC, FoodContent.SALT, 0.1F, 200)
                 .unlockedBy("has_dried_kelp", this.has(Items.DRIED_KELP)).save(this.output, id("salt_from_dried_kelp"));
         this.shaped(RecipeCategory.DECORATIONS, FoodContent.SALTING_BARREL)

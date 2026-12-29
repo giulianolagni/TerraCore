@@ -107,4 +107,14 @@ class HudMathTest {
         }
         assertEquals(new ChatPlacement(4, 1), HudMath.avoidChat(HudAnchor.BOTTOM_LEFT, HudChatBehavior.KEEP, OPEN_CHAT, 360, 4, 80, 4));
     }
+
+    @Test
+    void panelsInTheSameCornerAreStacked() {
+        HudMath.Rect minimap = new HudMath.Rect(226, 6, 88, 110);
+        assertEquals(120, HudMath.stackedOffset(HudAnchor.TOP_RIGHT, HudAnchor.TOP_RIGHT, minimap, 4, 240));
+        assertEquals(4, HudMath.stackedOffset(HudAnchor.TOP_LEFT, HudAnchor.TOP_RIGHT, minimap, 4, 240), "cantos diferentes");
+        assertEquals(4, HudMath.stackedOffset(HudAnchor.TOP_RIGHT, HudAnchor.TOP_RIGHT, null, 4, 240), "minimapa escondido");
+        HudMath.Rect below = new HudMath.Rect(226, 124, 88, 110);
+        assertEquals(120, HudMath.stackedOffset(HudAnchor.BOTTOM_RIGHT, HudAnchor.BOTTOM_RIGHT, below, 4, 240));
+    }
 }

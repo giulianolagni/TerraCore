@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.terracore.TerraCore;
+import com.terracore.atlas.WaypointIcon;
 import com.terracore.client.HudAnchor;
 import com.terracore.client.HudChatBehavior;
 import com.terracore.client.HydrationStyle;
+import com.terracore.client.MinimapShape;
 import java.io.IOException;
 import java.io.StringReader;
 import java.net.URISyntaxException;
@@ -40,7 +42,10 @@ class LanguageFilesTest {
     /** Textos iguais nos dois idiomas de propósito: siglas, unidades e palavras que o português também usa. */
     private static final Set<String> SAME_IN_BOTH = Set.of("terracore.configuration.hud", "terracore.metal.heat", "terracore.forecast.hours",
             "terracore.forecast.days", "terracore.barometer.reading", "commands.terracore.disaster.list.entry", "terracore.duration.seconds",
-            "terracore.duration.minutes", "terracore.duration.days", "key.category.terracore.main");
+            "terracore.duration.minutes", "terracore.duration.days", "key.category.terracore.main",
+            "terracore.configuration.atlas", "terracore.map.north", "terracore.map.south", "terracore.map.axis.x", "terracore.map.axis.y",
+            "terracore.map.axis.z", "terracore.map.coordinates", "terracore.map.coordinates.flat", "terracore.waypoint.meters",
+            "terracore.waypoint.kilometers");
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?[sd%]");
     private static final Pattern WORD = Pattern.compile("\\p{L}+");
@@ -126,7 +131,8 @@ class LanguageFilesTest {
     @ValueSource(strings = {ENGLISH, PORTUGUESE})
     void interfaceOptionsAreTranslated(String language) throws IOException {
         Map<String, String> translations = read(language);
-        Stream.<TranslatableEnum[]>of(HudAnchor.values(), HudChatBehavior.values(), HydrationStyle.values()).flatMap(Stream::of).forEach(value -> {
+        Stream.<TranslatableEnum[]>of(HudAnchor.values(), HudChatBehavior.values(), HydrationStyle.values(), MinimapShape.values(),
+                WaypointIcon.values()).flatMap(Stream::of).forEach(value -> {
             String key = ((TranslatableContents) value.getTranslatedName().getContents()).getKey();
             assertTrue(translations.containsKey(key), key);
         });

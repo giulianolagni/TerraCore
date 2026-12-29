@@ -4,7 +4,7 @@ A realism and seasons mod for **Minecraft Java Edition 26.4.1** on **NeoForge**.
 
 The year has four seasons that change the climate, day length, crops and wildlife. Players manage body temperature, thirst and injuries, preserve food, build shelters that hold heat, and prepare for monsoons, heat waves, gales and blizzards. Seasonal sounds, visible breath, fireflies and working instruments, such as a weathervane and a wall thermometer, show the weather around them.
 
-It also includes **TerraLens**, which describes the block or creature you look at, and **TerraRecipes**, an item list and recipe guide beside every inventory.
+It also includes **TerraLens**, which describes the block or creature you look at, **TerraRecipes**, an item list and recipe guide beside every inventory, and the **Atlas**, a seasonal minimap and world map with waypoints.
 
 Current version: **1.0.0**. Languages: English and Brazilian Portuguese.
 
@@ -61,6 +61,7 @@ Each module can be turned off in the config. Its blocks and items stay registere
 | `livestock` | Farm animals that stop producing in the winter cold, and the hay trough that keeps them fed in a barn |
 | `village` | Villagers that shelter from extreme weather, seasonal farmer trades and discounts in villages heated by a radiator |
 | `expedition` | Sleeping bag that never changes the respawn point, and a cargo sled pulled by tamed wolves or horses |
+| `atlas` | Minimap, world map, waypoints, and the Cartographer's Compass for immersive play |
 
 ## Getting started
 
@@ -92,7 +93,24 @@ Every player receives the **Survivor's Almanac** on first join. It explains each
 - The `+` button fills the open crafting grid with your items. Hold Shift to fill it with as many as fit.
 - Each tool turns itself off if a similar mod is installed: Jade, WTHIT or The One Probe for TerraLens; JEI, EMI or REI for TerraRecipes. The config can keep both.
 
-## Commands
+## Atlas
+
+The minimap and the world map draw the terrain you have seen with its real colors and relief. Vegetation follows the season, snow and ice appear as they are, and underground the map changes to a slice of the caves around you. The map is saved on your computer, separately for each world, server and dimension.
+
+| Key | What it does |
+|---|---|
+| `M` | Opens the world map |
+| `B` | Creates a waypoint where you are |
+| `N` | Shows or hides the minimap |
+| `V` | Shows or hides the waypoints in the world |
+| `=` / `-` | Zooms the minimap in or out |
+| `Z` | Goes through the zoom levels |
+
+- On the world map, drag to move, scroll to zoom and right-click to create a waypoint, or to edit the one under the cursor.
+- Your last death, your pitched tent and your parked cargo sled are marked on their own. Each can be turned off.
+- The share button in the waypoint list sends the place to the chat, where other players can save it with one click.
+- Operators and players in creative mode can click a place and teleport to it.
+- The frame of the minimap shows the season, the weather and where the wind blows to.
 
 All commands require game master permission (operator level 2).
 
@@ -114,7 +132,7 @@ Files are created in `config` on first run. Every option is described in the fil
 | File | Contents |
 |---|---|
 | `terracore-synced.toml` | Game rules. A server's values are sent to its clients |
-| `terracore-client.toml` | Each player's HUD, TerraLens, TerraRecipes and visual effects |
+| `terracore-client.toml` | Each player's HUD, TerraLens, TerraRecipes, map, waypoints and visual effects |
 
 Common options:
 
@@ -139,6 +157,11 @@ Common options:
 | `lens.enabled`, `recipes.enabled` | `true` | Turns TerraLens or TerraRecipes on or off |
 | `lens.positionX`, `lens.positionY`, `lens.scale` | `0.5`, `0.01`, `1.0` | Where the TerraLens panel appears, as a share of the screen, and its size |
 | `lens.disableWithJade`, `recipes.disableWithJei` | `true` | Gives way to a similar mod |
+| `atlas.requireCompass`, `map.requireCompass` | `false` | Hides the map from anyone not carrying a Cartographer's Compass, for the whole server or only for you |
+| `atlas.teleportEnabled`, `atlas.waypointSharingEnabled` | `true` | Allows teleporting from the map and sharing waypoints in the chat |
+| `atlas.entityRadius` | `64.0` | How far the minimap may show creatures and players; 0 hides them |
+| `map.enabled`, `minimap.enabled`, `waypoints.enabled` | `true` | Turns the map, the minimap or the waypoints on or off |
+| `minimap.shape`, `minimap.rotate`, `minimap.anchor` | `ROUND`, `false`, `TOP_RIGHT` | Shape of the minimap, whether it turns with you, and its screen corner |
 | `hud.anchor` | `TOP_LEFT` | Screen corner for the HUD |
 | `hud.chatBehavior` | `HIDE` | What a HUD in a bottom corner does while the chat is open: `HIDE`, `RAISE` or `KEEP` |
 

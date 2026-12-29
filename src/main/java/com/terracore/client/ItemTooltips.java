@@ -3,6 +3,8 @@ package com.terracore.client;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.agriculture.CropCalendar;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
+import com.terracore.config.ClientConfig;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
@@ -125,6 +127,12 @@ final class ItemTooltips {
         }
         if (stack.is(AlmanacModule.ALMANAC)) {
             addUsage(lines, AlmanacModule.ALMANAC.getId());
+        }
+        if (stack.is(AtlasModule.CARTOGRAPHER_COMPASS)) {
+            addUsage(lines, AtlasModule.CARTOGRAPHER_COMPASS.getId());
+            if (AtlasModule.isCompassRequired(ClientConfig.INSTANCE.map.requireCompass.getAsBoolean())) {
+                lines.add(Component.translatable("terracore.tooltip.cartographer_compass.required").withStyle(ChatFormatting.GRAY));
+            }
         }
         if (stack.is(ShelterContent.PORTABLE_TENT_ITEM)) {
             addUsage(lines, ShelterContent.PORTABLE_TENT_ITEM.getId());

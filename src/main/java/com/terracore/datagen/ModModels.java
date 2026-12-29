@@ -3,6 +3,7 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
 import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.disaster.LightningCondenserBlock;
@@ -71,6 +72,7 @@ final class ModModels extends ModelProvider {
         blocks.createFurnace(FoodContent.IMPROVED_SMOKER.get(), TexturedModel.ORIENTABLE);
         createIcebox(blocks, FoodContent.ICEBOX.get());
         flat(items, AlmanacModule.ALMANAC);
+        flat(items, AtlasModule.CARTOGRAPHER_COMPASS);
         flat(items, CryogenicCore.ITEM);
         flat(items, FoodContent.SALT);
         flat(items, FoodContent.SPOILED_FOOD);

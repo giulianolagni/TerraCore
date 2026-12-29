@@ -1,10 +1,13 @@
 package com.terracore.client;
 
+import java.util.List;
+
 /** Contas do inspetor, sem depender da tela. */
 final class LensMath {
     static final int HEARTS_PER_ROW = 10;
     /** Criaturas com mais corações que isto mostram só o número. */
     private static final int MAX_HEARTS = 20;
+    private static final int GAP = 3;
 
     private LensMath() {
     }
@@ -33,5 +36,31 @@ final class LensMath {
         int y = (int) Math.round(Math.max(0, screenHeight - height) * positionY);
         boolean centered = x < screenWidth / 2 && x + width > screenWidth / 2;
         return new HudMath.Position(x, centered ? Math.max(y, reserved) : y);
+    }
+
+    /**
+     * Tira o painel de cima dos outros: desliza para o lado se couber ao lado deles e, senão, desce para baixo deles. Se nem
+     * assim couber na tela, fica onde estava.
+     */
+    static HudMath.Position avoid(HudMath.Position wanted, int width, int height, int screenWidth, int screenHeight, List<HudMath.Rect> panels) {
+        List<HudMath.Rect> blocking = panels.stream().filter(new HudMath.Rect(wanted.x(), wanted.y(), width, height)::intersects).toList();
+        for (HudMath.Rect panel : blocking) {
+            for (int x : new int[] {panel.x() - GAP - width, panel.x() + panel.width() + GAP}) {
+                if (x >= 0 && x + width <= screenWidth && isFree(new HudMath.Rect(x, wanted.y(), width, height), panels)) {
+                    return new HudMath.Position(x, wanted.y());
+                }
+            }
+        }
+        for (HudMath.Rect panel : blocking) {
+            int y = panel.y() + panel.height() + GAP;
+            if (y + height <= screenHeight && isFree(new HudMath.Rect(wanted.x(), y, width, height), panels)) {
+                return new HudMath.Position(wanted.x(), y);
+            }
+        }
+        return wanted;
+    }
+
+    private static boolean isFree(HudMath.Rect area, List<HudMath.Rect> panels) {
+        return panels.stream().noneMatch(area::intersects);
     }
 }

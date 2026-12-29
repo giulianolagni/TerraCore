@@ -57,15 +57,15 @@ final class SeasonalColors {
 
     /** Abeto, selva, acácia e mangue são perenes e mantêm a cor original. */
     private static void registerTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
-        wrap(event, GRASS, Blocks.GRASS_BLOCK, Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.BUSH);
-        wrap(event, FOLIAGE, Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE);
-        wrap(event, BIRCH, Blocks.BIRCH_LEAVES);
+        wrap(event, SeasonalTint.GRASS, GRASS, Blocks.GRASS_BLOCK, Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.BUSH);
+        wrap(event, SeasonalTint.FOLIAGE, FOLIAGE, Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE);
+        wrap(event, SeasonalTint.BIRCH, BIRCH, Blocks.BIRCH_LEAVES);
     }
 
-    private static void wrap(RegisterColorHandlersEvent.BlockTintSources event, ColorResolver resolver, Block... blocks) {
+    private static void wrap(RegisterColorHandlersEvent.BlockTintSources event, SeasonalTint palette, ColorResolver resolver, Block... blocks) {
         for (Block block : blocks) {
             List<BlockTintSource> sources = event.getBlockColors().getTintSources(block.defaultBlockState());
-            event.register(sources.stream().<BlockTintSource>map(source -> new SeasonalSource(source, resolver)).toList(), block);
+            event.register(sources.stream().<BlockTintSource>map(source -> new SeasonalSource(source, palette, resolver)).toList(), block);
         }
     }
 
@@ -130,7 +130,7 @@ final class SeasonalColors {
     }
 
     /** Troca só a cor no mundo; item, partículas e propriedades seguem a fonte original. */
-    private record SeasonalSource(BlockTintSource original, ColorResolver resolver) implements BlockTintSource {
+    record SeasonalSource(BlockTintSource original, SeasonalTint palette, ColorResolver resolver) implements BlockTintSource {
         @Override
         public int color(BlockState state) {
             return this.original.color(state);

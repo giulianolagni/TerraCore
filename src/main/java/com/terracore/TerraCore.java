@@ -2,6 +2,7 @@ package com.terracore;
 
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
 import com.terracore.climate.PrecipitationCycle;
 import com.terracore.command.TerraCoreCommand;
 import com.terracore.config.ClientConfig;
@@ -61,6 +62,7 @@ public final class TerraCore {
         AlmanacModule.register(modBus);
         GuideModule.register(modBus);
         LensModule.register(modBus);
+        AtlasModule.register(modBus);
         NeoForge.EVENT_BUS.addListener(TerraCoreCommand::register);
     }
 

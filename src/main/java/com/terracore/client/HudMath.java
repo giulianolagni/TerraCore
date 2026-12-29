@@ -1,6 +1,7 @@
 package com.terracore.client;
 
 import com.terracore.health.HydrationMath;
+import org.jspecify.annotations.Nullable;
 
 /** Contas do HUD, sem depender da tela. */
 final class HudMath {
@@ -14,6 +15,8 @@ final class HudMath {
     /** O histórico do chat começa a esta distância da borda de baixo da tela. */
     private static final int CHAT_HISTORY_BOTTOM = 40;
     private static final int CHAT_TRANSITION_MILLIS = 150;
+    /** Espaço entre dois painéis no mesmo canto. */
+    private static final int STACK_GAP = 4;
 
     private static final int ALERT_PERIOD_MILLIS = 1600;
     private static final double ALERT_MIN_ALPHA = 0.45;
@@ -99,6 +102,26 @@ final class HudMath {
     }
 
     record Position(int x, int y) {
+    }
+
+    /** Área de um painel, em pixels da interface. */
+    record Rect(int x, int y, int width, int height) {
+        boolean intersects(Rect other) {
+            return this.x < other.x + other.width && other.x < this.x + this.width && this.y < other.y + other.height
+                    && other.y < this.y + this.height;
+        }
+    }
+
+    /**
+     * Desvio vertical de um painel no mesmo canto de outro: os dois ficam empilhados a partir da borda.
+     *
+     * @param occupied área do outro painel, ou nulo se ele não aparece
+     */
+    static int stackedOffset(HudAnchor anchor, HudAnchor otherAnchor, @Nullable Rect occupied, int offsetY, int screenHeight) {
+        if (occupied == null || anchor != otherAnchor) {
+            return offsetY;
+        }
+        return Math.max(offsetY, STACK_GAP + (anchor.isBottom() ? screenHeight - occupied.y : occupied.y + occupied.height));
     }
 
     /**

@@ -68,6 +68,9 @@ final class HudPanel {
         var position = HudMath.place(anchor, (int) (graphics.guiWidth() / scale), (int) (graphics.guiHeight() / scale), width, height,
                 (int) (offsetX / scale), (int) (placement.offsetY() / scale));
 
+        HudLayout.setStatus(new HudMath.Rect((int) (position.x() * scale), (int) (position.y() * scale), (int) Math.ceil(width * scale),
+                (int) Math.ceil(height * scale)));
+
         graphics.pose().pushMatrix();
         graphics.pose().scale(scale);
         if (background) {

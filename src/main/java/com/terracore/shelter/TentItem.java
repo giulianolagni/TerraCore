@@ -1,5 +1,6 @@
 package com.terracore.shelter;
 
+import com.terracore.core.Landmarks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,9 @@ public final class TentItem extends BlockItem {
         if (level instanceof ServerLevel serverLevel) {
             ItemStack stack = context.getItemInHand();
             this.tent.pitch(serverLevel, anchor, facing, stack.copyWithCount(1));
+            if (player != null) {
+                Landmarks.tentPitched(serverLevel, anchor, player.getUUID());
+            }
             level.gameEvent(GameEvent.BLOCK_PLACE, anchor, GameEvent.Context.of(player, level.getBlockState(anchor)));
             stack.consume(1, player);
         }

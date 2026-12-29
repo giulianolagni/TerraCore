@@ -35,10 +35,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Verifica a estrutura das specs, sem depender de arquivos de config carregados. */
 class ConfigSpecTest {
     private static final List<String> SERVER_SECTIONS = List.of("season", "climate", "shelter", "food", "agriculture",
-            "forge", "disaster", "thermal", "engineering", "ecology", "health", "livestock", "village", "expedition");
+            "forge", "disaster", "thermal", "engineering", "ecology", "health", "livestock", "village", "expedition",
+            "atlas");
     /** Regras que não pertencem a um módulo, sem toggle nem multiplicador. */
     private static final String GENERAL_SECTION = "server";
-    private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual", "lens", "recipes");
+    private static final List<String> CLIENT_SECTIONS = List.of("hud", "visual", "lens", "recipes", "map", "minimap", "waypoints");
 
     @Test
     void everyModuleHasItsSection() {

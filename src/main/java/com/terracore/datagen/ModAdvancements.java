@@ -2,6 +2,7 @@ package com.terracore.datagen;
 
 import com.terracore.TerraCore;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
 import com.terracore.core.CryogenicCore;
 import com.terracore.core.ModEffects;
 import com.terracore.disaster.DisasterContent;
@@ -55,6 +56,7 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .addCriterion("nourished", EffectsChangedTrigger.TriggerInstance.hasEffects(MobEffectsPredicate.Builder.effects().and(ModEffects.NOURISHED)))
                 .save(this.output, id("nourished"));
 
+        this.obtain(root, "cartographer_compass", AtlasModule.CARTOGRAPHER_COMPASS.get());
         AdvancementHolder tent = this.obtain(root, "tent", ShelterContent.PORTABLE_TENT_ITEM.get());
         this.collect(tent, "winter_clothes", ClothingContent.FUR_SET.get(1).get(), AdvancementType.GOAL,
                 AdvancementRequirements.Strategy.AND, ClothingContent.FUR_SET);

@@ -59,6 +59,19 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 - `minecraft.gui.pushScreenLayer(screen)` opens a screen over a container without closing its menu; `popScreenLayer()` returns to it. `ScreenEvent.Closing` does not fire for either.
 - `KeyMapping` takes a `KeyMapping.Category`, a record with an `Identifier` whose name is `key.category.<namespace>.<path>`. Register it with `RegisterKeyMappingsEvent#registerCategory`.
 - In the config screen, an `IntValue` whose range spans less than 256 is a slider; a `DoubleValue` is a text box.
+- `AbstractWidget#visible` is protected, and `isHighlighted()` replaces `isHoveredOrFocused()`.
+- Mouse buttons start at 1: left is 1, middle 2 and right 3. Use `event.isLeftMouse()` and the like instead of numbers.
+- Text that may not fit: `graphics.textRenderer().acceptScrolling(text, centerX, left, right, top, bottom)` scrolls it like a button label.
+- Custom geometry: implement `GuiElementRenderState` and pass it to `graphics.submitGuiElementRenderState(...)`, with `GuiPipeline.TEXTURED` or `DEFAULT`, `TextureSetup.singleTexture(view, sampler)` or `noTexture()`, and `peekScissorStack()`. Vertices go top-left, bottom-left, bottom-right, top-right. See `MapQuads`.
+
+## Dynamic textures and the camera
+
+- `DynamicTexture` and `AbstractTexture` do not exist. The `com.mojang.renderpearl.api` packages replace them: `RenderSystem.getDevice().createTexture(label, GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, width, height, 1, 1)`, then `createTextureView`. Close both. See `MapTextures`.
+- Upload with `NativeImage#writeToGpuTexture(commandEncoder, texture)`; an overload takes a destination, to update only part of it.
+- Samplers come from `RenderSystem.getSamplerCache()`, such as `getClampToEdge(FilterMode)`.
+- World to screen: `gameRenderer.mainCamera()` has `position()`, `isInitialized()` and `getViewRotationProjectionMatrix(new Matrix4f())`. `GameRenderer#projectPointToScreen` mirrors points behind the camera, so check `w` yourself: see `ScreenProjection`.
+- Average color of a block: `getModelManager().getBlockStateModelSet().get(state).collectParts(...)`, then `BakedQuad#materialInfo()` for the sprite and tint index, and `sprite.contents().getOriginalImage()`. Fluids are in `getFluidStateModelSet()`. See `BlockPalette`.
+- `BlockPos#getCenter()` is gone: use `Vec3.atCenterOf(pos)`.
 
 ## Block entity renderers and sounds
 
@@ -131,9 +144,11 @@ Then search with `grep -rn RegisterHudLayersEvent .gradle/mc-src/net/neoforged`.
 
 - Brigadier's numeric and string arguments are rejected when the tree is built (`Invalid argument type`), which crashes the server. Use `IntegerArgument`, `FloatArgument` and `StringArgument` from `net.minecraft.commands.arguments`.
 - Permission: `.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))`.
+- Client-only commands: `RegisterClientCommandsEvent`. A `ClickEvent.RunCommand` in the chat reaches them without a confirmation screen.
 
 ## Client colors and weather
 
+- No event tells the client that a block changed. `AddSectionGeometryEvent` fires on the main thread when a section is rebuilt, which `MapCapture` uses as the signal. `ChunkEvent.Load` and `Unload` do fire on the client.
 - A client-only particle needs no `ParticleType`: create it and call `minecraft.particleEngine.add(...)`, with the sprite from `getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES)`.
 - `BlockColor` → `BlockTintSource`, registered in `RegisterColorHandlersEvent.BlockTintSources`. Register a custom `ColorResolver` in `RegisterColorHandlersEvent.ColorResolvers`.
 - `LevelRenderer#allChanged` → `minecraft.levelExtractor.allChanged()`, which discards all geometry. To change colors, use `ClientLevel#clearTintCaches()` and `setSectionRangeDirty(...)`.

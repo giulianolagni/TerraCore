@@ -1,6 +1,7 @@
 package com.terracore.config;
 
 import com.terracore.config.section.AgricultureConfig;
+import com.terracore.config.section.AtlasConfig;
 import com.terracore.config.section.ClimateConfig;
 import com.terracore.config.section.ConfigSection;
 import com.terracore.config.section.DisasterConfig;
@@ -50,6 +51,7 @@ public final class ServerConfig {
     public final LivestockConfig livestock;
     public final VillageConfig village;
     public final ExpeditionConfig expedition;
+    public final AtlasConfig atlas;
 
     private final List<ConfigSection> sections;
 
@@ -69,9 +71,10 @@ public final class ServerConfig {
         this.livestock = new LivestockConfig(builder);
         this.village = new VillageConfig(builder);
         this.expedition = new ExpeditionConfig(builder);
+        this.atlas = new AtlasConfig(builder);
         this.sections = List.of(this.season, this.climate, this.shelter, this.food, this.agriculture,
                 this.forge, this.disaster, this.thermal, this.engineering, this.ecology, this.health, this.livestock, this.village,
-                this.expedition);
+                this.expedition, this.atlas);
     }
 
     /** Seções dos módulos. {@link #server} não é um deles. */

@@ -48,11 +48,17 @@ final class AutumnLeaves {
     private AutumnLeaves() {
     }
 
+    /** Vento que leva as folhas agora: o do vendaval ou a brisa do outono. */
+    static Wind wind() {
+        return wind;
+    }
+
     static void tick(ClientLevel level) {
         SeasonState state = Seasons.get(level);
         var config = ClientConfig.INSTANCE.visual;
         double intensity = state.active() && config.isEnabled() ? WindGusts.autumnIntensity(state.date().yearProgress()) : 0;
         if (intensity == 0) {
+            wind = Wind.CALM;
             return;
         }
         RandomSource random = level.getRandom();
