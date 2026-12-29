@@ -11,11 +11,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import org.jspecify.annotations.Nullable;
 
 /** Defumador aprimorado: assa os crus e defuma os alimentos aos poucos, queimando lenha ou carvão. */
 public final class ImprovedSmokerBlockEntity extends PreservationBlockEntity {
-    private static final int INTERVAL_TICKS = 100;
-    private static final int PORTION = 2;
+    public static final int INTERVAL_TICKS = 100;
+    /** Alimentos defumados a cada intervalo. */
+    public static final int PORTION = 2;
 
     private int burnTime;
     private int progress;
@@ -46,10 +48,19 @@ public final class ImprovedSmokerBlockEntity extends PreservationBlockEntity {
         }
     }
 
+    @Override
+    public @Nullable Process process(ServerLevel level) {
+        int food = this.count(ImprovedSmokerBlockEntity::canSmoke);
+        return this.burnTime == 0 || food == 0 ? null : Process.batches(this.progress, INTERVAL_TICKS, food, PORTION);
+    }
+
+    private static boolean canSmoke(ItemStack stack) {
+        return stack.is(FoodTags.SMOKABLE) && FoodStacks.isPerishable(stack) && !FoodStacks.preservation(stack).smoked();
+    }
+
     private int findWork() {
         for (int slot = 0; slot < this.getContainerSize(); slot++) {
-            ItemStack stack = this.getItem(slot);
-            if (stack.is(FoodTags.SMOKABLE) && FoodStacks.isPerishable(stack) && !FoodStacks.preservation(stack).smoked()) {
+            if (canSmoke(this.getItem(slot))) {
                 return slot;
             }
         }
@@ -92,7 +103,7 @@ public final class ImprovedSmokerBlockEntity extends PreservationBlockEntity {
     }
 
     /** O alimento assado, ou o próprio alimento se ele já não for cru. */
-    private static ItemStack cook(ServerLevel level, ItemStack stack) {
+    public static ItemStack cook(ServerLevel level, ItemStack stack) {
         SingleRecipeInput input = new SingleRecipeInput(stack);
         return level.recipeAccess().getRecipeFor(RecipeType.SMOKING, input, level)
                 .map(recipe -> recipe.value().assemble(input))

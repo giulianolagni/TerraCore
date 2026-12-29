@@ -26,11 +26,16 @@ public final class TerraCoreGameTests {
                 .build()
                 .create()
                 .init(modBus, container);
+        OtherModContent.register(modBus);
         // O servidor de testes percorre dias inteiros: sem isto, um desastre natural começaria no meio de outros testes.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             ServerConfig.INSTANCE.disaster.frequencyMultiplier.set(0.0);
             // Os jogadores de teste entram no mundo como os outros, e o livro ocuparia a mão deles.
             ServerConfig.INSTANCE.season.giveAlmanacOnFirstJoin.set(false);
+            // Quase nenhum teste tem jogadores, e o relógio precisa andar mesmo assim.
+            ServerConfig.INSTANCE.server.pauseWhenEmpty.set(false);
+            // Uma muda brotando sozinha mudaria o chão de outros testes.
+            ServerConfig.INSTANCE.ecology.wildRegrowthMultiplier.set(0.0);
         });
     }
 }

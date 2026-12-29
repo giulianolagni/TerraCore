@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:ice_ball",
+    "D": "minecraft:diamond",
+    "G": "minecraft:blue_ice",
+    "I": "minecraft:icicle"
+  },
+  "pattern": [
+    "BIB",
+    "GDG",
+    "BIB"
+  ],
+  "result": {
+    "id": "terracore:cryogenic_core"
+  }
+}

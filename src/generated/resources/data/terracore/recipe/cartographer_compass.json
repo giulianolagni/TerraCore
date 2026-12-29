@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "#c:ingots/copper",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "terracore:cartographer_compass"
+  }
+}

@@ -17,7 +17,8 @@ public final class ThermalBarrelBlockEntity extends PreservationBlockEntity {
     @Override
     protected void preserve(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getGameTime() % INTERVAL_TICKS == 0) {
-            double climate = SpoilageMath.insulatedClimate(Climate.typicalTemperature(level, pos), ServerConfig.INSTANCE.food.preservationMultiplier.getAsDouble());
+            double climate = SpoilageMath.insulatedClimate(Climate.typicalTemperature(level, pos), ServerConfig.INSTANCE.food.preservationMultiplier.getAsDouble())
+                    * FoodStorage.humidityAt(level, pos);
             FoodStorage.refresh(this, new FoodStorage.Place(climate, FoodStorage.isCellar(level, pos)), SpoilageClock.now(level));
         }
     }

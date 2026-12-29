@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#front"
+        },
+        "east": {
+          "texture": "#front"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#front"
+        },
+        "west": {
+          "texture": "#front"
+        }
+      },
+      "from": [
+        5,
+        1,
+        15
+      ],
+      "to": [
+        11,
+        15,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#fluid",
+          "uv": [
+            0.0,
+            9.6,
+            2.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        2,
+        14.9
+      ],
+      "to": [
+        9,
+        6.4,
+        15
+      ]
+    }
+  ],
+  "textures": {
+    "fluid": "terracore:block/wall_thermometer_fluid",
+    "front": "terracore:block/wall_thermometer",
+    "particle": "terracore:block/wall_thermometer"
+  }
+}

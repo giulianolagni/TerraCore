@@ -1,0 +1,15 @@
+{
+  "type": "terracore:preparation",
+  "container": "minecraft:bowl",
+  "ingredients": [
+    "#terracore:cooking/vegetables",
+    "#terracore:cooking/vegetables",
+    "#terracore:cooking/grains"
+  ],
+  "method": "hot",
+  "result": {
+    "count": 2,
+    "id": "terracore:vegetable_soup"
+  },
+  "time": 300
+}

@@ -32,6 +32,7 @@ public final class FoodModule {
     public static void register(IEventBus modBus) {
         FoodStacks.COMPONENTS.register(modBus);
         FoodContent.register(modBus);
+        KitchenContent.register(modBus);
         Diet.ATTACHMENT_TYPES.register(modBus);
         modBus.addListener(FoodModule::registerDataMaps);
         modBus.addListener(FoodModule::registerPayloads);
@@ -52,6 +53,7 @@ public final class FoodModule {
     private static void registerDataMaps(RegisterDataMapTypesEvent event) {
         event.register(FoodStacks.SHELF_LIFE);
         event.register(IceboxBlockEntity.COOLANT);
+        event.register(MealEffect.DATA_MAP);
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -111,7 +113,7 @@ public final class FoodModule {
             return;
         }
         long now = SpoilageClock.now(player.level());
-        FoodStacks.setRate(found, FoodStorage.Place.CARRIED.rateOf(found), now);
+        FoodStacks.setRate(found, FoodStorage.Place.carried().rateOf(found), now);
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack carried = inventory.getItem(slot);

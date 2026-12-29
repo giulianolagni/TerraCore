@@ -4,6 +4,8 @@
     "#c:foods/cooked_meat",
     "#c:foods/raw_fish",
     "#c:foods/cooked_fish",
-    "minecraft:rabbit_stew"
+    "minecraft:rabbit_stew",
+    "terracore:hearty_stew",
+    "terracore:bone_broth"
   ]
 }

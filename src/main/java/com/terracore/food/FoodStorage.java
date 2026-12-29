@@ -4,6 +4,7 @@ import com.terracore.TerraCore;
 import com.terracore.climate.Climate;
 import com.terracore.climate.GroundLevel;
 import com.terracore.config.ServerConfig;
+import com.terracore.core.Humidity;
 import com.terracore.mixin.CompoundContainerAccessor;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,13 +41,20 @@ public final class FoodStorage {
     /**
      * Condições de um ponto do mundo.
      *
-     * @param climate efeito da temperatura típica do lugar
+     * @param climate efeito da temperatura e da umidade típicas do lugar
      * @param cellar  se é um porão: fundo o bastante e sem luz do céu
      */
     public record Place(double climate, boolean cellar) {
-        static final Place CARRIED = new Place(1, false);
         /** Dentro do gelo, onde nada envelhece. */
         static final Place FROZEN = new Place(0, false);
+
+        /**
+         * O inventário de um jogador. Não acompanha o bioma, para o ritmo não mudar a cada passo; só a umidade da config o
+         * afeta.
+         */
+        static Place carried() {
+            return new Place(SpoilageMath.humidityFactor(Humidity.average()), false);
+        }
 
         int rateOf(ItemStack stack) {
             return this.climate == 0 ? 0 : FoodStacks.rateOf(stack, this.climate, this.cellar);
@@ -54,7 +62,11 @@ public final class FoodStorage {
     }
 
     public static Place placeAt(Level level, BlockPos pos) {
-        return new Place(SpoilageMath.climateFactor(Climate.typicalTemperature(level, pos)), isCellar(level, pos));
+        return new Place(SpoilageMath.climateFactor(Climate.typicalTemperature(level, pos)) * humidityAt(level, pos), isCellar(level, pos));
+    }
+
+    static double humidityAt(Level level, BlockPos pos) {
+        return SpoilageMath.humidityFactor(Humidity.typical(level, pos));
     }
 
     /** O bloco cheio não guarda luz, então a do céu é medida nos vizinhos. */
@@ -73,6 +85,7 @@ public final class FoodStorage {
     /** Atualiza o que o jogador carrega: ritmo, pilhas parecidas e o que estragou. */
     static void refreshInventory(ServerPlayer player) {
         long now = SpoilageClock.now(player.level());
+        Place carried = Place.carried();
         List<ItemStack> stacks = new ArrayList<>();
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -84,7 +97,7 @@ public final class FoodStorage {
             if (FoodStacks.isSpoiled(stack, now)) {
                 inventory.setItem(slot, spoil(stack));
             } else if (FoodStacks.isPerishable(stack)) {
-                FoodStacks.setRate(stack, Place.CARRIED.rateOf(stack), now);
+                FoodStacks.setRate(stack, carried.rateOf(stack), now);
                 stacks.add(stack);
             }
         }

@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "terracore:block/iron_pot"
+      }
+    },
+    {
+      "apply": {
+        "model": "terracore:block/iron_pot_trivet"
+      },
+      "when": {
+        "trivet": "true"
+      }
+    }
+  ]
+}

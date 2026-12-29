@@ -3,14 +3,20 @@ package com.terracore.client;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.agriculture.CropCalendar;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
+import com.terracore.config.ClientConfig;
 import com.terracore.config.ServerConfig;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.ecology.FloraContent;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.Diet;
 import com.terracore.food.FoodContent;
 import com.terracore.food.FoodStacks;
 import com.terracore.food.Freshness;
+import com.terracore.food.KitchenContent;
+import com.terracore.food.MealEffect;
 import com.terracore.food.NutritionGroup;
 import com.terracore.food.Preservation;
 import com.terracore.food.SpoilageClock;
@@ -24,6 +30,8 @@ import com.terracore.forge.ToolCare;
 import com.terracore.health.CanteenItem;
 import com.terracore.health.HealthContent;
 import com.terracore.health.WaterContent;
+import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.season.Season;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClimateSuit;
@@ -38,7 +46,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -62,6 +73,11 @@ final class ItemTooltips {
 
     private static final List<DeferredItem<? extends Item>> REMEDIES = List.of(HealthContent.SPLINT, HealthContent.BANDAGE,
             HealthContent.HERBAL_TEA, HealthContent.BERRY_TEA);
+
+    private static final List<DeferredItem<?>> KITCHENWARE = List.of(FoodContent.ICEBOX_ITEM, FoodContent.THERMAL_BARREL_ITEM, KitchenContent.IRON_POT_ITEM,
+            KitchenContent.FERMENTATION_BARREL_ITEM, KitchenContent.PRESERVE_JAR);
+
+    private static final List<DeferredItem<?>> EXPEDITION_GEAR = List.of(ExpeditionContent.SLEEPING_BAG_ITEM, ExpeditionContent.CARGO_SLED_ITEM);
 
     private ItemTooltips() {
     }
@@ -99,8 +115,24 @@ final class ItemTooltips {
         if (ServerConfig.INSTANCE.engineering.isEnabled()) {
             EngineeringContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
         }
+        InstrumentContent.blocks().stream().filter(block -> stack.is(block.asItem())).forEach(block -> addUsage(lines, block.getId()));
+        if (ServerConfig.INSTANCE.livestock.isEnabled() && stack.is(LivestockContent.HAY_TROUGH_ITEM)) {
+            addUsage(lines, LivestockContent.HAY_TROUGH_ITEM.getId());
+        }
+        if (ServerConfig.INSTANCE.expedition.isEnabled()) {
+            EXPEDITION_GEAR.stream().filter(stack::is).forEach(item -> addUsage(lines, item.getId()));
+        }
+        if (stack.is(CryogenicCore.ITEM)) {
+            addUsage(lines, CryogenicCore.ITEM.getId());
+        }
         if (stack.is(AlmanacModule.ALMANAC)) {
             addUsage(lines, AlmanacModule.ALMANAC.getId());
+        }
+        if (stack.is(AtlasModule.CARTOGRAPHER_COMPASS)) {
+            addUsage(lines, AtlasModule.CARTOGRAPHER_COMPASS.getId());
+            if (AtlasModule.isCompassRequired(ClientConfig.INSTANCE.map.requireCompass.getAsBoolean())) {
+                lines.add(Component.translatable("terracore.tooltip.cartographer_compass.required").withStyle(ChatFormatting.GRAY));
+            }
         }
         if (stack.is(ShelterContent.PORTABLE_TENT_ITEM)) {
             addUsage(lines, ShelterContent.PORTABLE_TENT_ITEM.getId());
@@ -118,6 +150,9 @@ final class ItemTooltips {
         if (ClimateSuit.isRechargeable(stack)) {
             int percent = ClimateSuit.percent(stack);
             lines.add(Component.translatable("terracore.suit.charge", percent).withStyle(percent > 10 ? ChatFormatting.GREEN : ChatFormatting.RED));
+            if (ClimateSuit.isCryogenic(stack)) {
+                lines.add(Component.translatable("terracore.suit.cryogenic").withStyle(ChatFormatting.AQUA));
+            }
             addUsage(lines, ClothingContent.CLIMATE_CHESTPLATE.getId());
         } else {
             lines.add(Component.translatable("terracore.tooltip.climate_suit").withStyle(ChatFormatting.GRAY));
@@ -125,9 +160,7 @@ final class ItemTooltips {
     }
 
     private static void addFood(List<Component> lines, ItemStack stack, long now) {
-        if (stack.is(FoodContent.THERMAL_BARREL_ITEM)) {
-            addUsage(lines, FoodContent.THERMAL_BARREL_ITEM.getId());
-        }
+        KITCHENWARE.stream().filter(stack::is).forEach(item -> addUsage(lines, item.getId()));
         long shelfLife = FoodStacks.shelfLife(stack);
         if (shelfLife > 0) {
             @Nullable Freshness freshness = stack.get(FoodStacks.FRESHNESS.get());
@@ -155,6 +188,23 @@ final class ItemTooltips {
             lines.add(Component.translatable("terracore.tooltip.nutrition",
                     ComponentUtils.formatList(groups, Component.literal(", "), NutritionGroup::getTranslatedName)).withStyle(ChatFormatting.DARK_GREEN));
         }
+        addEffect(lines, MealEffect.of(stack));
+    }
+
+    private static void addEffect(List<Component> lines, @Nullable MobEffectInstance effect) {
+        if (effect != null) {
+            lines.add(describe(effect).withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
+        }
+    }
+
+    /** Como nas poções: nome, nível e duração. */
+    private static MutableComponent describe(MobEffectInstance effect) {
+        MutableComponent name = Component.translatable(effect.getDescriptionId());
+        if (effect.getAmplifier() > 0) {
+            name = Component.translatable("potion.withAmplifier", name, Component.translatable("potion.potency." + effect.getAmplifier()));
+        }
+        float ticksPerSecond = Minecraft.getInstance().level == null ? 20 : Minecraft.getInstance().level.tickRateManager().tickrate();
+        return Component.translatable("potion.withDuration", name, MobEffectUtil.formatDuration(effect, 1, ticksPerSecond));
     }
 
     private static Component condition(double remaining) {
@@ -181,6 +231,10 @@ final class ItemTooltips {
             lines.add(water.purified()
                     ? Component.translatable("terracore.tooltip.water.purified").withStyle(ChatFormatting.AQUA)
                     : Component.translatable("terracore.tooltip.water.raw").withStyle(ChatFormatting.YELLOW));
+        }
+        if (water.chilled()) {
+            lines.add(Component.translatable("terracore.tooltip.water.chilled").withStyle(ChatFormatting.AQUA));
+            addEffect(lines, CanteenItem.CHILLED_SIP.instance());
         }
         @Nullable Float hydration = stack.typeHolder().getData(HealthContent.HYDRATION);
         if (hydration != null) {

@@ -1,0 +1,199 @@
+{
+  "variants": {
+    "facing=east,page=0": {
+      "model": "terracore:block/wall_calendar_page_0",
+      "y": 90
+    },
+    "facing=east,page=1": {
+      "model": "terracore:block/wall_calendar_page_1",
+      "y": 90
+    },
+    "facing=east,page=10": {
+      "model": "terracore:block/wall_calendar_page_10",
+      "y": 90
+    },
+    "facing=east,page=11": {
+      "model": "terracore:block/wall_calendar_page_11",
+      "y": 90
+    },
+    "facing=east,page=12": {
+      "model": "terracore:block/wall_calendar_page_12",
+      "y": 90
+    },
+    "facing=east,page=2": {
+      "model": "terracore:block/wall_calendar_page_2",
+      "y": 90
+    },
+    "facing=east,page=3": {
+      "model": "terracore:block/wall_calendar_page_3",
+      "y": 90
+    },
+    "facing=east,page=4": {
+      "model": "terracore:block/wall_calendar_page_4",
+      "y": 90
+    },
+    "facing=east,page=5": {
+      "model": "terracore:block/wall_calendar_page_5",
+      "y": 90
+    },
+    "facing=east,page=6": {
+      "model": "terracore:block/wall_calendar_page_6",
+      "y": 90
+    },
+    "facing=east,page=7": {
+      "model": "terracore:block/wall_calendar_page_7",
+      "y": 90
+    },
+    "facing=east,page=8": {
+      "model": "terracore:block/wall_calendar_page_8",
+      "y": 90
+    },
+    "facing=east,page=9": {
+      "model": "terracore:block/wall_calendar_page_9",
+      "y": 90
+    },
+    "facing=north,page=0": {
+      "model": "terracore:block/wall_calendar_page_0"
+    },
+    "facing=north,page=1": {
+      "model": "terracore:block/wall_calendar_page_1"
+    },
+    "facing=north,page=10": {
+      "model": "terracore:block/wall_calendar_page_10"
+    },
+    "facing=north,page=11": {
+      "model": "terracore:block/wall_calendar_page_11"
+    },
+    "facing=north,page=12": {
+      "model": "terracore:block/wall_calendar_page_12"
+    },
+    "facing=north,page=2": {
+      "model": "terracore:block/wall_calendar_page_2"
+    },
+    "facing=north,page=3": {
+      "model": "terracore:block/wall_calendar_page_3"
+    },
+    "facing=north,page=4": {
+      "model": "terracore:block/wall_calendar_page_4"
+    },
+    "facing=north,page=5": {
+      "model": "terracore:block/wall_calendar_page_5"
+    },
+    "facing=north,page=6": {
+      "model": "terracore:block/wall_calendar_page_6"
+    },
+    "facing=north,page=7": {
+      "model": "terracore:block/wall_calendar_page_7"
+    },
+    "facing=north,page=8": {
+      "model": "terracore:block/wall_calendar_page_8"
+    },
+    "facing=north,page=9": {
+      "model": "terracore:block/wall_calendar_page_9"
+    },
+    "facing=south,page=0": {
+      "model": "terracore:block/wall_calendar_page_0",
+      "y": 180
+    },
+    "facing=south,page=1": {
+      "model": "terracore:block/wall_calendar_page_1",
+      "y": 180
+    },
+    "facing=south,page=10": {
+      "model": "terracore:block/wall_calendar_page_10",
+      "y": 180
+    },
+    "facing=south,page=11": {
+      "model": "terracore:block/wall_calendar_page_11",
+      "y": 180
+    },
+    "facing=south,page=12": {
+      "model": "terracore:block/wall_calendar_page_12",
+      "y": 180
+    },
+    "facing=south,page=2": {
+      "model": "terracore:block/wall_calendar_page_2",
+      "y": 180
+    },
+    "facing=south,page=3": {
+      "model": "terracore:block/wall_calendar_page_3",
+      "y": 180
+    },
+    "facing=south,page=4": {
+      "model": "terracore:block/wall_calendar_page_4",
+      "y": 180
+    },
+    "facing=south,page=5": {
+      "model": "terracore:block/wall_calendar_page_5",
+      "y": 180
+    },
+    "facing=south,page=6": {
+      "model": "terracore:block/wall_calendar_page_6",
+      "y": 180
+    },
+    "facing=south,page=7": {
+      "model": "terracore:block/wall_calendar_page_7",
+      "y": 180
+    },
+    "facing=south,page=8": {
+      "model": "terracore:block/wall_calendar_page_8",
+      "y": 180
+    },
+    "facing=south,page=9": {
+      "model": "terracore:block/wall_calendar_page_9",
+      "y": 180
+    },
+    "facing=west,page=0": {
+      "model": "terracore:block/wall_calendar_page_0",
+      "y": 270
+    },
+    "facing=west,page=1": {
+      "model": "terracore:block/wall_calendar_page_1",
+      "y": 270
+    },
+    "facing=west,page=10": {
+      "model": "terracore:block/wall_calendar_page_10",
+      "y": 270
+    },
+    "facing=west,page=11": {
+      "model": "terracore:block/wall_calendar_page_11",
+      "y": 270
+    },
+    "facing=west,page=12": {
+      "model": "terracore:block/wall_calendar_page_12",
+      "y": 270
+    },
+    "facing=west,page=2": {
+      "model": "terracore:block/wall_calendar_page_2",
+      "y": 270
+    },
+    "facing=west,page=3": {
+      "model": "terracore:block/wall_calendar_page_3",
+      "y": 270
+    },
+    "facing=west,page=4": {
+      "model": "terracore:block/wall_calendar_page_4",
+      "y": 270
+    },
+    "facing=west,page=5": {
+      "model": "terracore:block/wall_calendar_page_5",
+      "y": 270
+    },
+    "facing=west,page=6": {
+      "model": "terracore:block/wall_calendar_page_6",
+      "y": 270
+    },
+    "facing=west,page=7": {
+      "model": "terracore:block/wall_calendar_page_7",
+      "y": 270
+    },
+    "facing=west,page=8": {
+      "model": "terracore:block/wall_calendar_page_8",
+      "y": 270
+    },
+    "facing=west,page=9": {
+      "model": "terracore:block/wall_calendar_page_9",
+      "y": 270
+    }
+  }
+}

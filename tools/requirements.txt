@@ -1,2 +1,5 @@
 # Dependências de tools/generate_assets.py
 pillow>=11
+# Dependências de tools/generate_sounds.py
+numpy>=2
+soundfile>=0.13

@@ -1,0 +1,15 @@
+{
+  "type": "terracore:preparation",
+  "container": "terracore:preserve_jar",
+  "ingredients": [
+    "#c:foods/berry",
+    "#c:foods/berry",
+    "#c:foods/berry",
+    "minecraft:sugar"
+  ],
+  "method": "hot",
+  "result": {
+    "id": "terracore:berry_jam"
+  },
+  "time": 400
+}

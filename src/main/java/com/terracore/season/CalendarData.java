@@ -19,7 +19,8 @@ public final class CalendarData extends SavedData {
     static final Codec<CalendarData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.LONG.fieldOf("clock_offset").forGetter(data -> data.clockOffset),
             ExtraCodecs.POSITIVE_INT.fieldOf("days_per_season").forGetter(data -> data.daysPerSeason),
-            Codec.BOOL.optionalFieldOf("controls_clock_rate", false).forGetter(data -> data.controlsClockRate)
+            Codec.BOOL.optionalFieldOf("controls_clock_rate", false).forGetter(data -> data.controlsClockRate),
+            Codec.BOOL.optionalFieldOf("holds_clock", false).forGetter(data -> data.holdsClock)
     ).apply(instance, CalendarData::new));
 
     private static final SavedDataType<CalendarData> TYPE = new SavedDataType<>(TerraCore.id("calendar"),
@@ -30,18 +31,20 @@ public final class CalendarData extends SavedData {
     private long clockOffset;
     private int daysPerSeason;
     private boolean controlsClockRate;
+    private boolean holdsClock;
 
-    private CalendarData(long clockOffset, int daysPerSeason, boolean controlsClockRate) {
+    private CalendarData(long clockOffset, int daysPerSeason, boolean controlsClockRate, boolean holdsClock) {
         this.clockOffset = clockOffset;
         this.daysPerSeason = daysPerSeason;
         this.controlsClockRate = controlsClockRate;
+        this.holdsClock = holdsClock;
     }
 
     /** Calendário novo: o dia atual do relógio passa a ser o primeiro dia da estação inicial. */
     static CalendarData startingAt(Season season, int daysPerSeason, long clockTicks) {
         long firstDay = (long) season.ordinal() * daysPerSeason * SeasonDate.TICKS_PER_DAY;
         long today = Math.floorDiv(clockTicks, SeasonDate.TICKS_PER_DAY) * SeasonDate.TICKS_PER_DAY;
-        return new CalendarData(firstDay - today, daysPerSeason, false);
+        return new CalendarData(firstDay - today, daysPerSeason, false, false);
     }
 
     /** Devolve o calendário do mundo e o cria no primeiro uso, com a estação inicial da config. */
@@ -85,6 +88,18 @@ public final class CalendarData extends SavedData {
     void setControlsClockRate(boolean controlsClockRate) {
         if (this.controlsClockRate != controlsClockRate) {
             this.controlsClockRate = controlsClockRate;
+            this.setDirty();
+        }
+    }
+
+    /** Se o mod parou o relógio com o servidor vazio e ainda precisa soltá-lo. */
+    boolean holdsClock() {
+        return this.holdsClock;
+    }
+
+    void setHoldsClock(boolean holdsClock) {
+        if (this.holdsClock != holdsClock) {
+            this.holdsClock = holdsClock;
             this.setDirty();
         }
     }

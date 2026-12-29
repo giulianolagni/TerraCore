@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terracore:block/fermentation_barrel"
+    }
+  }
+}

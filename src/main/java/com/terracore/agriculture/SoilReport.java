@@ -28,7 +28,7 @@ public final class SoilReport {
     }
 
     /** A terra arada da posição, ou a que está sob a planta clicada. */
-    static @Nullable BlockPos findSoil(Level level, BlockPos clicked) {
+    public static @Nullable BlockPos findSoil(Level level, BlockPos clicked) {
         if (Soils.isFarmland(level.getBlockState(clicked))) {
             return clicked;
         }
@@ -66,7 +66,7 @@ public final class SoilReport {
         return report;
     }
 
-    static Component levelName(int fertility) {
+    public static Component levelName(int fertility) {
         if (fertility < EXHAUSTED_BELOW) {
             return Component.translatable(LEVELS.get(0)).withStyle(ChatFormatting.RED);
         }

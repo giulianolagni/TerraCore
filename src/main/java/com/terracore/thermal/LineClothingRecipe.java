@@ -40,6 +40,15 @@ public final class LineClothingRecipe extends CustomRecipe {
         this.insulation = insulation;
     }
 
+    /** O que serve de forro, para o guia de receitas. */
+    public Ingredient lining() {
+        return this.lining;
+    }
+
+    public Insulation insulation() {
+        return this.insulation;
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return input.ingredientCount() == 2 && !findClothing(input).isEmpty()

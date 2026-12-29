@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.terracore.core.Humidity;
 import com.terracore.shelter.ShelterState;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,21 @@ class BodyMathTest {
         int hypothermia = secondsTo(ThermalStage.HYPOTHERMIA, equilibrium);
         assertTrue(shivering >= 45, "tremor em " + shivering);
         assertTrue(hypothermia - shivering >= 240, "do aviso ao dano: " + (hypothermia - shivering));
+    }
+
+    /** Um ensopado segura quem está mal agasalhado; não substitui a roupa em uma noite de inverno. */
+    @Test
+    void hotMealsAndIcedDrinksHelpWithoutReplacingClothes() {
+        Insulation stew = BodyMath.mealInsulation(2, 0);
+        Insulation juice = BodyMath.mealInsulation(0, 2);
+        assertEquals(new Insulation(2 * BodyMath.DEGREES_PER_MEAL_LEVEL, 0), stew);
+        assertEquals(Insulation.NONE, BodyMath.mealInsulation(0, 0));
+        double bare = equilibrium(WINTER_NIGHT, Insulation.NONE, 0);
+        double fed = equilibrium(WINTER_NIGHT, stew, 0);
+        assertTrue(fed > bare && fed < BodyMath.NORMAL, "sem comer " + bare + ", com ensopado " + fed);
+        assertEquals(BodyMath.NORMAL, equilibrium(WINTER_NIGHT, LEATHER.plus(stew), 0), 0.5, "couro e ensopado");
+        assertTrue(equilibrium(45, juice, 0) < equilibrium(45, Insulation.NONE, 0), "o suco não refrescou");
+        assertEquals(equilibrium(45, Insulation.NONE, 0), equilibrium(45, stew, 0), 1e-6, "a sopa não piora o calor");
     }
 
     @Test
@@ -154,5 +170,13 @@ class BodyMathTest {
         BodyState state = new BodyState(34.2, 0.6);
         var tag = BodyState.CODEC.codec().encodeStart(NbtOps.INSTANCE, state).getOrThrow();
         assertEquals(state, BodyState.CODEC.codec().parse(NbtOps.INSTANCE, tag).getOrThrow());
+    }
+
+    @Test
+    void humidHeatFeelsHotter() {
+        assertEquals(41, BodyMath.humidHeat(35, 1), 1e-6);
+        assertEquals(35, BodyMath.humidHeat(35, Humidity.NEUTRAL), 1e-6);
+        assertEquals(35, BodyMath.humidHeat(35, 0), 1e-6, "o ar seco não refresca");
+        assertEquals(10, BodyMath.humidHeat(10, 1), 1e-6, "no frio a umidade do ar não pesa");
     }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:glass",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    " S ",
+    "G G",
+    "GGG"
+  ],
+  "result": {
+    "count": 4,
+    "id": "terracore:preserve_jar"
+  }
+}

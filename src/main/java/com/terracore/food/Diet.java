@@ -74,6 +74,7 @@ public final class Diet {
             }
             return;
         }
+        MealEffect.apply(player, MealEffect.of(eaten));
         @Nullable FoodProperties food = eaten.get(DataComponents.FOOD);
         if (food != null && isEnabled()) {
             set(player, of(player).afterMeal(groupsOf(eaten), food.nutrition(), ServerConfig.INSTANCE.food.nutritionMultiplier.getAsDouble()));

@@ -43,8 +43,13 @@ public final class RadiatorBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
+    /** Parte do calor pedido que a rede entrega, de 0 a 1. */
+    public double heat() {
+        return this.strength;
+    }
+
     /** Um sinal de redstone fecha a válvula. */
-    boolean isOpen(ServerLevel level) {
+    public boolean isOpen(ServerLevel level) {
         return !level.hasNeighborSignal(this.worldPosition);
     }
 

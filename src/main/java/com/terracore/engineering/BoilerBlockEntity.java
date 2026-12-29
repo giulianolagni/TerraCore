@@ -29,7 +29,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Combustível, água e pressão de uma caldeira. Uma vez por segundo ela distribui o calor da rede inteira. */
 public final class BoilerBlockEntity extends BlockEntity {
-    static final int WATER_CAPACITY = 8000;
+    public static final int WATER_CAPACITY = 8000;
     static final int SOLVE_INTERVAL = 20;
 
     private final FuelSlot fuel = new FuelSlot();
@@ -60,6 +60,11 @@ public final class BoilerBlockEntity extends BlockEntity {
 
     public int waterAmount() {
         return this.water.getAmountAsInt(0);
+    }
+
+    /** Itens de combustível guardados, sem contar o que já está queimando. */
+    public int fuelCount() {
+        return this.fuel.getAmountAsInt(0);
     }
 
     void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
@@ -172,7 +177,7 @@ public final class BoilerBlockEntity extends BlockEntity {
             return Component.translatable("terracore.boiler.oversized", ServerConfig.INSTANCE.engineering.maxNetworkSize.getAsInt());
         }
         return Component.translatable("terracore.boiler.report", Math.round(this.pressure() * 100), this.waterAmount(), WATER_CAPACITY,
-                this.fuel.getAmountAsInt(0), network.pipes(), network.radiators().size());
+                this.fuelCount(), network.pipes(), network.radiators().size());
     }
 
     @Override

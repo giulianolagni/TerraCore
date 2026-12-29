@@ -19,7 +19,9 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
@@ -50,8 +52,29 @@ final class AssetPack implements AutoCloseable {
         this.game.close();
     }
 
-    /** Arquivos do mod dentro de uma pasta, como caminhos relativos a ela, com a extensão informada. */
-    static List<String> list(String folder, String extension) {
+    /** A pasta do projeto, para os testes que leem o código e a documentação. */
+    static Path projectRoot() {
+        Path root = Path.of("").toAbsolutePath();
+        while (root != null && !Files.isDirectory(root.resolve("src/main/java"))) {
+            root = root.getParent();
+        }
+        assertNotNull(root, "código-fonte não encontrado");
+        return root;
+    }
+
+    /** O modelo e os pais dele que são do mod. */
+    Set<Identifier> familyOf(Identifier model) {
+        Set<Identifier> family = new HashSet<>();
+        @Nullable Identifier next = model;
+        while (next != null && next.getNamespace().equals(TerraCore.MOD_ID) && family.add(next)) {
+            JsonElement parent = this.json("assets/terracore/models/" + next.getPath() + ".json").get("parent");
+            next = parent == null ? null : Identifier.parse(parent.getAsString());
+        }
+        return family;
+    }
+
+    /** A pasta dos recursos compilados do mod. */
+    private static Path resources() {
         try {
             // O classpath só acha arquivos, não pastas: a raiz sai de um arquivo conhecido.
             var known = TerraCore.class.getResource("/" + KNOWN_FILE);
@@ -60,13 +83,24 @@ final class AssetPack implements AutoCloseable {
             for (int depth = Path.of(KNOWN_FILE).getNameCount(); depth > 0; depth--) {
                 root = root.getParent();
             }
-            Path base = root.resolve(folder);
-            try (Stream<Path> files = Files.walk(base)) {
-                return files.filter(Files::isRegularFile).map(file -> base.relativize(file).toString().replace('\\', '/'))
-                        .filter(file -> file.endsWith(extension)).sorted().toList();
-            }
-        } catch (IOException | URISyntaxException e) {
-            throw new IllegalStateException(folder, e);
+            return root;
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(KNOWN_FILE, e);
+        }
+    }
+
+    static boolean hasFolder(String folder) {
+        return Files.isDirectory(resources().resolve(folder));
+    }
+
+    /** Arquivos do mod dentro de uma pasta, como caminhos relativos a ela, com a extensão informada. */
+    static List<String> list(String folder, String extension) {
+        Path base = resources().resolve(folder);
+        try (Stream<Path> files = Files.walk(base)) {
+            return files.filter(Files::isRegularFile).map(file -> base.relativize(file).toString().replace('\\', '/'))
+                    .filter(file -> file.endsWith(extension)).sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(folder, e);
         }
     }
 

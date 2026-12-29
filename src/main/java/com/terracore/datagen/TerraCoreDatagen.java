@@ -1,13 +1,21 @@
 package com.terracore.datagen;
 
+import com.terracore.TerraCore;
+import com.terracore.core.CryogenicCore;
 import com.terracore.core.Hardship;
+import com.terracore.core.ModSounds;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.disaster.LightningCondenserBlock;
 import com.terracore.ecology.FloraContent;
 import com.terracore.ecology.SeasonalPlantBlock;
 import com.terracore.engineering.EngineeringContent;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
+import com.terracore.food.IceboxBlock;
+import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeContent;
+import com.terracore.instrument.InstrumentContent;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.thermal.ClothingContent;
 import java.util.ArrayList;
@@ -41,6 +49,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.data.SoundDefinition;
+import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -66,6 +76,8 @@ public final class TerraCoreDatagen {
                         context.register(key, new DamageType("terracore." + key.identifier().getPath(), 0));
                     }
                 })
+                .add(Registries.VILLAGER_TRADE, ModTrades::trades)
+                .add(Registries.TRADE_SET, ModTrades::tradeSets)
                 .add(Registries.FEATURE, ModWorldgen::features)
                 .add(Registries.PLACED_FEATURE, ModWorldgen::placedFeatures)
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModWorldgen::biomeModifiers);
@@ -80,6 +92,7 @@ public final class TerraCoreDatagen {
         event.addProvider(ModDataMaps::new);
         event.addProvider(ModModels::new);
         event.addProvider(WearableAssets::new);
+        event.addProvider(AmbientSounds::new);
     }
 
     /** O que cada carga do condensador e cada planta silvestre rendem com um clique. */
@@ -124,6 +137,22 @@ public final class TerraCoreDatagen {
         }
     }
 
+    /** Cada som do ambiente é um arquivo só, com a própria legenda. */
+    private static final class AmbientSounds extends SoundDefinitionsProvider {
+        AmbientSounds(PackOutput output) {
+            super(output);
+        }
+
+        @Override
+        public void registerSounds() {
+            ModSounds.all().forEach(sound -> {
+                String name = sound.getId().getPath();
+                this.add(sound.get(), SoundDefinition.definition().subtitle("subtitles.terracore." + name)
+                        .with(SoundDefinition.Sound.sound(TerraCore.id(name.replace('.', '/')), SoundDefinition.SoundType.SOUND)));
+            });
+        }
+    }
+
     /** Os blocos soltam a si mesmos, e os que têm inventário ou estado mantêm o nome dado na bigorna. */
     private static final class ModBlockLoot extends BlockLootSubProvider {
         ModBlockLoot(LootTableSubProvider.Context context) {
@@ -132,15 +161,28 @@ public final class TerraCoreDatagen {
 
         @Override
         protected void generate() {
-            nameable().forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
+            nameable().stream().filter(block -> block != FoodContent.ICEBOX.get()).forEach(block -> this.add(block, this.createNameableBlockEntityTable(block)));
+            this.add(FoodContent.ICEBOX.get(), this::createIceboxTable);
             this.dropSelf(ForgeContent.SHARPENING_WHEEL.get());
             this.dropSelf(DisasterContent.LIGHTNING_CONDENSER.get());
             this.dropSelf(DisasterContent.WEATHER_STATION.get());
+            // O feno que sobrou é somado pelo próprio bloco.
+            this.dropSelf(LivestockContent.HAY_TROUGH.get());
+            this.dropSelf(ExpeditionContent.SLEEPING_BAG.get());
             EngineeringContent.blocks().forEach(block -> this.dropSelf(block.get()));
+            InstrumentContent.blocks().forEach(block -> this.dropSelf(block.get()));
             // A tenda guarda o próprio item e o solta uma só vez, seja qual for o pedaço quebrado.
             this.add(ShelterContent.PORTABLE_TENT.get(), noDrop());
             this.dropOther(ForgeContent.OIL_CAULDRON.get(), Items.CAULDRON);
             FloraContent.plants().forEach(plant -> this.add(plant.get(), this::createPlantTable));
+        }
+
+        /** O núcleo criogênico instalado cai junto com a caixa. */
+        private LootTable.Builder createIceboxTable(Block icebox) {
+            var upgraded = MatchBlock.blockMatches(this.blocks, icebox,
+                    StatePropertiesPredicate.Builder.properties().hasProperty(IceboxBlock.CRYOGENIC, true));
+            return this.createNameableBlockEntityTable(icebox).withPool(this.applyExplosionCondition(CryogenicCore.ITEM,
+                    LootPool.lootPool().when(upgraded).add(LootItem.lootTableItem(CryogenicCore.ITEM))));
         }
 
         /** Uma muda sempre volta; a planta madura rende mais, e a Fortuna aumenta. */
@@ -161,14 +203,18 @@ public final class TerraCoreDatagen {
             blocks.add(ForgeContent.OIL_CAULDRON.get());
             blocks.add(DisasterContent.LIGHTNING_CONDENSER.get());
             blocks.add(DisasterContent.WEATHER_STATION.get());
+            blocks.add(LivestockContent.HAY_TROUGH.get());
+            blocks.add(ExpeditionContent.SLEEPING_BAG.get());
             blocks.add(ShelterContent.PORTABLE_TENT.get());
             EngineeringContent.blocks().forEach(block -> blocks.add(block.get()));
+            InstrumentContent.blocks().forEach(block -> blocks.add(block.get()));
             FloraContent.plants().forEach(plant -> blocks.add(plant.get()));
             return blocks;
         }
 
         private static List<Block> nameable() {
-            return Stream.concat(FoodContent.blocks().stream().<Block>map(DeferredBlock::get), Stream.of(ForgeContent.FORGE.get())).toList();
+            return Stream.concat(Stream.of(FoodContent.blocks(), KitchenContent.blocks()).flatMap(List::stream).<Block>map(DeferredBlock::get),
+                    Stream.of(ForgeContent.FORGE.get())).toList();
         }
     }
 }

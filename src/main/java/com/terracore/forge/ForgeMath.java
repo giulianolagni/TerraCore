@@ -8,7 +8,7 @@ public final class ForgeMath {
     /** Parte do fio, de 0 a 1, abaixo da qual o bônus começa a cair. */
     private static final double DULLING_BELOW = 0.5;
     /** Passadas no rebolo que levam uma lâmina cega ao fio máximo. */
-    static final int STROKES_TO_FULL = 4;
+    public static final int STROKES_TO_FULL = 4;
     private static final int MIN_EDGE = 32;
     private static final int MAX_EDGE = 512;
 

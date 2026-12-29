@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "terracore:climate_chestplate",
+  "material": "terracore:cryogenic_core",
+  "result": {
+    "components": {
+      "terracore:cryogenic": {}
+    },
+    "id": "terracore:climate_chestplate"
+  }
+}

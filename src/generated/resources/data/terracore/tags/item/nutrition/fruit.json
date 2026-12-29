@@ -5,6 +5,11 @@
     "#c:foods/candy",
     "#c:foods/pie",
     "minecraft:honey_bottle",
-    "terracore:berry_tea"
+    "terracore:berry_tea",
+    "terracore:iced_berry_juice",
+    "terracore:berry_jam",
+    "terracore:apple_jam",
+    "terracore:cider",
+    "terracore:mead"
   ]
 }

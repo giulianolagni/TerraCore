@@ -1,0 +1,9 @@
+{
+  "values": [
+    "terracore_gametest:ration",
+    {
+      "id": "missingmod:rice_ball",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "minecraft:stick",
+    "S": "#minecraft:wooden_slabs",
+    "W": "minecraft:wheat"
+  },
+  "pattern": [
+    "S S",
+    "SWS",
+    "L L"
+  ],
+  "result": {
+    "id": "terracore:hay_trough"
+  }
+}

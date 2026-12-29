@@ -1,7 +1,10 @@
 {
   "values": {
     "minecraft:blue_ice": 81.0,
+    "minecraft:brittle_ice": 1.0,
     "minecraft:ice": 1.0,
+    "minecraft:ice_ball": 0.25,
+    "minecraft:icicle": 0.5,
     "minecraft:packed_ice": 9.0,
     "minecraft:snow_block": 0.25
   }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.terracore.core.Humidity;
 import com.terracore.food.Nutrition;
 import com.terracore.shelter.ShelterState;
 import com.terracore.thermal.BodyState;
@@ -60,5 +61,12 @@ class HydrationMathTest {
         VitalsPayload.STREAM_CODEC.encode(buffer, payload);
         assertEquals(payload, VitalsPayload.STREAM_CODEC.decode(buffer));
         assertEquals(0, buffer.readableBytes());
+    }
+
+    @Test
+    void aridAirIncreasesThirst() {
+        assertEquals(1.25, HydrationMath.aridityFactor(0), 1e-9);
+        assertEquals(1, HydrationMath.aridityFactor(Humidity.NEUTRAL), 1e-9);
+        assertEquals(1, HydrationMath.aridityFactor(1), 1e-9);
     }
 }

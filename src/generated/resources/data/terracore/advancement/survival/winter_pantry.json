@@ -1,0 +1,85 @@
+{
+  "parent": "terracore:survival/fermentation_barrel",
+  "criteria": {
+    "apple_jam": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:apple_jam"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "berry_jam": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:berry_jam"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "cider": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:cider"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "mead": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:mead"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "pickled_vegetables": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:pickled_vegetables"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.winter_pantry.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "terracore:pickled_vegetables"
+    },
+    "title": {
+      "translate": "advancements.terracore.winter_pantry.title"
+    }
+  },
+  "requirements": [
+    [
+      "pickled_vegetables"
+    ],
+    [
+      "berry_jam"
+    ],
+    [
+      "apple_jam"
+    ],
+    [
+      "cider"
+    ],
+    [
+      "mead"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

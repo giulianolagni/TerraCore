@@ -1,0 +1,30 @@
+{
+  "values": {
+    "terracore:bone_broth": {
+      "effect": "terracore:internal_warmth",
+      "seconds": 600
+    },
+    "terracore:hearty_stew": {
+      "effect": "terracore:internal_warmth",
+      "level": 2,
+      "seconds": 480
+    },
+    "terracore:iced_berry_juice": {
+      "effect": "terracore:internal_cooling",
+      "level": 2,
+      "seconds": 300
+    },
+    "terracore:iced_herbal_tea": {
+      "effect": "terracore:internal_cooling",
+      "seconds": 480
+    },
+    "terracore:mead": {
+      "effect": "terracore:internal_warmth",
+      "seconds": 180
+    },
+    "terracore:vegetable_soup": {
+      "effect": "terracore:internal_warmth",
+      "seconds": 360
+    }
+  }
+}

@@ -137,12 +137,11 @@ public final class TerraCoreCommand {
         source.sendSuccess(() -> Component.translatable("commands.terracore.disaster.list"), false);
         int enabled = 0;
         for (DisasterType type : DisasterType.values()) {
-            var options = ServerConfig.INSTANCE.disaster.event(type);
-            boolean isEnabled = options.enabled().getAsBoolean();
+            boolean isEnabled = ServerConfig.INSTANCE.disaster.event(type).enabled().getAsBoolean();
             enabled += isEnabled ? 1 : 0;
             String status = !isEnabled ? "disabled" : active.filter(type::equals).isPresent() ? "active" : "enabled";
             source.sendSuccess(() -> Component.translatable("commands.terracore.disaster.list.entry", type.getTranslatedName(),
-                    type.season().getTranslatedName(), options.durationTicks().getAsInt(),
+                    type.season().getTranslatedName(), Disasters.duration(type),
                     Component.translatable("commands.terracore.disaster.status." + status)), false);
         }
         return enabled;

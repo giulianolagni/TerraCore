@@ -1,5 +1,8 @@
 {
   "values": [
-    "terracore:forest_stew"
+    "terracore:forest_stew",
+    "terracore:hearty_stew",
+    "terracore:vegetable_soup",
+    "terracore:bone_broth"
   ]
 }

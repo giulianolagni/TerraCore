@@ -27,6 +27,11 @@ public final class FilterWaterRecipe extends CustomRecipe {
         this.filter = filter;
     }
 
+    /** O que serve de filtro, para o guia de receitas. */
+    public Ingredient filter() {
+        return this.filter;
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return input.ingredientCount() == 2 && !findRawWater(input).isEmpty() && input.items().stream().anyMatch(this.filter::test);

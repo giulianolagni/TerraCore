@@ -19,6 +19,30 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "terracore:icebox",
+            "state": {
+              "cryogenic": "true"
+            }
+          },
+          {
+            "type": "minecraft:survives_explosion"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "terracore:cryogenic_core"
+        }
+      ],
+      "rolls": 1
     }
   ],
   "random_sequence": "terracore:blocks/icebox"

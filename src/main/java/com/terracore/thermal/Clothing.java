@@ -11,10 +11,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Isolamento das roupas. O componente da peça, como o do forro de lã, soma-se ao padrão definido pelas tags do item.
+ * Isolamento das roupas. O padrão de cada peça vem do data map {@code terracore:clothing_insulation} ou, sem ele, das tags
+ * do item. O componente, como o do forro de lã, soma-se a esse padrão.
  */
 public final class Clothing {
     static final DeferredRegister.DataComponents COMPONENTS =
@@ -23,6 +25,13 @@ public final class Clothing {
     /** Isolamento acrescentado à peça. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Insulation>> LINING = COMPONENTS.registerComponentType(
             "insulation", builder -> builder.persistent(Insulation.CODEC).networkSynchronized(Insulation.STREAM_CODEC));
+
+    /**
+     * Isolamento exato de um item, que substitui o das tags. O mod não define nenhum: existe para datapacks e outros mods. O
+     * cliente o conhece, para as dicas.
+     */
+    public static final DataMapType<Item, Insulation> INSULATION = DataMapType.builder(TerraCore.id("clothing_insulation"), Registries.ITEM,
+            Insulation.CODEC).synced(Insulation.CODEC, true).build();
 
     /** Couro, peles e tecidos grossos. */
     public static final TagKey<Item> WARM = tag("clothing/warm");
@@ -55,6 +64,13 @@ public final class Clothing {
 
     /** Isolamento de uma peça, já com o forro. */
     public static Insulation of(ItemStack stack) {
+        @Nullable Insulation exact = stack.typeHolder().getData(INSULATION);
+        Insulation insulation = exact == null ? fromTags(stack) : exact;
+        @Nullable Insulation lining = stack.get(LINING.get());
+        return lining == null ? insulation : insulation.plus(lining);
+    }
+
+    private static Insulation fromTags(ItemStack stack) {
         Insulation insulation = Insulation.NONE;
         if (stack.is(WARM)) {
             insulation = insulation.plus(WARM_PIECE);
@@ -74,8 +90,7 @@ public final class Clothing {
         if (stack.is(ClimateSuit.PIECES)) {
             insulation = insulation.plus(CLIMATE_PIECE);
         }
-        @Nullable Insulation lining = stack.get(LINING.get());
-        return lining == null ? insulation : insulation.plus(lining);
+        return insulation;
     }
 
     /** Soma do que o jogador veste, com o multiplicador da config. */

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
 
@@ -71,5 +72,17 @@ class CalendarDataTest {
         CalendarData loaded = CalendarData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         assertEquals(data.dateAt(12345, 10), loaded.dateAt(12345, 10));
         assertTrue(loaded.controlsClockRate());
+    }
+
+    /** Um mundo salvo com o servidor vazio, ou antes de essa pausa existir, precisa abrir com o relógio certo. */
+    @Test
+    void theHeldClockIsRemembered() {
+        CalendarData data = CalendarData.startingAt(Season.SPRING, 24, 0);
+        data.setHoldsClock(true);
+        assertTrue(data.isDirty());
+        var tag = (CompoundTag) CalendarData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        assertTrue(CalendarData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().holdsClock());
+        tag.remove("holds_clock");
+        assertFalse(CalendarData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().holdsClock());
     }
 }

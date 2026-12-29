@@ -1,0 +1,29 @@
+{
+  "amount": 3,
+  "random_sequence": "terracore:trade_set/farmer/winter",
+  "trades": [
+    "terracore:farmer/winter/salted_beef",
+    "terracore:farmer/winter/smoked_beef",
+    "terracore:farmer/winter/salted_smoked_beef",
+    "terracore:farmer/winter/salted_porkchop",
+    "terracore:farmer/winter/smoked_porkchop",
+    "terracore:farmer/winter/salted_smoked_porkchop",
+    "terracore:farmer/winter/salted_mutton",
+    "terracore:farmer/winter/smoked_mutton",
+    "terracore:farmer/winter/salted_smoked_mutton",
+    "terracore:farmer/winter/salted_chicken",
+    "terracore:farmer/winter/smoked_chicken",
+    "terracore:farmer/winter/salted_smoked_chicken",
+    "terracore:farmer/winter/salted_cod",
+    "terracore:farmer/winter/smoked_cod",
+    "terracore:farmer/winter/salted_smoked_cod",
+    "terracore:farmer/winter/salted_salmon",
+    "terracore:farmer/winter/smoked_salmon",
+    "terracore:farmer/winter/salted_smoked_salmon",
+    "terracore:farmer/winter/pickled_vegetables",
+    "terracore:farmer/winter/berry_jam",
+    "terracore:farmer/winter/apple_jam",
+    "terracore:farmer/winter/cider",
+    "terracore:farmer/winter/mead"
+  ]
+}

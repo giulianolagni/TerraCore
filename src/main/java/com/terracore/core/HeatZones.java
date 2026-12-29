@@ -1,5 +1,6 @@
 package com.terracore.core;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -55,8 +56,18 @@ public final class HeatZones {
         return zones != null && zones.preventsFreezing(pos, level.getGameTime());
     }
 
+    /** Zonas que aquecem a posição com força bastante para degelar. */
+    public static List<Area> warmingAreas(Level level, BlockPos pos) {
+        ZoneIndex zones = LEVELS.get(level);
+        return zones == null ? List.of() : zones.warmingAreas(pos, level.getGameTime());
+    }
+
     /** Esquece tudo quando o servidor para. */
     public static void clear() {
         LEVELS.clear();
+    }
+
+    /** Esfera aquecida em volta de uma fonte. */
+    public record Area(BlockPos center, int radius) {
     }
 }

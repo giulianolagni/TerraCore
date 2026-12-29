@@ -3,6 +3,7 @@ package com.terracore.climate;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.HeatZones;
 import com.terracore.mixin.BiomeInvoker;
+import com.terracore.season.Season;
 import com.terracore.season.SeasonState;
 import com.terracore.season.SeasonalClimate;
 import com.terracore.season.Seasons;
@@ -13,21 +14,28 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.Tags;
+import org.jspecify.annotations.Nullable;
 
 /** API do clima: temperatura do ar em graus Celsius, sem considerar construções nem fontes de calor. */
 public final class Climate {
+    private static final double FREEZING_CELSIUS = 0;
+
     private Climate() {
     }
 
     /**
      * Temperatura do ar neste instante: bioma, altitude, estação, horário, precipitação, sol e profundidade.
-     * Com o módulo desligado, é a temperatura base do bioma.
+     * O Nether e o End têm a temperatura constante da config. Com o módulo desligado, é a temperatura base do bioma.
      */
     public static double airTemperature(Level level, BlockPos pos) {
         var config = ServerConfig.INSTANCE.climate;
         Holder<Biome> biome = level.getBiome(pos);
         if (!config.isEnabled()) {
             return ClimateMath.toCelsius(biome.value().getBaseTemperature());
+        }
+        @Nullable Double constant = dimensionTemperature(level);
+        if (constant != null) {
+            return constant;
         }
         SeasonState season = biome.is(Tags.Biomes.IS_CAVE) ? SeasonState.INACTIVE : Seasons.get(level);
         double celsius = ClimateMath.toCelsius(SeasonalClimate.applySeason(natural(level, biome.value(), pos), season));
@@ -57,9 +65,12 @@ public final class Climate {
     public static double waterTemperature(Level level, BlockPos pos) {
         var config = ServerConfig.INSTANCE.climate;
         Holder<Biome> biome = level.getBiome(pos);
+        @Nullable Double constant = dimensionTemperature(level);
         double celsius;
         if (!config.isEnabled()) {
             celsius = ClimateMath.toCelsius(biome.value().getBaseTemperature());
+        } else if (constant != null) {
+            celsius = constant;
         } else {
             boolean open = hasOpenClimate(level, biome);
             SeasonState season = open ? Seasons.get(level) : SeasonState.INACTIVE;
@@ -85,6 +96,10 @@ public final class Climate {
         if (!config.isEnabled()) {
             return ClimateMath.toCelsius(biome.value().getBaseTemperature());
         }
+        @Nullable Double constant = dimensionTemperature(level);
+        if (constant != null) {
+            return constant;
+        }
         double celsius = ClimateMath.toCelsius(natural(level, biome.value(), pos));
         if (hasOpenClimate(level, biome) && !level.canSeeSky(pos)) {
             celsius = ClimateMath.underground(celsius, GroundLevel.depth(level, pos));
@@ -101,9 +116,27 @@ public final class Climate {
         return level.canSeeSky(pos) ? dryness : dryness * (1 - ClimateMath.undergroundFraction(GroundLevel.depth(level, pos)));
     }
 
+    /** Se o inverno está rigoroso no lugar: o ar no ponto de congelamento, ou uma nevasca em qualquer época. */
+    public static boolean isHarshWinter(Level level, BlockPos pos) {
+        return ExtremeWeather.get(level).snowstorm() || Seasons.get(level).is(Season.WINTER) && airTemperature(level, pos) <= FREEZING_CELSIUS;
+    }
+
     /** Se não há bloco algum acima. Diferente da luz do céu, um teto de vidro também conta como abrigo. */
     public static boolean isUnderOpenSky(LevelReader level, BlockPos pos) {
         return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+    }
+
+    /** Temperatura constante de uma dimensão de clima extremo, ou nulo nas demais e com a opção dela desligada. */
+    private static @Nullable Double dimensionTemperature(Level level) {
+        var config = ServerConfig.INSTANCE.climate;
+        double offset = config.ambientTemperatureOffset.getAsDouble();
+        if (level.dimension() == Level.NETHER && config.netherClimateEnabled.getAsBoolean()) {
+            return config.netherTemperature.getAsDouble() + offset;
+        }
+        if (level.dimension() == Level.END && config.endClimateEnabled.getAsBoolean()) {
+            return config.endTemperature.getAsDouble() + offset;
+        }
+        return null;
     }
 
     /** Cavernas com bioma próprio, como as de gelo, têm temperatura constante. O Nether e o End também. */

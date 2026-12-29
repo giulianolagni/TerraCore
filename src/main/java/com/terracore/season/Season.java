@@ -11,6 +11,10 @@ public enum Season implements TranslatableEnum {
     AUTUMN,
     WINTER;
 
+    public Season next() {
+        return values()[(this.ordinal() + 1) % values().length];
+    }
+
     @Override
     public Component getTranslatedName() {
         return Component.translatable("terracore.season." + this.name().toLowerCase(Locale.ROOT));

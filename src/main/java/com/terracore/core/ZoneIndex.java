@@ -19,6 +19,10 @@ final class ZoneIndex {
         boolean covers(BlockPos pos, long now) {
             return now <= this.expiresAt && this.center.distSqr(pos) <= (double) this.radius * this.radius;
         }
+
+        boolean thaws(BlockPos pos, long now) {
+            return this.strength >= HeatZones.THAWING_STRENGTH && this.covers(pos, now);
+        }
     }
 
     void put(long source, Zone zone) {
@@ -51,12 +55,11 @@ final class ZoneIndex {
     }
 
     boolean preventsFreezing(BlockPos pos, long now) {
-        for (Zone zone : this.at(pos)) {
-            if (zone.strength >= HeatZones.THAWING_STRENGTH && zone.covers(pos, now)) {
-                return true;
-            }
-        }
-        return false;
+        return this.at(pos).stream().anyMatch(zone -> zone.thaws(pos, now));
+    }
+
+    List<HeatZones.Area> warmingAreas(BlockPos pos, long now) {
+        return this.at(pos).stream().filter(zone -> zone.thaws(pos, now)).map(zone -> new HeatZones.Area(zone.center, zone.radius)).toList();
     }
 
     private List<Zone> at(BlockPos pos) {

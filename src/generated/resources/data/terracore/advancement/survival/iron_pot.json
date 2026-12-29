@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "iron_pot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:iron_pot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.iron_pot.description"
+    },
+    "icon": {
+      "id": "terracore:iron_pot"
+    },
+    "title": {
+      "translate": "advancements.terracore.iron_pot.title"
+    }
+  },
+  "requirements": [
+    [
+      "iron_pot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

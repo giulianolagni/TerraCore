@@ -13,6 +13,8 @@ public final class EcologyConfig extends ConfigSection {
     public final ModConfigSpec.DoubleValue predationMultiplier;
     public final ModConfigSpec.BooleanValue stormShelterEnabled;
     public final ModConfigSpec.DoubleValue vegetationSpreadMultiplier;
+    public final ModConfigSpec.DoubleValue wildRegrowthMultiplier;
+    public final ModConfigSpec.IntValue wildRegrowthChecksPerTick;
     public final ModConfigSpec.IntValue updateIntervalTicks;
 
     public EcologyConfig(ModConfigSpec.Builder builder) {
@@ -35,6 +37,12 @@ public final class EcologyConfig extends ConfigSection {
         this.vegetationSpreadMultiplier = option(builder, "vegetationSpreadMultiplier",
                 "Scales how fast wild herbs, berries and mushrooms spread in their season. 0 stops them. 1.0 = default.")
                 .defineInRange("vegetationSpreadMultiplier", 1.0, 0.0, 10.0);
+        this.wildRegrowthMultiplier = option(builder, "wildRegrowthMultiplier",
+                "Scales in how many chunks wild herbs, berries and mushrooms sprout on their own in their season, including chunks generated before the mod was installed. 0 disables it. 1.0 = as many as in new chunks.")
+                .defineInRange("wildRegrowthMultiplier", 1.0, 0.0, 50.0);
+        this.wildRegrowthChecksPerTick = option(builder, "wildRegrowthChecksPerTick",
+                "Chunks checked per tick for new wild plants, shared by the whole server.")
+                .defineInRange("wildRegrowthChecksPerTick", 4, 1, 64);
         this.updateIntervalTicks = option(builder, "updateIntervalTicks", "Ticks between recovery updates of the wild populations.")
                 .defineInRange("updateIntervalTicks", 200, 20, 24000);
         builder.pop();

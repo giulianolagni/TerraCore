@@ -46,8 +46,12 @@ Keep machine-specific paths out of tracked files, including `gradle.properties`.
 - **Modules depend on each other only in the direction shown in `ARCHITECTURE.md`**, through small static APIs, so each one still works with the others disabled.
 - **Bump `TerraCoreNetwork.PROTOCOL_VERSION` when a payload format changes**, so mismatched versions refuse to connect instead of misreading packets.
 - **Mixins live in `com.terracore.mixin` and only where NeoForge has no event**, because they break most easily on updates.
-- **Do not edit PNG files or `src/generated/resources` by hand.** They are overwritten by `tools/generate_assets.py` (needs the packages in `tools/requirements.txt`; `--check` compares without writing) and by `runData`.
-- **Every config option needs a name and a `.tooltip` in `en_us.json` and `pt_br.json`.** The English tooltip repeats the TOML comment; a unit test compares them.
+- **Do not edit PNG files or `src/generated/resources` by hand.** They are overwritten by `tools/generate_assets.py` (needs the packages in `tools/requirements.txt`; `--check` compares without writing) and by `runData`. The same goes for the `.ogg` files, synthesized by `tools/generate_sounds.py`: never add recorded audio.
+- **The mod is fully bilingual: every text a player can read exists in `en_us.json` and `pt_br.json`, added in the same change.** This covers items, blocks, effects, HUD, screens, tooltips, commands, status messages, deaths and advancements.
+  - Use `Component.translatable(...)`. `Component.literal(...)` is only for separators, numbers and symbols, never for words or a variable holding text.
+  - Both files have the same keys and placeholders, in UTF-8 without BOM and with LF. The Portuguese is natural Brazilian Portuguese with accents, never a copy of the English. `I18nIntegrityTest` checks all of this, and that no key is left unused; a text that is the same in both languages on purpose goes in its `SAME_IN_BOTH`.
+- **Every config option needs a name and a `.tooltip` in both languages.** The English tooltip repeats the TOML comment; a unit test compares them. An option ships together with the behavior it controls.
+- **Tags and data maps are a public API for datapacks and other mods.** Document each new one in `DATAPACKS.md`; `DatapackGuideTest` checks this and loads its examples.
 - Packages are `@NullMarked`. Identifiers are in English; existing code comments and `ARCHITECTURE.md` are in Portuguese.
 - No TODOs, stubs or placeholders in code. Plans go in `ARCHITECTURE.md`, so what is in the code works.
 

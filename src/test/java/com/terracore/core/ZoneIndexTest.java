@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +53,15 @@ class ZoneIndexTest {
         this.put(1, 8, 0.5, 18);
         assertTrue(this.index.preventsFreezing(CENTER, NOW));
         assertFalse(this.index.preventsFreezing(CENTER.east(9), NOW));
+    }
+
+    @Test
+    void onlyActiveStrongZonesCountAsWarmingAreas() {
+        this.put(1, 8, 0.49, 18);
+        this.put(2, 6, 0.5, 18);
+        assertEquals(List.of(new HeatZones.Area(CENTER, 6)), this.index.warmingAreas(CENTER, NOW));
+        assertEquals(List.of(), this.index.warmingAreas(CENTER.east(7), NOW));
+        assertEquals(List.of(), this.index.warmingAreas(CENTER, NOW + 41));
     }
 
     @Test

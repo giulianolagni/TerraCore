@@ -3,6 +3,8 @@ package com.terracore.datagen;
 import com.terracore.TerraCore;
 import com.terracore.agriculture.AgricultureModule;
 import com.terracore.almanac.AlmanacModule;
+import com.terracore.atlas.AtlasModule;
+import com.terracore.core.CryogenicCore;
 import com.terracore.disaster.DisasterContent;
 import com.terracore.disaster.LightningCondenserBlock;
 import com.terracore.disaster.WeatherStationBlock;
@@ -14,11 +16,20 @@ import com.terracore.engineering.HeatPipeBlock;
 import com.terracore.engineering.RadiatorBlock;
 import com.terracore.engineering.ReinforcedCampfireBlock;
 import com.terracore.engineering.WaterWheelBlock;
+import com.terracore.expedition.ExpeditionContent;
 import com.terracore.food.FoodContent;
 import com.terracore.food.IceboxBlock;
+import com.terracore.food.IronPotBlock;
+import com.terracore.food.KitchenContent;
 import com.terracore.forge.ForgeBlock;
 import com.terracore.forge.ForgeContent;
 import com.terracore.health.HealthContent;
+import com.terracore.instrument.InstrumentContent;
+import com.terracore.instrument.ThermometerMath;
+import com.terracore.instrument.WallCalendarBlock;
+import com.terracore.instrument.WallThermometerBlock;
+import com.terracore.livestock.HayTroughBlock;
+import com.terracore.livestock.LivestockContent;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.TentBlock;
 import com.terracore.thermal.ClothingContent;
@@ -46,6 +57,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Modelos de blocos e itens. */
@@ -60,6 +72,8 @@ final class ModModels extends ModelProvider {
         blocks.createFurnace(FoodContent.IMPROVED_SMOKER.get(), TexturedModel.ORIENTABLE);
         createIcebox(blocks, FoodContent.ICEBOX.get());
         flat(items, AlmanacModule.ALMANAC);
+        flat(items, AtlasModule.CARTOGRAPHER_COMPASS);
+        flat(items, CryogenicCore.ITEM);
         flat(items, FoodContent.SALT);
         flat(items, FoodContent.SPOILED_FOOD);
         flat(items, HealthContent.LEATHER_CANTEEN);
@@ -74,6 +88,9 @@ final class ModModels extends ModelProvider {
         flat(items, DisasterContent.BAROMETER);
         flat(items, DisasterContent.SNOW_BOOTS);
         flat(items, DisasterContent.SKIS);
+        createWeathervane(blocks, InstrumentContent.WEATHERVANE.get());
+        createWallCalendar(blocks, InstrumentContent.WALL_CALENDAR.get());
+        createWallThermometer(blocks, InstrumentContent.WALL_THERMOMETER.get());
         createReinforcedCampfire(blocks, EngineeringContent.REINFORCED_CAMPFIRE.get());
         createBrickOven(blocks, EngineeringContent.BRICK_OVEN.get());
         createWaterWheel(blocks, EngineeringContent.WATER_WHEEL.get());
@@ -82,6 +99,13 @@ final class ModModels extends ModelProvider {
         createRadiator(blocks, EngineeringContent.RADIATOR.get());
         blocks.createTrivialBlock(FoodContent.THERMAL_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
         createTent(blocks, ShelterContent.PORTABLE_TENT.get());
+        createHayTrough(blocks, LivestockContent.HAY_TROUGH.get());
+        createIronPot(blocks, KitchenContent.IRON_POT.get());
+        blocks.createTrivialBlock(KitchenContent.FERMENTATION_BARREL.get(), TexturedModel.CUBE_BOTTOM_TOP);
+        flat(items, KitchenContent.PRESERVE_JAR);
+        Stream.of(KitchenContent.hotDishes(), KitchenContent.icedDrinks(), KitchenContent.preserves()).flatMap(List::stream).forEach(food -> flat(items, food));
+        createSleepingBag(blocks, ExpeditionContent.SLEEPING_BAG.get());
+        flat(items, ExpeditionContent.CARGO_SLED_ITEM);
         flat(items, ClothingContent.FUR_PELT);
         flat(items, ClothingContent.LINEN_CLOTH);
         flat(items, HealthContent.SPLINT);
@@ -117,6 +141,59 @@ final class ModModels extends ModelProvider {
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(condenser)
                 .with(PropertyDispatch.initial(LightningCondenserBlock.CHARGE).generate(charge -> charge == 0 ? empty : charged))
                 .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
+    }
+
+    /** Só o mastro: a seta gira e é desenhada pelo renderizador da entidade de bloco. O norte do mastro não depende de como ele foi posto. */
+    private static void createWeathervane(BlockModelGenerators blocks, Block vane) {
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(vane, model("weathervane")));
+        blocks.registerSimpleFlatItemModel(vane.asItem());
+    }
+
+    /** Uma folha por fase do ano, mais a em branco. */
+    private static void createWallCalendar(BlockModelGenerators blocks, Block calendar) {
+        ModelTemplate template = new ModelTemplate(Optional.of(TerraCore.id("block/template_wall_calendar")), Optional.empty(), TextureSlot.FRONT, TextureSlot.SIDE);
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(calendar)
+                .with(PropertyDispatch.initial(WallCalendarBlock.PAGE).generate(page -> BlockModelGenerators.plainVariant(
+                        template.createWithSuffix(calendar, "_page_" + page, new TextureMapping()
+                                .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(calendar, "_page_" + page))
+                                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(calendar, "_side")), blocks.modelOutput))))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(calendar.asItem());
+    }
+
+    /** A coluna cresce com a leitura e muda de cor do frio para o calor. */
+    private static void createWallThermometer(BlockModelGenerators blocks, Block thermometer) {
+        TextureSlot fluid = TextureSlot.create("fluid");
+        TextureMapping textures = new TextureMapping().put(TextureSlot.FRONT, TextureMapping.getBlockTexture(thermometer))
+                .put(fluid, TextureMapping.getBlockTexture(thermometer, "_fluid"))
+                .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(thermometer));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(thermometer)
+                .with(PropertyDispatch.initial(WallThermometerBlock.READING).generate(reading -> BlockModelGenerators.plainVariant(
+                        thermometerModel(fluid, reading).createWithSuffix(thermometer, "_" + reading, textures, blocks.modelOutput))))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(thermometer.asItem());
+    }
+
+    private static ModelTemplate thermometerModel(TextureSlot fluid, int reading) {
+        float top = 4.5F + 9.5F * reading / ThermometerMath.MAX_READING;
+        // A textura do líquido tem cinco faixas de cor, uma ao lado da outra.
+        int strip = 3 * thermometerColor(reading);
+        return ExtendedModelTemplateBuilder.builder().parent(Identifier.withDefaultNamespace("block/block"))
+                .requiredTextureSlot(TextureSlot.FRONT).requiredTextureSlot(fluid).requiredTextureSlot(TextureSlot.PARTICLE)
+                .element(board -> board.from(5, 1, 15).to(11, 15, 16).textureAll(TextureSlot.FRONT)
+                        .face(Direction.NORTH, face -> face.uvs(5, 1, 11, 15)))
+                .element(column -> column.from(7, 2, 14.9F).to(9, top, 15)
+                        .face(Direction.NORTH, face -> face.uvs(strip, 16 - top, strip + 2, 14).texture(fluid)))
+                .build();
+    }
+
+    /** Congelante até -4 °C, frio até 8 °C, ameno até 24 °C, morno até 32 °C e quente acima disso. */
+    private static int thermometerColor(int reading) {
+        int color = 0;
+        for (int last : new int[]{4, 7, 11, 13}) {
+            color += reading > last ? 1 : 0;
+        }
+        return color;
     }
 
     /** Acesa, mostra as brasas na frente e no topo. */
@@ -218,6 +295,33 @@ final class ModModels extends ModelProvider {
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
     }
 
+    /** A caixa de madeira com uma camada de feno por estágio, desenhadas ao longo do eixo X. */
+    private static void createHayTrough(BlockModelGenerators blocks, Block trough) {
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(trough);
+        for (Direction.Axis axis : HayTroughBlock.AXIS.getPossibleValues()) {
+            Direction front = axis == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+            parts.with(new ConditionBuilder().term(HayTroughBlock.AXIS, axis), facing(model("hay_trough"), front));
+            for (int hay = 1; hay <= HayTroughBlock.CAPACITY; hay++) {
+                parts.with(new ConditionBuilder().term(HayTroughBlock.AXIS, axis).term(HayTroughBlock.HAY, hay),
+                        facing(model("hay_trough_hay_" + HayTroughBlock.fillStage(hay)), front));
+            }
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleItemModel(trough, TerraCore.id("block/hay_trough"));
+    }
+
+    /** A trempe desce até o chão ao redor da fogueira. */
+    private static void createIronPot(BlockModelGenerators blocks, Block pot) {
+        blocks.blockStateOutput.accept(MultiPartGenerator.multiPart(pot).with(model("iron_pot"))
+                .with(new ConditionBuilder().term(IronPotBlock.TRIVET, true), model("iron_pot_trivet")));
+        blocks.registerSimpleItemModel(pot, TerraCore.id("block/iron_pot"));
+    }
+
+    private static void createSleepingBag(BlockModelGenerators blocks, Block bag) {
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(bag, model("sleeping_bag")).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleFlatItemModel(bag.asItem());
+    }
+
     private static void createHeatPipe(BlockModelGenerators blocks, Block pipe) {
         MultiPartGenerator parts = MultiPartGenerator.multiPart(pipe).with(model("heat_pipe_core"));
         for (Direction direction : Direction.values()) {
@@ -260,8 +364,12 @@ final class ModModels extends ModelProvider {
         var cold = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.get(icebox)
                 .updateTextures(textures -> textures.put(TextureSlot.TOP, TextureMapping.getBlockTexture(icebox, "_top_cold")))
                 .createWithSuffix(icebox, "_cold", blocks.modelOutput));
+        var cryogenic = BlockModelGenerators.plainVariant(TexturedModel.CUBE_BOTTOM_TOP.get(icebox)
+                .updateTextures(textures -> textures.put(TextureSlot.TOP, TextureMapping.getBlockTexture(icebox, "_top_cold"))
+                        .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(icebox, "_side_cryogenic")))
+                .createWithSuffix(icebox, "_cryogenic", blocks.modelOutput));
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(icebox)
-                .with(BlockModelGenerators.createBooleanModelDispatch(IceboxBlock.COLD, cold, warm)));
+                .with(PropertyDispatch.initial(IceboxBlock.CRYOGENIC, IceboxBlock.COLD).generate((core, ice) -> core ? cryogenic : ice ? cold : warm)));
     }
 
     private static void flat(ItemModelGenerators items, DeferredItem<? extends Item> item) {

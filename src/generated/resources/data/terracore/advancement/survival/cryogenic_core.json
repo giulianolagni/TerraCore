@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/steam_boiler",
+  "criteria": {
+    "cryogenic_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:cryogenic_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.cryogenic_core.description"
+    },
+    "icon": {
+      "id": "terracore:cryogenic_core"
+    },
+    "title": {
+      "translate": "advancements.terracore.cryogenic_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "cryogenic_core"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

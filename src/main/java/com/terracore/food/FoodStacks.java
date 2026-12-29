@@ -2,6 +2,7 @@ package com.terracore.food;
 
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
+import com.terracore.season.Season;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.component.DataComponentType;
@@ -24,7 +25,10 @@ public final class FoodStacks {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Preservation>> PRESERVATION = COMPONENTS.registerComponentType(
             "preservation", builder -> builder.persistent(Preservation.CODEC).networkSynchronized(Preservation.STREAM_CODEC));
 
-    /** Validade em dias, em clima ameno e sem cuidados. Itens fora do data map {@code terracore:shelf_life} não estragam. */
+    /**
+     * Validade em dias, em clima ameno e sem cuidados. As conservas duram um ano; o que não é conserva nem está
+     * no data map {@code terracore:shelf_life} não estraga.
+     */
     public static final DataMapType<Item, Float> SHELF_LIFE = DataMapType.builder(TerraCore.id("shelf_life"), Registries.ITEM,
             ExtraCodecs.POSITIVE_FLOAT).synced(ExtraCodecs.POSITIVE_FLOAT, true).build();
 
@@ -39,6 +43,9 @@ public final class FoodStacks {
     public static long shelfLife(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
+        }
+        if (stack.is(FoodTags.PRESERVES)) {
+            return (long) ServerConfig.INSTANCE.season.daysPerSeason.getAsInt() * Season.values().length * TICKS_PER_DAY;
         }
         @Nullable Float days = stack.typeHolder().getData(SHELF_LIFE);
         return days == null ? 0 : Math.max(1, (long) (days * TICKS_PER_DAY));

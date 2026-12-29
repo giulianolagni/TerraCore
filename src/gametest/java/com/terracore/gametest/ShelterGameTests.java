@@ -3,10 +3,12 @@ package com.terracore.gametest;
 import com.terracore.climate.Climate;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.ModEffects;
+import com.terracore.health.VitalsPayload;
 import com.terracore.shelter.ShelterContent;
 import com.terracore.shelter.ShelterState;
 import com.terracore.shelter.Shelters;
 import com.terracore.shelter.SmokeHazard;
+import com.terracore.shelter.SoundMuffling;
 import com.terracore.thermal.BodyMath;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -129,6 +131,33 @@ public final class ShelterGameTests {
             helper.assertTrue(open.enclosed() && open.ventilated(), "porta aberta não ventilou: " + open);
             helper.assertTrue(open.insulation() < closed.insulation(), "a porta aberta não reduziu o isolamento");
             helper.succeed();
+        });
+    }
+
+    /** Fração do som de fora que o cliente toca com o último estado recebido. */
+    private static double audible(GameTestPlayer player) {
+        return player.getOutboundPayloads(VitalsPayload.class).reduce((first, last) -> last)
+                .map(vitals -> SoundMuffling.audible(vitals.enclosed(), vitals.ventilated(), 15, 0, 1)).orElse(-1.0);
+    }
+
+    @GameTest(skyAccess = true, timeoutTicks = 800)
+    @EmptyTemplate(SIZE)
+    @TestHolder(description = "O som de fora chega inteiro ao ar livre, abafado na cabana fechada e um pouco mais alto com a porta aberta")
+    static void shelterMufflesOutdoorSounds(DynamicTest test) {
+        test.onGameTest(helper -> {
+            GameTestPlayer player = TestPlayers.survivalAt(helper, INSIDE);
+            double[] sealed = new double[1];
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertValueEqual(audible(player), 1.0, "som ao ar livre"))
+                    .thenExecute(() -> buildCabin(helper, Blocks.OAK_PLANKS))
+                    .thenWaitUntil(() -> helper.assertTrue(audible(player) > 0 && audible(player) < 0.25, "a cabana não abafou o som: " + audible(player)))
+                    .thenExecute(() -> {
+                        sealed[0] = audible(player);
+                        helper.setBlock(DOOR, Blocks.AIR);
+                        helper.setBlock(DOOR.above(), Blocks.AIR);
+                    })
+                    .thenWaitUntil(() -> helper.assertTrue(audible(player) > sealed[0] && audible(player) < 1, "a porta aberta não mudou o som: " + audible(player)))
+                    .thenSucceed();
         });
     }
 

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "group": "chill_water",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "components": {
+      "terracore:water_content": {
+        "purified": true,
+        "sips": 2
+      }
+    },
+    "items": "terracore:leather_canteen"
+  },
+  "material": "#terracore:drink_ice",
+  "result": {
+    "components": {
+      "terracore:water_content": {
+        "chilled": true,
+        "purified": true,
+        "sips": 2
+      }
+    },
+    "id": "terracore:leather_canteen"
+  }
+}

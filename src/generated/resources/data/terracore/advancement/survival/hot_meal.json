@@ -1,0 +1,30 @@
+{
+  "parent": "terracore:survival/iron_pot",
+  "criteria": {
+    "hot_meal": {
+      "conditions": {
+        "effects": {
+          "terracore:internal_warmth": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.hot_meal.description"
+    },
+    "icon": {
+      "id": "terracore:hearty_stew"
+    },
+    "title": {
+      "translate": "advancements.terracore.hot_meal.title"
+    }
+  },
+  "requirements": [
+    [
+      "hot_meal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

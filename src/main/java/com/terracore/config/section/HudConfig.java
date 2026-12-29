@@ -1,6 +1,7 @@
 package com.terracore.config.section;
 
 import com.terracore.client.HudAnchor;
+import com.terracore.client.HudChatBehavior;
 import com.terracore.client.HydrationStyle;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -11,6 +12,7 @@ public final class HudConfig extends ConfigSection {
     public final ModConfigSpec.EnumValue<HudAnchor> anchor;
     public final ModConfigSpec.IntValue offsetX;
     public final ModConfigSpec.IntValue offsetY;
+    public final ModConfigSpec.EnumValue<HudChatBehavior> chatBehavior;
     public final ModConfigSpec.BooleanValue showBackground;
     public final ModConfigSpec.BooleanValue showSeason;
     public final ModConfigSpec.BooleanValue showAmbientTemperature;
@@ -32,6 +34,8 @@ public final class HudConfig extends ConfigSection {
                 .defineInRange("offsetX", 4, 0, 1000);
         this.offsetY = option(builder, "offsetY", "Distance from the top or bottom edge of the screen, in GUI pixels.")
                 .defineInRange("offsetY", 4, 0, 1000);
+        this.chatBehavior = option(builder, "chatBehavior", "What the indicators in a bottom corner do while the chat is open: HIDE fades them out, RAISE moves them above the chat, or fades them out if they do not fit there, and KEEP leaves them in place.")
+                .defineEnum("chatBehavior", HudChatBehavior.HIDE);
         this.showBackground = option(builder, "showBackground", "Whether to draw a translucent background behind the indicators.")
                 .define("showBackground", true);
         this.showSeason = option(builder, "showSeason", "Whether to show the current season and day.")

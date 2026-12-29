@@ -19,7 +19,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jspecify.annotations.Nullable;
 
-/** Caixa de gelo: enquanto há gelo, os alimentos não envelhecem. O gelo só derrete quando há o que conservar. */
+/**
+ * Caixa de gelo: enquanto há gelo, os alimentos não envelhecem. O gelo só derrete quando há o que conservar, e nunca com o
+ * núcleo criogênico instalado, que mantém o frio sozinho.
+ */
 public final class IceboxBlockEntity extends PreservationBlockEntity {
     /** Dias de frio que cada item oferece, no data map {@code terracore:coolant}. */
     public static final DataMapType<Item, Float> COOLANT = DataMapType.builder(TerraCore.id("coolant"), Registries.ITEM,
@@ -59,7 +62,8 @@ public final class IceboxBlockEntity extends PreservationBlockEntity {
         }
         long exposed = 0;
         int used = 0;
-        if (hasFood) {
+        boolean cryogenic = state.getValue(IceboxBlock.CRYOGENIC);
+        if (hasFood && !cryogenic) {
             IceReserve melted = IceReserve.melt(this.reserve, elapsed, iceTicks.toLongArray());
             this.reserve = melted.reserve();
             exposed = melted.exposed();
@@ -68,12 +72,17 @@ public final class IceboxBlockEntity extends PreservationBlockEntity {
                 this.getItem(iceSlots.getInt(i)).shrink(1);
             }
         }
-        boolean cold = this.reserve > 0 || used < iceSlots.size();
+        boolean cold = cryogenic || this.reserve > 0 || used < iceSlots.size();
         this.refreshFood(level, pos, now, cold, exposed);
         if (state.getValue(IceboxBlock.COLD) != cold) {
             level.setBlockAndUpdate(pos, state.setValue(IceboxBlock.COLD, cold));
         }
         this.setChanged();
+    }
+
+    /** Tempo de frio que resta, somando a unidade em uso e o gelo guardado. Não se aplica com o núcleo criogênico. */
+    public long coldTicks() {
+        return this.reserve + this.getItems().stream().mapToLong(stack -> coolingTicks(stack) * stack.getCount()).sum();
     }
 
     private void refreshFood(ServerLevel level, BlockPos pos, long now, boolean cold, long exposed) {
@@ -93,7 +102,8 @@ public final class IceboxBlockEntity extends PreservationBlockEntity {
         FoodStorage.refresh(this, paused ? FoodStorage.Place.FROZEN : place, now);
     }
 
-    private static long coolingTicks(ItemStack stack) {
+    /** Por quanto tempo um item mantém a caixa fria, ou zero se ele não é gelo. */
+    public static long coolingTicks(ItemStack stack) {
         @Nullable Float days = stack.isEmpty() ? null : stack.typeHolder().getData(COOLANT);
         return days == null ? 0 : (long) (days * TICKS_PER_DAY);
     }

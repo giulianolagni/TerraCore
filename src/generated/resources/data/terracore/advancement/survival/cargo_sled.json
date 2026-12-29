@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/sleeping_bag",
+  "criteria": {
+    "cargo_sled": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:cargo_sled"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.cargo_sled.description"
+    },
+    "icon": {
+      "id": "terracore:cargo_sled"
+    },
+    "title": {
+      "translate": "advancements.terracore.cargo_sled.title"
+    }
+  },
+  "requirements": [
+    [
+      "cargo_sled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,15 @@
+{
+  "type": "terracore:preparation",
+  "container": "minecraft:glass_bottle",
+  "ingredients": [
+    "#terracore:medicinal_herbs",
+    "minecraft:sugar",
+    "#terracore:drink_ice"
+  ],
+  "method": "cold",
+  "result": {
+    "count": 2,
+    "id": "terracore:iced_herbal_tea"
+  },
+  "time": 200
+}

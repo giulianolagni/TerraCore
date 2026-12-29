@@ -1,0 +1,7 @@
+{
+  "parent": "terracore:block/template_wall_calendar",
+  "textures": {
+    "front": "terracore:block/wall_calendar_page_8",
+    "side": "terracore:block/wall_calendar_side"
+  }
+}

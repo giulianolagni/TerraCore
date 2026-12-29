@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/tent",
+  "criteria": {
+    "sleeping_bag": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:sleeping_bag"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.sleeping_bag.description"
+    },
+    "icon": {
+      "id": "terracore:sleeping_bag"
+    },
+    "title": {
+      "translate": "advancements.terracore.sleeping_bag.title"
+    }
+  },
+  "requirements": [
+    [
+      "sleeping_bag"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

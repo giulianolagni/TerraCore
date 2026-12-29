@@ -1,5 +1,6 @@
 package com.terracore.shelter;
 
+import com.terracore.core.Landmarks;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -129,6 +130,7 @@ public final class TentBlock extends BaseEntityBlock {
                 level.setBlock(part, Blocks.AIR.defaultBlockState(), SILENTLY);
             }
         }
+        Landmarks.tentStruck(level, anchor);
         // Só agora, com tudo removido, cai o que se apoiava nos panos, como a neve do teto.
         for (TentLayout.Cell cell : TentLayout.CELLS) {
             BlockPos part = cell.at(anchor, facing);

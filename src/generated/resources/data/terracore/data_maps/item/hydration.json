@@ -8,6 +8,10 @@
     "minecraft:milk_bucket": 6.0,
     "minecraft:potion": 6.0,
     "terracore:berry_tea": 6.0,
-    "terracore:herbal_tea": 6.0
+    "terracore:cider": 3.0,
+    "terracore:herbal_tea": 6.0,
+    "terracore:iced_berry_juice": 6.0,
+    "terracore:iced_herbal_tea": 6.0,
+    "terracore:mead": 3.0
   }
 }

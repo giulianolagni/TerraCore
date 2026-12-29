@@ -1,0 +1,16 @@
+{
+  "type": "terracore:preparation",
+  "container": "terracore:preserve_jar",
+  "ingredients": [
+    "#terracore:cooking/vegetables",
+    "#terracore:cooking/vegetables",
+    "#terracore:cooking/vegetables",
+    "#terracore:salt"
+  ],
+  "method": "fermenting",
+  "result": {
+    "count": 2,
+    "id": "terracore:pickled_vegetables"
+  },
+  "time": 24000
+}

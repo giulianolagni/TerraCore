@@ -42,13 +42,27 @@ public enum SeasonalTint {
      * @param strength     intensidade do efeito; 0 devolve a cor original e 1 usa a paleta como definida
      */
     public int apply(int color, double yearProgress, double strength) {
+        Blend blend = this.blend(yearProgress, strength);
+        return color & 0xFF000000 | mixColor(color, blend.target, blend.weight);
+    }
+
+    /** O que {@link #apply} mistura à cor original nesta data. Serve para tingir muitas cores sem refazer a conta. */
+    Blend blend(double yearProgress, double strength) {
         double position = yearProgress * PHASES - 0.5;
         int from = Math.floorMod((int) Math.floor(position), PHASES);
         int to = (from + 1) % PHASES;
         double fraction = position - Math.floor(position);
         double weight = Math.clamp(mix(this.weights[from], this.weights[to], fraction) * strength, 0, 1);
-        int target = mixColor(this.colors[from], this.colors[to], fraction);
-        return color & 0xFF000000 | mixColor(color, target, weight);
+        return new Blend(mixColor(this.colors[from], this.colors[to], fraction), weight);
+    }
+
+    /**
+     * Mistura com a cor da estação.
+     *
+     * @param target cor da estação, em RGB
+     * @param weight fração dela, de 0 a 1
+     */
+    record Blend(int target, double weight) {
     }
 
     /**

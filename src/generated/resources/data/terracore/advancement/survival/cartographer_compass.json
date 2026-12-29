@@ -1,0 +1,32 @@
+{
+  "parent": "terracore:survival/root",
+  "criteria": {
+    "cartographer_compass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terracore:cartographer_compass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.terracore.cartographer_compass.description"
+    },
+    "icon": {
+      "id": "terracore:cartographer_compass"
+    },
+    "title": {
+      "translate": "advancements.terracore.cartographer_compass.title"
+    }
+  },
+  "requirements": [
+    [
+      "cartographer_compass"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

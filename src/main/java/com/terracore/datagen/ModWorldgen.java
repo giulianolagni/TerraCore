@@ -32,17 +32,14 @@ final class ModWorldgen {
     /** Quase madura: em poucos minutos a estação decide se ela dá frutos ou se recolhe. */
     private static final int GENERATED_AGE = 2;
 
-    /**
-     * @param rarity   uma moita a cada tantos chunks
-     * @param attempts posições sorteadas; só parte delas serve
-     */
-    private record Patch(DeferredBlock<SeasonalPlantBlock> plant, int rarity, int attempts) {
+    /** @param attempts posições sorteadas; só parte delas serve */
+    private record Patch(DeferredBlock<SeasonalPlantBlock> plant, int attempts) {
     }
 
     private static final List<Patch> PATCHES = List.of(
-            new Patch(FloraContent.MEDICINAL_HERB, 12, 24),
-            new Patch(FloraContent.WILD_RASPBERRY, 16, 32),
-            new Patch(FloraContent.GOLDEN_CHANTERELLE, 28, 16));
+            new Patch(FloraContent.MEDICINAL_HERB, 24),
+            new Patch(FloraContent.WILD_RASPBERRY, 32),
+            new Patch(FloraContent.GOLDEN_CHANTERELLE, 16));
 
     private ModWorldgen() {
     }
@@ -59,7 +56,7 @@ final class ModWorldgen {
         for (Patch patch : PATCHES) {
             // O mapa sem folhas põe a moita no chão da floresta, e não sobre as copas.
             context.register(FloraContent.patchOf(patch.plant), new PlacedFeature(features.getOrThrow(FloraContent.featureOf(patch.plant)), List.of(
-                    RarityFilter.onAverageOnceEvery(patch.rarity), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_NO_LEAVES, BiomeFilter.biome(),
+                    RarityFilter.onAverageOnceEvery(FloraContent.rarityOf(patch.plant)), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_NO_LEAVES, BiomeFilter.biome(),
                     CountPlacement.of(patch.attempts), OffsetPlacement.ofTriangle(5, 2),
                     BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE,
                             BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT))))));

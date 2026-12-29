@@ -47,7 +47,7 @@ public final class WeatherStationBlock extends BaseEntityBlock {
     }
 
     /** Se a estação enxerga o céu e há o que prever nesta dimensão. */
-    private static boolean works(Level level, BlockPos pos) {
+    public static boolean works(Level level, BlockPos pos) {
         return ServerConfig.INSTANCE.disaster.isEnabled() && Seasons.hasSeasons(level) && Climate.isUnderOpenSky(level, pos.above());
     }
 
@@ -103,13 +103,7 @@ public final class WeatherStationBlock extends BaseEntityBlock {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("terracore.station.now", Math.round(Climate.airTemperature(level, pos.above())),
                 BarometerItem.read(level).pressure(), Math.round(ExtremeWeather.get(level).wind().kilometersPerHour())).withStyle(ChatFormatting.GOLD));
-        Disasters.get(level).active().ifPresent(active -> lines.add(ForecastText.active(active, level.getGameTime())));
-        long clock = Seasons.clockTicks(level.getServer());
-        List<PlannedDisaster> forecast = Disasters.forecast(level.getServer(), Disasters.forecastHorizon());
-        forecast.forEach(event -> lines.add(ForecastText.planned(event, clock)));
-        if (forecast.isEmpty()) {
-            lines.add(Component.translatable("terracore.station.clear", ServerConfig.INSTANCE.disaster.forecastDays.getAsInt()));
-        }
+        lines.addAll(ForecastText.upcoming(level));
         return lines;
     }
 

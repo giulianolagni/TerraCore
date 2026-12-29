@@ -3,14 +3,21 @@ package com.terracore.thermal;
 import com.terracore.TerraCore;
 import com.terracore.config.ServerConfig;
 import com.terracore.core.Hardship;
+import com.terracore.core.Humidity;
+import com.terracore.core.ModEffects;
 import com.terracore.shelter.ShelterState;
 import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import org.jspecify.annotations.Nullable;
 
 /** API do módulo térmico: temperatura corporal, roupas molhadas e seus efeitos. */
 public final class BodyTemperature {
@@ -34,6 +41,7 @@ public final class BodyTemperature {
         ClothingContent.register(modBus);
         ClimateSuit.register(modBus);
         Clothing.COMPONENTS.register(modBus);
+        modBus.addListener(RegisterDataMapTypesEvent.class, event -> event.register(Clothing.INSULATION));
         LineClothingRecipe.SERIALIZERS.register(modBus);
     }
 
@@ -70,8 +78,9 @@ public final class BodyTemperature {
         BodyState last = player.getData(BODY);
         double surroundings = BodyMath.surroundings(outdoors, shelter);
         double wetness = BodyMath.wetness(last.wetness(), player.isInWater(), player.isInWaterOrRain(), surroundings, seconds);
-        double contact = extremeContact(player, surroundings);
-        Insulation clothing = ClimateSuit.regulate(player, contact, Clothing.wornBy(player), tolerance, seconds);
+        double contact = extremeContact(player, BodyMath.humidHeat(surroundings, Humidity.of(player.level(), player.blockPosition())));
+        Insulation clothing = ClimateSuit.regulate(player, contact, Clothing.wornBy(player).plus(BodyMath.mealInsulation(
+                effectLevel(player, ModEffects.INTERNAL_WARMTH), effectLevel(player, ModEffects.INTERNAL_COOLING))), tolerance, seconds);
         double felt = BodyMath.felt(contact, clothing, wetness,
                 config.wetnessMultiplier.getAsDouble(), tolerance);
         if (player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
@@ -83,6 +92,12 @@ public final class BodyTemperature {
         player.setData(BODY, state);
         applyStage(player, state.stage());
         return state;
+    }
+
+    /** Nível de um efeito, a partir de 1, ou zero para quem não o tem. */
+    private static int effectLevel(ServerPlayer player, Holder<MobEffect> effect) {
+        @Nullable MobEffectInstance active = player.getEffect(effect);
+        return active == null ? 0 : active.getAmplifier() + 1;
     }
 
     private static double extremeContact(ServerPlayer player, double surroundings) {

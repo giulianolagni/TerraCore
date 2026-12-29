@@ -6,9 +6,13 @@ import com.terracore.season.SeasonDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.function.LongFunction;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
+import java.util.function.ToLongFunction;
+import java.util.stream.Stream;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -41,20 +45,26 @@ public record ForecastQueue(List<PlannedDisaster> events) {
     /**
      * Regras do planejamento.
      *
-     * @param frequency   multiplicador da frequência; em 0 nada é planejado
+     * @param frequency   multiplicador da frequência de cada tipo; em 0 ele não é planejado
      * @param minDays     dias entre o fim de um evento e o começo do próximo
      * @param leadTicks   antecedência mínima
      * @param enabled     tipos permitidos
      * @param duration    duração de cada tipo, em ticks
      */
-    record Rules(double frequency, int minDays, int daysPerSeason, long leadTicks, Predicate<DisasterType> enabled, ToIntFunction<DisasterType> duration) {
-        private double averageGapDays() {
-            return Math.max(this.minDays, SEASONS_BETWEEN * this.daysPerSeason / this.frequency);
+    record Rules(ToDoubleFunction<DisasterType> frequency, int minDays, int daysPerSeason, long leadTicks, Predicate<DisasterType> enabled,
+            ToIntFunction<DisasterType> duration) {
+        private boolean allows(DisasterType type) {
+            return this.enabled.test(type) && this.frequency.applyAsDouble(type) > 0;
         }
 
-        /** Maior distância possível entre o fim de um evento e o começo do seguinte, com a busca por uma estação válida. */
-        private long maxGapTicks() {
-            return (long) (this.averageGapDays() * (1 + GAP_VARIATION) * DAY) + this.leadTicks + SeasonDate.ticksPerYear(this.daysPerSeason) + 2L * DAY;
+        /** Dias entre o fim do evento anterior e o começo de um deste tipo. */
+        private double averageGapDays(DisasterType type) {
+            return Math.max(this.minDays, SEASONS_BETWEEN * this.daysPerSeason / this.frequency.applyAsDouble(type));
+        }
+
+        /** Maior distância possível entre o fim de um evento e o começo de um deste tipo, com a busca por uma estação válida. */
+        private long maxGapTicks(DisasterType type) {
+            return (long) (this.averageGapDays(type) * (1 + GAP_VARIATION) * DAY) + this.leadTicks + SeasonDate.ticksPerYear(this.daysPerSeason) + 2L * DAY;
         }
     }
 
@@ -70,17 +80,14 @@ public record ForecastQueue(List<PlannedDisaster> events) {
 
     /** Descarta o que já passou ou deixou de valer e completa a fila. Devolve a própria fila se nada mudar. */
     ForecastQueue refreshed(long clock, Rules rules, LongFunction<Season> seasons, RandomSource random) {
-        if (rules.frequency <= 0) {
-            return this.events.isEmpty() ? this : EMPTY;
-        }
         List<PlannedDisaster> kept = new ArrayList<>(LENGTH);
         long previousEnd = clock;
         for (PlannedDisaster event : this.events) {
             if (event.startsAt() <= clock) {
                 continue;
             }
-            if (!rules.enabled.test(event.type()) || seasons.apply(event.startsAt()) != event.type().season()
-                    || event.startsAt() - previousEnd > rules.maxGapTicks()) {
+            if (!rules.allows(event.type()) || seasons.apply(event.startsAt()) != event.type().season()
+                    || event.startsAt() - previousEnd > rules.maxGapTicks(event.type())) {
                 break;
             }
             kept.add(event);
@@ -100,11 +107,16 @@ public record ForecastQueue(List<PlannedDisaster> events) {
         return kept.equals(this.events) ? this : new ForecastQueue(kept);
     }
 
-    /** Sorteia o próximo evento e avança dia a dia até um que caiba na própria estação. */
+    /** Sorteia o intervalo e avança dia a dia até um evento que já possa acontecer e caiba na própria estação. */
     private static Optional<PlannedDisaster> plan(long clock, long previousEnd, Rules rules, LongFunction<Season> seasons, RandomSource random) {
-        double gapDays = rules.averageGapDays() * (1 + GAP_VARIATION * (2 * random.nextDouble() - 1));
-        long earliest = Math.max(clock + rules.leadTicks, previousEnd + (long) (Math.max(rules.minDays, gapDays) * DAY));
-        long firstDay = Math.floorDiv(earliest, DAY);
+        double variation = 1 + GAP_VARIATION * (2 * random.nextDouble() - 1);
+        ToLongFunction<DisasterType> earliest = type -> Math.max(clock + rules.leadTicks,
+                previousEnd + (long) (Math.max(rules.minDays, rules.averageGapDays(type) * variation) * DAY));
+        OptionalLong first = Stream.of(DisasterType.values()).filter(rules::allows).mapToLong(earliest).min();
+        if (first.isEmpty()) {
+            return Optional.empty();
+        }
+        long firstDay = Math.floorDiv(first.getAsLong(), DAY);
         int seasonTicks = rules.daysPerSeason * DAY;
         for (int offset = 0; offset <= SeasonDate.daysPerYear(rules.daysPerSeason) + 1; offset++) {
             DisasterType type = DisasterType.of(seasons.apply((firstDay + offset) * DAY));
@@ -112,7 +124,7 @@ public record ForecastQueue(List<PlannedDisaster> events) {
             int duration = rules.duration.applyAsInt(type);
             boolean fits = seasons.apply(start) == type.season()
                     && (duration >= seasonTicks - DAY || seasons.apply(start + duration - 1) == type.season());
-            if (start >= earliest && fits && rules.enabled.test(type)) {
+            if (rules.allows(type) && start >= earliest.applyAsLong(type) && fits) {
                 return Optional.of(new PlannedDisaster(type, start, MIN_SEVERITY + SEVERITY_RANGE * random.nextFloat(),
                         (float) (2 * Math.PI * random.nextDouble())));
             }

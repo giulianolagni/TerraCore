@@ -6,11 +6,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /** Barril de salga: cada porção de sal cura até oito carnes ou peixes. */
 public final class SaltingBarrelBlockEntity extends PreservationBlockEntity {
-    private static final int INTERVAL_TICKS = 200;
-    private static final int PORTION = 8;
+    public static final int INTERVAL_TICKS = 200;
+    /** Alimentos que cada sal cura. */
+    public static final int PORTION = 8;
 
     public SaltingBarrelBlockEntity(BlockPos pos, BlockState state) {
         super(FoodContent.SALTING_BARREL_ENTITY.get(), pos, state);
@@ -30,7 +32,7 @@ public final class SaltingBarrelBlockEntity extends PreservationBlockEntity {
         }
         for (int slot = 0; slot < this.getContainerSize(); slot++) {
             ItemStack stack = this.getItem(slot);
-            if (!stack.is(FoodTags.SALTABLE) || !FoodStacks.isPerishable(stack) || FoodStacks.preservation(stack).salted()) {
+            if (!canCure(stack)) {
                 continue;
             }
             int count = Math.min(PORTION, stack.getCount());
@@ -43,6 +45,21 @@ public final class SaltingBarrelBlockEntity extends PreservationBlockEntity {
                 return;
             }
         }
+    }
+
+    @Override
+    public @Nullable Process process(ServerLevel level) {
+        if (this.findSalt() < 0) {
+            return null;
+        }
+        int food = this.count(SaltingBarrelBlockEntity::canCure);
+        // O barril trabalha em instantes fixos do relógio do jogo, iguais para todos.
+        long elapsed = level.getGameTime() % INTERVAL_TICKS;
+        return food == 0 ? null : Process.batches(elapsed, INTERVAL_TICKS, food, PORTION);
+    }
+
+    private static boolean canCure(ItemStack stack) {
+        return stack.is(FoodTags.SALTABLE) && FoodStacks.isPerishable(stack) && !FoodStacks.preservation(stack).salted();
     }
 
     private int findSalt() {

@@ -47,6 +47,11 @@ public record ActiveDisaster(DisasterType type, float severity, float windAngle,
         return new ActiveDisaster(this.type, this.severity, this.windAngle, this.startedAt, this.endsAt - ticks);
     }
 
+    /** O mesmo evento mais tarde, com a mesma intensidade e o mesmo tempo pela frente. */
+    ActiveDisaster postponedBy(long ticks) {
+        return new ActiveDisaster(this.type, this.severity, this.windAngle, this.startedAt + ticks, this.endsAt + ticks);
+    }
+
     /** Intensidade neste instante: sobe no começo, desce no fim e é multiplicada pela config. */
     public double strength(long gameTime, double multiplier) {
         double ramp = Math.clamp((this.endsAt - this.startedAt) / 4.0, 1, RAMP_TICKS);

@@ -55,6 +55,22 @@ public final class ClimateMath {
         };
     }
 
+    /**
+     * Velocidade da contagem até a chuva começar ou parar. Em 2 ela começa duas vezes mais cedo e dura cerca de 40% a mais;
+     * em 0 nunca começa.
+     */
+    static double precipitationCountdownSpeed(boolean raining, double multiplier) {
+        return raining ? 1 / precipitationDuration(multiplier) : multiplier;
+    }
+
+    /**
+     * Quanto dura uma precipitação em relação ao normal. É a raiz do multiplicador, porque ele também muda a frequência. Em
+     * 0 só restam as iniciadas por comando, com a duração normal.
+     */
+    public static double precipitationDuration(double multiplier) {
+        return multiplier == 0 ? 1 : Math.sqrt(multiplier);
+    }
+
     /** Leva a temperatura da superfície à do subsolo conforme a profundidade, em blocos. */
     public static double underground(double surfaceCelsius, int depth) {
         return Mth.lerp(undergroundFraction(depth), surfaceCelsius, UNDERGROUND_CELSIUS);
